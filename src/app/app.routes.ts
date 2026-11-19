@@ -7,6 +7,11 @@ import { MainLayout } from './core/main-layout/main-layout';
 export const routes: Routes = [
     {
         path: '',
+        pathMatch: 'full',
+        redirectTo: 'login'
+    },
+    {
+        path: '',
         component: FocusLayout,
         children: [
             {

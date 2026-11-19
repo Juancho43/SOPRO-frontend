@@ -6,11 +6,24 @@
       <p>EPICA 2 - HABITOS</p>
     </div>
 
-    <mat-card-content>
+    <mat-card-content class="login-actions">
+      <button mat-flat-button class="local-btn" (click)="loginAsLocalUser()">
+        <mat-icon>desktop_windows</mat-icon>
+        Continuar como usuario local
+      </button>
+
+      <div class="divider">
+        <span>o</span>
+      </div>
+
       <div class="google-btn" (click)="loginWithGoogle()">
         <img src="assets/google-icon.svg" alt="Google" class="google-icon">
         Continuar con Google
       </div>
+
+      @if (loginError()) {
+        <p class="error-msg">{{ loginError() }}</p>
+      }
     </mat-card-content>
     
   </mat-card>

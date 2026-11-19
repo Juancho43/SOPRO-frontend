@@ -32,8 +32,20 @@ deleteData(){
 getUserId(): string | null {
   return this.localStorage.getValue(this.localStorage.USER_KEY)
 }
-  loginWithGoogle() {
-    this.callFirebase().then(r => {
+  loginAsLocalUser(): void {
+    const defaultUid = 'cCJmZFH5wYaaEiJzKklOzGdJSVC3';
+    this.localStorage.saveValue(this.localStorage.TOKEN_KEY, defaultUid);
+    this.localStorage.saveValue(this.localStorage.USER_KEY, defaultUid);
+    this.user.set({
+      uid: defaultUid,
+      name: 'Usuario Local',
+      email: 'local@sopro.app',
+    });
+    this.router.navigateByUrl('/home');
+  }
+
+  loginWithGoogle(): Promise<void> {
+    return this.callFirebase().then(r => {
       if (r && r.token) {
         this.localStorage.deleteValue(this.localStorage.TOKEN_KEY)
         this.localStorage.deleteValue(this.localStorage.USER_KEY)
@@ -46,6 +58,7 @@ getUserId(): string | null {
       }
     }).catch(error => {
       console.error("Error en la autenticación:", error);
+      throw error;
     });
   }
 
