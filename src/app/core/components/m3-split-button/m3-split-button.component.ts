@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatMenuModule } from '@angular/material/menu';
 
@@ -11,23 +11,24 @@ export interface SplitButtonAction {
 
 @Component({
   selector: 'app-m3-split-button',
-  standalone: true,
   imports: [CommonModule, MatMenuModule],
   templateUrl: './m3-split-button.component.html',
   styleUrl: './m3-split-button.component.scss',
 })
 export class M3SplitButtonComponent {
-  @Input() primaryLabel: string = 'Acción Principal';
-  @Input() primaryIcon: string = 'flag';
-  @Input() variant: 'filled' | 'tonal' | 'outlined' | 'elevated' = 'filled';
-  @Input() disabled: boolean = false;
-  @Input() options: SplitButtonAction[] = [];
+  primaryLabel = input<string>('Acción Principal');
+  primaryIcon = input<string>('flag');
+  variant = input<'filled' | 'tonal' | 'outlined' | 'elevated'>('filled');
+  disabled = input<boolean>(false);
+  options = input<SplitButtonAction[]>([]);
 
-  @Output() primaryClick = new EventEmitter<void>();
-  @Output() optionSelected = new EventEmitter<SplitButtonAction>();
+  primaryClick = output<void>();
+  optionSelected = output<SplitButtonAction>();
+
+  protected readonly isMenuOpen = signal(false);
 
   onPrimaryClick(event: MouseEvent) {
-    if (this.disabled) return;
+    if (this.disabled()) return;
     this.primaryClick.emit();
   }
 

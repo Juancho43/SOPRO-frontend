@@ -2,131 +2,194 @@
   display: inline-flex;
   align-items: center;
   position: relative;
-  height: 44px;
-  border-radius: 22px; // M3 Full rounded shape
-  overflow: hidden;
+  // M3 Spec: exatamente 2dp de separación (seam) entre el botón líder y el selector
+  gap: 2px;
+  height: 40px;
   box-sizing: border-box;
-  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+  vertical-align: middle;
 
-  .split-btn {
+  // Botón base común
+  .m3-split-btn {
+    height: 40px;
     border: none;
     outline: none;
-    background: transparent;
     cursor: pointer;
     font-family: inherit;
     font-size: 14px;
     font-weight: 500;
+    letter-spacing: 0.1px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 100%;
+    position: relative;
+    box-sizing: border-box;
+    text-decoration: none;
     color: inherit;
-    padding: 0 16px;
-    transition: background-color 0.15s ease;
+    background-color: inherit;
+
+    // Transición de esquinas morphing M3
+    transition: 
+      border-radius 0.2s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.15s ease,
+      filter 0.15s ease,
+      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
+      border-color 0.15s ease;
 
     &:disabled {
       cursor: not-allowed;
       opacity: 0.38;
-    }
-
-    &:not(:disabled):hover {
-      background-color: rgba(255, 255, 255, 0.08);
-    }
-
-    &:not(:disabled):active {
-      background-color: rgba(255, 255, 255, 0.16);
+      pointer-events: none;
     }
   }
 
-  .split-btn-primary {
+  // Segmento Líder (Acción Principal): M3 Resting 20px exterior, 4px interior
+  .m3-leading-btn {
+    padding: 0 16px;
     gap: 8px;
-    padding-left: 18px;
-    padding-right: 14px;
-    flex: 1;
+    border-radius: 20px 4px 4px 20px;
 
     .leading-icon {
       font-size: 18px;
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .label-text {
+      white-space: nowrap;
+    }
+
+    // M3 Morphing seam: al hover o focus, la esquina interior se expande a 12px
+    &:not(:disabled):hover,
+    &:not(:disabled):focus-visible,
+    &:not(:disabled):active {
+      border-radius: 20px 12px 12px 20px;
+      filter: brightness(1.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
   }
 
-  .split-divider {
-    width: 1px;
-    height: 24px;
-    opacity: 0.3;
-  }
-
-  .split-btn-trailing {
-    padding: 0 10px;
-    min-width: 36px;
+  // Segmento Trailing (Selector / Dropdown): M3 Resting 4px interior, 20px exterior
+  .m3-trailing-btn {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+    border-radius: 4px 20px 20px 4px;
 
     .trailing-icon {
       font-size: 22px;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+
+      &.rotated {
+        transform: rotate(180deg);
+      }
+    }
+
+    // M3 Morphing seam: al hover o focus, la esquina interior se expande a 12px
+    &:not(:disabled):hover,
+    &:not(:disabled):focus-visible,
+    &:not(:disabled):active {
+      border-radius: 12px 20px 20px 12px;
+      filter: brightness(1.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
   }
 
-  // --- Variantes M3 utilizando las variables del sistema ---
+  // Estado activo cuando el menú desplegable está abierto
+  &.menu-open {
+    .m3-trailing-btn {
+      border-radius: 12px 20px 20px 12px;
+      filter: brightness(1.15);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  // ==========================================
+  // Variantes M3 utilizando tokens de diseño
+  // ==========================================
+
+  // 1. FILLED (Variante primaria destacada)
   &.variant-filled {
-    background-color: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-
-    .split-divider {
-      background-color: var(--md-sys-color-on-primary);
-    }
-
-    &:hover:not(.is-disabled) {
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    .m3-split-btn {
+      background-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
     }
   }
 
+  // 2. TONAL (Variante secundaria con énfasis medio)
   &.variant-tonal {
-    background-color: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    .m3-split-btn {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
 
-    .split-divider {
-      background-color: var(--md-sys-color-on-secondary-container);
-    }
-
-    .split-btn:not(:disabled):hover {
-      background-color: rgba(0, 0, 0, 0.06);
+      &:not(:disabled):hover {
+        filter: brightness(0.94);
+      }
     }
   }
 
-  &.variant-outlined {
-    background-color: transparent;
-    color: var(--md-sys-color-primary);
-    border: 1px solid var(--md-sys-color-outline);
-
-    .split-divider {
-      background-color: var(--md-sys-color-outline);
-    }
-
-    .split-btn:not(:disabled):hover {
-      background-color: rgba(var(--md-sys-color-primary), 0.08);
-    }
-  }
-
+  // 3. ELEVATED (Variante elevada con sombra)
   &.variant-elevated {
-    background-color: var(--md-sys-color-surface-container-low);
-    color: var(--md-sys-color-primary);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    .m3-split-btn {
+      background-color: var(--md-sys-color-surface-container-low);
+      color: var(--md-sys-color-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 
-    .split-divider {
-      background-color: var(--md-sys-color-outline-variant);
+      &:not(:disabled):hover {
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      }
     }
   }
 
+  // 4. OUTLINED (Variante con contorno sutil)
+  &.variant-outlined {
+    .m3-split-btn {
+      background-color: transparent;
+      color: var(--md-sys-color-primary);
+      border: 1px solid var(--md-sys-color-outline);
+
+      &:not(:disabled):hover {
+        background-color: rgba(255, 255, 255, 0.06);
+        border-color: var(--md-sys-color-primary);
+      }
+    }
+  }
+
+  // Estado Deshabilitado
   &.is-disabled {
-    background-color: var(--md-sys-color-surface-container-high);
-    color: var(--md-sys-color-on-surface);
-    opacity: 0.45;
-    box-shadow: none;
+    opacity: 0.38;
     pointer-events: none;
+
+    .m3-split-btn {
+      background-color: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      box-shadow: none;
+    }
   }
 }
 
-.menu-icon {
-  margin-right: 12px;
-  font-size: 20px;
-  color: var(--md-sys-color-primary);
+// Estilo del menú flotante de Material 3
+::ng-deep .m3-split-menu {
+  border-radius: 16px !important;
+  background-color: var(--md-sys-color-surface-container) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid var(--md-sys-color-outline-variant) !important;
+
+  .mat-mdc-menu-item {
+    font-size: 14px;
+    min-height: 44px;
+
+    .menu-icon {
+      margin-right: 12px;
+      font-size: 20px;
+      color: var(--md-sys-color-primary);
+    }
+  }
 }
