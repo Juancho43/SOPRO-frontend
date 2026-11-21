@@ -297,7 +297,7 @@ export class HabitCardComponent {
   checkIn = output<string>();
   edit = output<HabitWithStreak>();
 
-  readonly weekLabels = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  readonly weekLabels = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
   frequencyLabel = computed(() => {
     const f = this.habit().frequency;
@@ -324,30 +324,52 @@ export class HabitCardComponent {
     return Boolean(this.habit().completedToday || this.habit().completed_today);
   });
 
-  // Genera los últimos 14 días para la matriz 7x2
+  // Genera los 14 días (semana anterior + semana actual) alineados de Domingo a Sábado (7x2)
   recentDays = computed<DayStatus[]>(() => {
     const datesSet = new Set(this.historyDates());
     const days: DayStatus[] = [];
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const yearToday = today.getFullYear();
+    const monthToday = String(today.getMonth() + 1).padStart(2, '0');
+    const dayToday = String(today.getDate()).padStart(2, '0');
+    const todayStr = `${yearToday}-${monthToday}-${dayToday}`;
+
     const isWeekdays = this.habit().frequency === 'weekdays';
 
-    // 14 días atrás hasta hoy
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(today.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
-      
-      const dayIdx = d.getDay(); // 0 Dom, 1 Lun...
-      const label = this.weekLabels[(dayIdx + 6) % 7];
+    // Obtener el domingo de la semana actual (0 es Domingo)
+    const currentSunday = new Date(today);
+    currentSunday.setDate(today.getDate() - today.getDay());
+
+    // Obtener el domingo de la semana anterior (7 días antes)
+    const startSunday = new Date(currentSunday);
+    startSunday.setDate(currentSunday.getDate() - 7);
+
+    // 14 días: semana pasada (Col 0..6) y semana actual (Col 0..6)
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(startSunday);
+      d.setDate(startSunday.getDate() + i);
+
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const dayNum = String(d.getDate()).padStart(2, '0');
+      const dateStr = `${y}-${m}-${dayNum}`;
+
+      const dayIdx = d.getDay(); // 0 Dom, 1 Lun, ..., 6 Sáb
+      const label = this.weekLabels[dayIdx];
       const isWeekend = dayIdx === 0 || dayIdx === 6;
 
-      const isCompleted = datesSet.has(dateStr) || (i === 0 && this.isCompletedToday());
+      const isToday = dateStr === todayStr;
+      const isFuture = d > today;
+
+      const isCompleted = datesSet.has(dateStr) || (isToday && this.isCompletedToday());
       const isRestDay = isWeekdays && isWeekend && !isCompleted;
 
       days.push({
         dayLabel: label,
         dateStr,
-        isCompleted,
+        isCompleted: !isFuture && isCompleted,
         isRestDay,
       });
     }
