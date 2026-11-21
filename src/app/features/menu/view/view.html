@@ -2,24 +2,45 @@
   <section class="menu-section">
     <h3 class="section-title">Navegación Rápida</h3>
 
-    <!-- Tarjeta M3 para Retos Estratégicos -->
-    <div class="menu-card">
-      <div class="card-icon-wrapper">
-        <span class="material-symbols-outlined">flag</span>
-      </div>
-      <div class="card-info">
-        <span class="card-title">Retos y Sprints</span>
-        <span class="card-desc">Conquista metas a 30, 60 o 90 días e hitos intermedios</span>
-      </div>
-
-      <!-- M3 Split Button según requerimiento -->
+    <div class="split-buttons-list">
+      <!-- Retos y Sprints -->
       <app-m3-split-button
-        primaryLabel="Ir a Retos"
+        primaryLabel="Retos y Sprints"
         primaryIcon="flag"
         variant="filled"
         [options]="challengeActions"
         (primaryClick)="navigateToChallenges()"
-        (optionSelected)="onSplitActionSelected($event)"
+        (optionSelected)="onChallengeActionSelected($event)"
+      />
+
+      <!-- Hábitos y Rachas -->
+      <app-m3-split-button
+        primaryLabel="Hábitos y Rachas"
+        primaryIcon="local_fire_department"
+        variant="tonal"
+        [options]="streakActions"
+        (primaryClick)="navigateToHabits()"
+        (optionSelected)="onStreakActionSelected($event)"
+      />
+
+      <!-- Ritual Diario -->
+      <app-m3-split-button
+        primaryLabel="Ritual Diario"
+        primaryIcon="wb_sunny"
+        variant="tonal"
+        [options]="ritualActions"
+        (primaryClick)="navigateToRituals()"
+        (optionSelected)="onRitualActionSelected($event)"
+      />
+
+      <!-- Finanzas -->
+      <app-m3-split-button
+        primaryLabel="Finanzas"
+        primaryIcon="account_balance_wallet"
+        variant="tonal"
+        [options]="financeActions"
+        (primaryClick)="navigateToFinances()"
+        (optionSelected)="onFinanceActionSelected($event)"
       />
     </div>
   </section>
