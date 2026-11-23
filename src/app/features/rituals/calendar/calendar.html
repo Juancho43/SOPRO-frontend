@@ -1,22 +1,20 @@
 <div class="calendar-page animate-fade">
-  
   <header class="page-header">
     <h1 class="page-title">Registro Histórico</h1>
-    <p class="page-subtitle">Revisa tu disciplina a lo largo del tiempo.</p>
+    <p class="page-subtitle">Revisa tu ritual diario y tus metas tácticas del mes.</p>
   </header>
 
-  <!-- Nuestro nuevo selector M3 inyectando la fecha reactivamente -->
+  <!-- Selector de fecha M3 para el Ritual Diario -->
   <app-calendar-input [(date)]="selectedDate" />
 
-  <div class="content-area">
-    
+  <!-- 1. Ritual del día seleccionado -->
+  <section class="content-area" aria-label="Ritual del día seleccionado">
     @if (isLoading()) {
       <div class="state-container loading-state">
         <span class="material-symbols-outlined spinner">hourglass_empty</span>
         <p>Consultando los archivos...</p>
       </div>
     } @else if (historicalRitual()) {
-      <!-- Reutilizamos tu componente exacto, pasándole el ritual encontrado -->
       <app-ritual-accordion [expanded]="true" [ritual]="historicalRitual()!" />
     } @else {
       <div class="state-container empty-state">
@@ -25,6 +23,25 @@
         <p>No se encontró un ritual documentado para esta fecha.</p>
       </div>
     }
+  </section>
 
-  </div>
+  <!-- 2. Metas Tácticas del Mes (HU 4.1) -->
+  <section id="monthly-goals" class="monthly-goals-section" aria-label="Metas tácticas del mes">
+    <header class="goals-section-header">
+      <h2 class="goals-section-title">Metas del Mes</h2>
+      <p class="goals-section-subtitle">Objetivos tácticos vinculados a tus 10 metas anuales.</p>
+    </header>
+
+    <div class="month-selector-wrap">
+      <app-month-selector
+        [label]="periodLabel()"
+        [isCurrentMonth]="isCurrentMonth()"
+        (previous)="onPreviousMonth()"
+        (next)="onNextMonth()"
+        (resetToday)="onResetToday()"
+      />
+    </div>
+
+    <app-monthly-goals class="embedded-monthly-goals" />
+  </section>
 </div>

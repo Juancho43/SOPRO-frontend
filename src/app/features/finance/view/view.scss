@@ -16,26 +16,3 @@
   width: 100%;
   padding-bottom: 24px;
 }
-
-::ng-deep .finance-top-navbar .mat-mdc-tab-group {
-  .mdc-tab {
-    height: 46px !important;
-  }
-
-  .mdc-tab__text-label {
-    color: var(--md-sys-color-on-surface-variant) !important;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .mdc-tab--active .mdc-tab__text-label {
-    color: var(--md-sys-color-primary) !important;
-  }
-
-  .mdc-tab-indicator__content--underline {
-    border-color: var(--md-sys-color-primary) !important;
-    border-top-width: 3px !important;
-    border-top-left-radius: 3px !important;
-    border-top-right-radius: 3px !important;
-  }
-}

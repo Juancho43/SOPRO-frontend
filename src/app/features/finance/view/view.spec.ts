@@ -31,10 +31,10 @@ describe('Finance View Shell', () => {
     fixture.detectChanges();
   });
 
-  it('should create with period selector and tabs', () => {
+  it('should create with period selector and budget router outlet', () => {
     expect(component).toBeTruthy();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-month-selector')).toBeTruthy();
-    expect(el.querySelector('mat-tab-group')).toBeTruthy();
+    expect(el.querySelector('router-outlet')).toBeTruthy();
   });
 });

@@ -1,13 +1,5 @@
 <div class="finance-shell">
-  <nav class="finance-top-navbar" aria-label="Navegación de Dominio del Entorno">
-    <mat-tab-group
-      [selectedIndex]="activeTabIndex()"
-      (selectedTabChange)="onTabChange($event)"
-    >
-      <mat-tab label="Presupuesto" />
-      <mat-tab label="Metas del Mes" />
-    </mat-tab-group>
-
+  <header class="finance-top-navbar" aria-label="Selector de período financiero">
     <app-month-selector
       [label]="periodLabel()"
       [isCurrentMonth]="isCurrentMonth()"
@@ -15,7 +7,7 @@
       (next)="onNextMonth()"
       (resetToday)="onResetToday()"
     />
-  </nav>
+  </header>
 
   <section class="finance-content">
     <router-outlet />

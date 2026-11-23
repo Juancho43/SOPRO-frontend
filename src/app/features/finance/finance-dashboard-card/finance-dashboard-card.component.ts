@@ -27,6 +27,6 @@ export class FinanceDashboardCardComponent {
   }
 
   protected openGoals(): void {
-    this.router.navigate(['/finances/goals']);
+    this.router.navigate(['/rituals'], { fragment: 'monthly-goals' });
   }
 }

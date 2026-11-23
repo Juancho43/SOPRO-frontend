@@ -21,11 +21,8 @@ export const FINANCE_ROUTES: Routes = [
       },
       {
         path: 'goals',
-        loadComponent: () =>
-          import('./monthly-goals/monthly-goals.component').then(
-            (m) => m.MonthlyGoalsComponent
-          ),
-        title: 'SOP - Metas Mensuales',
+        redirectTo: '/rituals',
+        pathMatch: 'full',
       },
     ],
   },

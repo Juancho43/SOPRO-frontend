@@ -184,6 +184,12 @@ export class FinanceHelper {
   });
 
   // --- Navegación de Períodos y Configuración ---
+  public setPeriod(year: number, month: number): void {
+    const current = this.selectedPeriod();
+    if (current.year === year && current.month === month) return;
+    this.selectedPeriod.set({ year, month });
+  }
+
   public previousMonth(): void {
     this.selectedPeriod.update((p) => shiftMonth(p, -1));
   }

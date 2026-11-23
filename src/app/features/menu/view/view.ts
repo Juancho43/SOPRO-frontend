@@ -69,8 +69,13 @@ export class View {
     },
     {
       id: 'calendar',
-      label: 'Historial y Calendario',
+      label: 'Calendario y Metas del Mes',
       icon: 'calendar_month',
+    },
+    {
+      id: 'new_monthly_goal',
+      label: 'Nueva Meta Mensual',
+      icon: 'add_task',
     },
   ];
 
@@ -81,19 +86,9 @@ export class View {
       icon: 'monitoring',
     },
     {
-      id: 'goals',
-      label: 'Metas Mensuales',
-      icon: 'track_changes',
-    },
-    {
       id: 'new_budget_item',
       label: 'Registrar Partida',
       icon: 'add_card',
-    },
-    {
-      id: 'new_monthly_goal',
-      label: 'Nueva Meta Mensual',
-      icon: 'add_task',
     },
   ];
 
@@ -134,6 +129,10 @@ export class View {
   onRitualActionSelected(action: SplitButtonAction) {
     if (action.id === 'today') {
       this.router.navigate(['/rituals/form']);
+    } else if (action.id === 'new_monthly_goal') {
+      this.dialogHelper.open(MonthlyGoalFormComponent, {
+        data: { mode: 'create' },
+      });
     } else {
       this.router.navigate(['/rituals']);
     }
@@ -144,15 +143,9 @@ export class View {
   }
 
   onFinanceActionSelected(action: SplitButtonAction) {
-    if (action.id === 'goals') {
-      this.router.navigate(['/finances/goals']);
-    } else if (action.id === 'new_budget_item') {
+    if (action.id === 'new_budget_item') {
       this.dialogHelper.open(BudgetItemFormComponent, {
         data: { mode: 'create', defaultType: 'EXPENSE' },
-      });
-    } else if (action.id === 'new_monthly_goal') {
-      this.dialogHelper.open(MonthlyGoalFormComponent, {
-        data: { mode: 'create' },
       });
     } else {
       this.router.navigate(['/finances/budget']);
