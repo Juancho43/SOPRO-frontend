@@ -1,1 +1,13 @@
-<router-outlet/>
+<nav class="top-navbar" aria-label="Navegación de Calendario">
+  <mat-tab-group
+    [selectedIndex]="activeTabIndex()"
+    (selectedTabChange)="onTabChange($event)"
+  >
+    <mat-tab label="Ritual" />
+    <mat-tab label="Metas del Mes" />
+  </mat-tab-group>
+</nav>
+
+<section class="content-container">
+  <router-outlet />
+</section>

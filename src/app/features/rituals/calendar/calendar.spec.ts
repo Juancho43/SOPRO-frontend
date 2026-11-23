@@ -1,54 +1,18 @@
-import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DialogHelper } from '../../../core/helpers/dialog-helper';
-import { calculateMonthlyGoalsStats } from '../../finance/logic/finance-engine';
 import { FinanceHelper } from '../../finance/logic/finance-helper';
-import { AnnualGoalOption, MonthlyGoal } from '../../finance/logic/finance.model';
 import { RitualHttp } from '../logic/ritual-http';
 import { CalendarComponent } from './calendar';
 
-describe('CalendarComponent (Ritual + Metas del Mes)', () => {
+describe('CalendarComponent (Ritual tab)', () => {
   let fixture: ComponentFixture<CalendarComponent>;
   let component: CalendarComponent;
 
   const setPeriodSpy = vi.fn();
-  const goalsSig = signal<MonthlyGoal[]>([
-    {
-      id: 'mg-1',
-      user_id: 'u1',
-      year: 2026,
-      month: 11,
-      title: '30 Verbo italiano por día',
-      annual_goal_reference_id: '1',
-      status: 'IN_PROGRESS',
-      created_at: '',
-      updated_at: '',
-    },
-  ]);
-
-  const annualOptions: AnnualGoalOption[] = Array.from({ length: 10 }, (_, idx) => ({
-    id: String(idx + 1),
-    index: idx + 1,
-    label: `Meta Anual #${idx + 1}`,
-  }));
 
   const mockFinanceHelper = {
-    periodLabel: signal('Noviembre 2026'),
-    isCurrentMonth: signal(true),
-    goals: goalsSig,
-    goalsStats: computed(() => calculateMonthlyGoalsStats(goalsSig())),
-    annualGoalOptions: signal(annualOptions),
-    isLoadingGoals: signal(false),
-    goalsError: signal<string | null>(null),
     setPeriod: setPeriodSpy,
-    previousMonth: vi.fn(),
-    nextMonth: vi.fn(),
-    goToCurrentMonth: vi.fn(),
-    reloadGoals: vi.fn(),
-    updateMonthlyGoalStatus: vi.fn().mockReturnValue(of({})),
-    deleteMonthlyGoal: vi.fn().mockReturnValue(of(undefined)),
   };
 
   const mockRitualHttp = {
@@ -68,7 +32,6 @@ describe('CalendarComponent (Ritual + Metas del Mes)', () => {
       providers: [
         { provide: RitualHttp, useValue: mockRitualHttp },
         { provide: FinanceHelper, useValue: mockFinanceHelper },
-        { provide: DialogHelper, useValue: { open: vi.fn() } },
       ],
     }).compileComponents();
 
@@ -79,20 +42,14 @@ describe('CalendarComponent (Ritual + Metas del Mes)', () => {
     fixture.detectChanges();
   });
 
-  it('renders daily ritual first and monthly tactical goals right below', () => {
+  it('renders the historical daily ritual accordion', () => {
     expect(component).toBeTruthy();
     const el = fixture.nativeElement as HTMLElement;
-    const ritualSection = el.querySelector('.content-area');
-    const goalsSection = el.querySelector('.monthly-goals-section');
-
-    expect(ritualSection).toBeTruthy();
-    expect(goalsSection).toBeTruthy();
+    expect(el.querySelector('app-calendar-input')).toBeTruthy();
     expect(el.querySelector('app-ritual-accordion')).toBeTruthy();
-    expect(el.querySelector('app-monthly-goals')).toBeTruthy();
-    expect(goalsSection?.textContent).toContain('30 Verbo italiano por día');
   });
 
-  it('syncs monthly goals period when user selects a different date in the calendar', () => {
+  it('syncs monthly goals period when user selects a different date', () => {
     component.selectedDate.set('2026-09-14');
     fixture.detectChanges();
 

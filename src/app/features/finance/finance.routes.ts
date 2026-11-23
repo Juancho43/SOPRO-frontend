@@ -21,7 +21,7 @@ export const FINANCE_ROUTES: Routes = [
       },
       {
         path: 'goals',
-        redirectTo: '/rituals',
+        redirectTo: '/rituals/goals',
         pathMatch: 'full',
       },
     ],

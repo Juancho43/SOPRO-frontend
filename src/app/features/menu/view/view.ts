@@ -69,8 +69,13 @@ export class View {
     },
     {
       id: 'calendar',
-      label: 'Calendario y Metas del Mes',
+      label: 'Historial de Rituales',
       icon: 'calendar_month',
+    },
+    {
+      id: 'goals',
+      label: 'Metas del Mes',
+      icon: 'track_changes',
     },
     {
       id: 'new_monthly_goal',
@@ -129,12 +134,14 @@ export class View {
   onRitualActionSelected(action: SplitButtonAction) {
     if (action.id === 'today') {
       this.router.navigate(['/rituals/form']);
+    } else if (action.id === 'goals') {
+      this.router.navigate(['/rituals/goals']);
     } else if (action.id === 'new_monthly_goal') {
       this.dialogHelper.open(MonthlyGoalFormComponent, {
         data: { mode: 'create' },
       });
     } else {
-      this.router.navigate(['/rituals']);
+      this.router.navigate(['/rituals/ritual']);
     }
   }
 

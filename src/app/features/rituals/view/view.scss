@@ -1,0 +1,37 @@
+.top-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--md-sys-color-surface);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  width: 100%;
+}
+
+.content-container {
+  width: 100%;
+  padding-bottom: 24px;
+}
+
+::ng-deep .top-navbar .mat-mdc-tab-group {
+  .mdc-tab {
+    height: 48px !important;
+  }
+
+  .mdc-tab__text-label {
+    color: var(--md-sys-color-on-surface-variant) !important;
+    font-weight: 500;
+  }
+
+  .mdc-tab--active {
+    .mdc-tab__text-label {
+      color: var(--md-sys-color-primary) !important;
+    }
+  }
+
+  .mdc-tab-indicator__content--underline {
+    border-color: var(--md-sys-color-primary) !important;
+    border-top-width: 3px !important;
+    border-top-left-radius: 3px !important;
+    border-top-right-radius: 3px !important;
+  }
+}

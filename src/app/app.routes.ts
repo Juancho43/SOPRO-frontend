@@ -46,15 +46,8 @@ export const routes: Routes = [
             {
                 path: 'rituals',
                 canActivate: [authGuard],
-                loadComponent: () => import('./features/rituals/view/view').then(m => m.View),
-                children: [
-                    {
-
-                        path: '',
-                        loadComponent: () => import('./features/rituals/calendar/calendar').then(m => m.CalendarComponent),
-                    }
-
-                ]
+                loadChildren: () =>
+                    import('./features/rituals/rituals.routes').then(m => m.RITUALS_ROUTES)
             },
             {
                 path: 'streaks',

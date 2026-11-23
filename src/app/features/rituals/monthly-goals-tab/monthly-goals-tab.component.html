@@ -1,0 +1,11 @@
+<div class="goals-tab-shell">
+  <app-month-selector
+    [label]="periodLabel()"
+    [isCurrentMonth]="isCurrentMonth()"
+    (previous)="onPreviousMonth()"
+    (next)="onNextMonth()"
+    (resetToday)="onResetToday()"
+  />
+
+  <app-monthly-goals />
+</div>
