@@ -90,6 +90,12 @@
   <!-- Contenido: Lista o Kanban Drag & Drop -->
   @if (isLoading()) {
     <div class="empty-card">Cargando metas tácticas del mes...</div>
+  } @else if (loadError(); as err) {
+    <div class="empty-card" role="alert">
+      <span class="material-symbols-outlined empty-icon">cloud_off</span>
+      <p>{{ err }}</p>
+      <button type="button" class="btn-create" (click)="reload()">Reintentar</button>
+    </div>
   } @else if (viewMode() === 'list') {
     <div class="goals-list">
       @for (goal of filteredGoals(); track goal.id) {

@@ -1,20 +1,20 @@
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { computed, inject, Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthHelper } from '../../login/logic/auth-helper';
 import {
   BudgetItem,
-  BudgetOverview,
+  BudgetResponse,
   CreateBudgetItemDto,
   CreateMonthlyGoalDto,
   MonthlyGoal,
+  MonthlyGoalsResponse,
   MonthlyGoalStatus,
   UpdateBudgetItemDto,
   UpdateMonthlyGoalDto,
 } from './finance.model';
 import { calculateBudgetSummary } from './finance-engine';
-import { FinanceMockStore } from './finance-mock-store';
 
 @Injectable({
   providedIn: 'root',
@@ -22,17 +22,10 @@ import { FinanceMockStore } from './finance-mock-store';
 export class FinanceHttp {
   private http = inject(HttpClient);
   private authHelper = inject(AuthHelper);
-  private mockStore = inject(FinanceMockStore);
 
   private readonly goalsBaseUrl = `${environment.apiUrl}/v1/monthly-goals`;
   private readonly budgetBaseUrl = `${environment.apiUrl}/v1/budget`;
   private readonly token = computed(() => this.authHelper.getToken());
-
-  /**
-   * Indica si las peticiones están usando el respaldo local por ausencia
-   * temporal de los endpoints /api/v1/monthly-goals o /api/v1/budget en el backend activo.
-   */
-  public readonly isUsingLocalFallback = signal<boolean>(false);
 
   private getHeaders(): HttpHeaders {
     return new HttpHeaders({
@@ -41,111 +34,112 @@ export class FinanceHttp {
     });
   }
 
-  private withFallback<T>(request$: Observable<T>, fallbackFactory: () => T): Observable<T> {
-    return request$.pipe(
-      tap(() => this.isUsingLocalFallback.set(false)),
-      catchError((error: unknown) => {
-        if (error instanceof HttpErrorResponse && error.status === 401) {
-          return throwError(() => error);
-        }
-        this.isUsingLocalFallback.set(true);
-        return of(fallbackFactory());
-      })
-    );
-  }
-
   // --- HU 4.1: Panel de Metas Mensuales ---
-  listMonthlyGoals(year: number, month: number): Observable<MonthlyGoal[]> {
-    const req$ = this.http
-      .get<MonthlyGoal[] | null>(`${this.goalsBaseUrl}?year=${year}&month=${month}`, {
-        headers: this.getHeaders(),
-      })
-      .pipe(map((list) => list ?? []));
+  listMonthlyGoals(year: number, month: number): Observable<MonthlyGoalsResponse> {
+    return this.http
+      .get<MonthlyGoalsResponse | MonthlyGoal[] | null>(
+        `${this.goalsBaseUrl}?year=${year}&month=${month}`,
+        { headers: this.getHeaders() }
+      )
+      .pipe(
+        map((res) => {
+          if (Array.isArray(res)) {
+            const goals = res;
+            const achieved = goals.filter((g) => g.status === 'ACHIEVED').length;
+            const inProgress = goals.filter((g) => g.status === 'IN_PROGRESS').length;
+            const pending = goals.filter((g) => g.status === 'PENDING').length;
+            const total = goals.length;
+            return {
+              goals,
+              summary: {
+                year,
+                month,
+                total_goals: total,
+                pending_goals: pending,
+                in_progress_goals: inProgress,
+                achieved_goals: achieved,
+                completion_percent: total > 0 ? Math.round((achieved / total) * 100) : 0,
+              },
+            };
+          }
 
-    return this.withFallback(req$, () => this.mockStore.listMonthlyGoals(year, month));
+          const goals = res?.goals ?? [];
+          return {
+            goals,
+            summary: res?.summary ?? {
+              year,
+              month,
+              total_goals: goals.length,
+              pending_goals: 0,
+              in_progress_goals: 0,
+              achieved_goals: 0,
+              completion_percent: 0,
+            },
+          };
+        })
+      );
   }
 
   createMonthlyGoal(dto: CreateMonthlyGoalDto): Observable<MonthlyGoal> {
-    const req$ = this.http.post<MonthlyGoal>(this.goalsBaseUrl, dto, {
+    return this.http.post<MonthlyGoal>(this.goalsBaseUrl, dto, {
       headers: this.getHeaders(),
     });
-    return this.withFallback(req$, () => this.mockStore.createMonthlyGoal(dto));
   }
 
   updateMonthlyGoal(id: string, dto: UpdateMonthlyGoalDto): Observable<MonthlyGoal> {
-    const req$ = this.http.put<MonthlyGoal>(`${this.goalsBaseUrl}/${id}`, dto, {
+    return this.http.put<MonthlyGoal>(`${this.goalsBaseUrl}/${id}`, dto, {
       headers: this.getHeaders(),
     });
-    return this.withFallback(req$, () => this.mockStore.updateMonthlyGoal(id, dto));
   }
 
   updateMonthlyGoalStatus(id: string, status: MonthlyGoalStatus): Observable<MonthlyGoal> {
-    const req$ = this.http.patch<MonthlyGoal>(
+    return this.http.patch<MonthlyGoal>(
       `${this.goalsBaseUrl}/${id}/status`,
       { status },
       { headers: this.getHeaders() }
     );
-    return this.withFallback(req$, () => this.mockStore.updateMonthlyGoalStatus(id, status));
   }
 
   deleteMonthlyGoal(id: string): Observable<void> {
-    const req$ = this.http
-      .delete<unknown>(`${this.goalsBaseUrl}/${id}`, { headers: this.getHeaders() })
+    return this.http
+      .delete<{ message?: string }>(`${this.goalsBaseUrl}/${id}`, {
+        headers: this.getHeaders(),
+      })
       .pipe(map(() => undefined));
-
-    return this.withFallback(req$, () => {
-      this.mockStore.deleteMonthlyGoal(id);
-      return undefined;
-    });
   }
 
   // --- HU 4.2: Presupuesto Mensual y Punto de Equilibrio ---
-  getMonthlyBudget(year: number, month: number): Observable<BudgetOverview> {
-    const req$ = this.http
-      .get<BudgetOverview>(`${this.budgetBaseUrl}?year=${year}&month=${month}`, {
+  getMonthlyBudget(year: number, month: number): Observable<BudgetResponse> {
+    return this.http
+      .get<BudgetResponse | null>(`${this.budgetBaseUrl}?year=${year}&month=${month}`, {
         headers: this.getHeaders(),
       })
       .pipe(
-        map((overview) => {
-          const items = overview?.items ?? [];
-          const summary = overview?.summary ?? calculateBudgetSummary(items, year, month);
-          return {
-            ...summary,
-            items,
-            summary,
-          };
+        map((res) => {
+          const items = res?.items ?? [];
+          const summary = res?.summary ?? calculateBudgetSummary(items, year, month);
+          return { items, summary };
         })
       );
-
-    return this.withFallback(req$, () => this.mockStore.getMonthlyBudget(year, month));
   }
 
   createBudgetItem(dto: CreateBudgetItemDto): Observable<BudgetItem> {
-    const req$ = this.http.post<BudgetItem>(`${this.budgetBaseUrl}/items`, dto, {
+    return this.http.post<BudgetItem>(`${this.budgetBaseUrl}/items`, dto, {
       headers: this.getHeaders(),
     });
-    return this.withFallback(req$, () => this.mockStore.createBudgetItem(dto));
   }
 
   updateBudgetItem(id: string, dto: UpdateBudgetItemDto): Observable<BudgetItem> {
-    const req$ = this.http.put<BudgetItem>(`${this.budgetBaseUrl}/items/${id}`, dto, {
+    return this.http.put<BudgetItem>(`${this.budgetBaseUrl}/items/${id}`, dto, {
       headers: this.getHeaders(),
     });
-    return this.withFallback(req$, () => this.mockStore.updateBudgetItem(id, dto));
   }
 
   deleteBudgetItem(id: string): Observable<void> {
-    const req$ = this.http
-      .delete<unknown>(`${this.budgetBaseUrl}/items/${id}`, { headers: this.getHeaders() })
+    return this.http
+      .delete<{ message?: string }>(`${this.budgetBaseUrl}/items/${id}`, {
+        headers: this.getHeaders(),
+      })
       .pipe(map(() => undefined));
-
-    return this.withFallback(req$, () => {
-      this.mockStore.deleteBudgetItem(id);
-      return undefined;
-    });
-  }
-
-  resetDemoData(): void {
-    this.mockStore.resetDemo();
   }
 }

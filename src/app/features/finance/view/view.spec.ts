@@ -12,7 +12,6 @@ describe('Finance View Shell', () => {
   const mockHelper = {
     periodLabel: signal('Noviembre 2026'),
     isCurrentMonth: signal(true),
-    isUsingLocalFallback: signal(false),
     previousMonth: vi.fn(),
     nextMonth: vi.fn(),
     goToCurrentMonth: vi.fn(),

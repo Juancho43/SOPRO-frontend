@@ -4,6 +4,7 @@ import {
   MonthPeriod,
   MonthlyGoal,
   MonthlyGoalsStats,
+  MonthlyGoalsSummary,
 } from './finance.model';
 
 const MONTH_NAMES_ES = [
@@ -27,16 +28,18 @@ export function roundMoney(value: number): number {
 
 /**
  * HU 4.2: Calcula el Punto de Equilibrio (Gastos Fijos), Requerimiento Total,
- * Balance Neto Proyectado, estado de solvencia (Verde/Rojo) y brechas monetarias.
+ * Balance Neto Proyectado, estado de solvencia (GREEN/RED) y brechas monetarias.
  */
 export function calculateBudgetSummary(
   items: readonly BudgetItem[],
   year: number,
-  month: number
+  month: number,
+  defaultCurrency: string = 'ARS'
 ): BudgetSummary {
   let totalIncome = 0;
   let totalFixed = 0;
   let totalVariable = 0;
+  const currency = items[0]?.currency || defaultCurrency;
 
   for (const item of items) {
     const amount = Math.max(0, Number(item.amount) || 0);
@@ -62,14 +65,16 @@ export function calculateBudgetSummary(
   return {
     year,
     month,
+    currency,
     total_income: totalIncome,
     total_fixed_expenses: totalFixed,
     total_variable_expenses: totalVariable,
     total_expenses: totalExpenses,
     net_balance: netBalance,
-    is_solvent: isSolvent,
-    deficit_gap: deficitGap,
     break_even_gap: breakEvenGap,
+    deficit_gap: deficitGap,
+    is_solvent: isSolvent,
+    status: isSolvent ? 'GREEN' : 'RED',
   };
 }
 
@@ -94,14 +99,17 @@ export function calculateTotalCoverage(summary: BudgetSummary): number {
 }
 
 /**
- * HU 4.1: Calcula métricas de éxito mensual y cobertura de metas anuales.
+ * HU 4.1: Calcula métricas de éxito mensual y cobertura de metas anuales,
+ * respetando el resumen devuelto por el backend si está disponible.
  */
-export function calculateMonthlyGoalsStats(goals: readonly MonthlyGoal[]): MonthlyGoalsStats {
-  const total = goals.length;
+export function calculateMonthlyGoalsStats(
+  goals: readonly MonthlyGoal[],
+  backendSummary?: MonthlyGoalsSummary | null
+): MonthlyGoalsStats {
+  const coveredSet = new Set<string>();
   let pending = 0;
   let inProgress = 0;
   let achieved = 0;
-  const coveredSet = new Set<string>();
 
   for (const goal of goals) {
     if (goal.status === 'ACHIEVED') achieved++;
@@ -113,6 +121,18 @@ export function calculateMonthlyGoalsStats(goals: readonly MonthlyGoal[]): Month
     }
   }
 
+  if (backendSummary) {
+    return {
+      total: backendSummary.total_goals,
+      pending: backendSummary.pending_goals,
+      inProgress: backendSummary.in_progress_goals,
+      achieved: backendSummary.achieved_goals,
+      completionPercent: Math.round(backendSummary.completion_percent),
+      coveredAnnualGoalIds: Array.from(coveredSet),
+    };
+  }
+
+  const total = goals.length;
   const completionPercent = total === 0 ? 0 : Math.round((achieved / total) * 100);
 
   return {

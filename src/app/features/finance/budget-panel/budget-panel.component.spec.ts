@@ -17,6 +17,7 @@ describe('BudgetPanelComponent (HU 4.2)', () => {
   const mockHelper = {
     budgetItems: itemsSig,
     isLoadingBudget: signal(false),
+    budgetError: signal<string | null>(null),
     displayCurrency: signal('ARS'),
     budgetSummary: () => calculateBudgetSummary(itemsSig(), 2026, 11),
     breakEvenCoveragePercent: () => {
@@ -25,6 +26,7 @@ describe('BudgetPanelComponent (HU 4.2)', () => {
         ? Math.min(100, Math.round((s.total_income / s.total_fixed_expenses) * 100))
         : 100;
     },
+    reloadBudget: vi.fn(),
     deleteBudgetItem: vi.fn().mockReturnValue(of(undefined)),
   };
 

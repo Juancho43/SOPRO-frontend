@@ -30,6 +30,7 @@ export class MonthlyGoalsComponent {
   protected readonly stats = this.financeHelper.goalsStats;
   protected readonly annualGoalOptions = this.financeHelper.annualGoalOptions;
   protected readonly isLoading = this.financeHelper.isLoadingGoals;
+  protected readonly loadError = this.financeHelper.goalsError;
 
   protected readonly viewMode = signal<'list' | 'kanban'>('list');
   protected readonly selectedAnnualFilter = signal<string | null>(null);
@@ -111,6 +112,10 @@ export class MonthlyGoalsComponent {
 
   protected cancelDelete(): void {
     this.confirmDeleteId.set(null);
+  }
+
+  protected reload(): void {
+    this.financeHelper.reloadGoals();
   }
 
   protected confirmDelete(id: string): void {

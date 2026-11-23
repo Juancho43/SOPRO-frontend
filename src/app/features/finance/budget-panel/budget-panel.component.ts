@@ -25,6 +25,7 @@ export class BudgetPanelComponent {
   protected readonly summary = this.financeHelper.budgetSummary;
   protected readonly items = this.financeHelper.budgetItems;
   protected readonly isLoading = this.financeHelper.isLoadingBudget;
+  protected readonly loadError = this.financeHelper.budgetError;
   protected readonly breakEvenCoverage = this.financeHelper.breakEvenCoveragePercent;
   protected readonly currency = this.financeHelper.displayCurrency;
 
@@ -68,6 +69,10 @@ export class BudgetPanelComponent {
 
   protected cancelDelete(): void {
     this.confirmDeleteId.set(null);
+  }
+
+  protected reload(): void {
+    this.financeHelper.reloadBudget();
   }
 
   protected confirmDelete(id: string): void {

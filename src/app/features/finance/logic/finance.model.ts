@@ -15,18 +15,35 @@ export interface MonthlyGoal {
   updated_at: string;
 }
 
+export interface MonthlyGoalsSummary {
+  year: number;
+  month: number;
+  total_goals: number;
+  pending_goals: number;
+  in_progress_goals: number;
+  achieved_goals: number;
+  completion_percent: number;
+}
+
+export interface MonthlyGoalsResponse {
+  goals: MonthlyGoal[];
+  summary: MonthlyGoalsSummary;
+}
+
 export interface CreateMonthlyGoalDto {
   year: number;
   month: number;
   title: string;
   description?: string;
-  annual_goal_reference_id?: string | null;
+  annual_goal_reference_id?: string;
 }
 
 export interface UpdateMonthlyGoalDto {
-  title: string;
+  year?: number;
+  month?: number;
+  title?: string;
   description?: string;
-  annual_goal_reference_id?: string | null;
+  annual_goal_reference_id?: string;
 }
 
 export interface AnnualGoalOption {
@@ -47,6 +64,7 @@ export interface MonthlyGoalsStats {
 // --- HU 4.2: Presupuesto Mensual y Punto de Equilibrio ---
 export type BudgetItemType = 'INCOME' | 'EXPENSE';
 export type ExpenseCategory = 'FIXED' | 'VARIABLE';
+export type BudgetStatus = 'GREEN' | 'RED';
 export type CurrencyCode = 'ARS' | 'USD' | 'EUR';
 
 export interface BudgetItem {
@@ -66,19 +84,21 @@ export interface BudgetItem {
 export interface BudgetSummary {
   year: number;
   month: number;
+  currency: string;
   total_income: number;
   total_fixed_expenses: number; // Punto de equilibrio base
   total_variable_expenses: number;
   total_expenses: number;
   net_balance: number;
-  is_solvent: boolean; // true si net_balance >= 0
-  deficit_gap: number; // Brecha monetaria para cubrir gastos totales
   break_even_gap: number; // Brecha monetaria para cubrir gastos fijos
+  deficit_gap: number; // Brecha monetaria para cubrir gastos totales
+  is_solvent: boolean; // true si net_balance >= 0
+  status: BudgetStatus; // 'GREEN' | 'RED'
 }
 
-export interface BudgetOverview extends BudgetSummary {
+export interface BudgetResponse {
   items: BudgetItem[];
-  summary?: BudgetSummary;
+  summary: BudgetSummary;
 }
 
 export interface CreateBudgetItemDto {
@@ -92,6 +112,8 @@ export interface CreateBudgetItemDto {
 }
 
 export interface UpdateBudgetItemDto {
+  year?: number;
+  month?: number;
   type?: BudgetItemType;
   expense_category?: ExpenseCategory;
   concept?: string;

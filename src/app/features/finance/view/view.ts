@@ -21,7 +21,6 @@ export class View {
 
   protected readonly periodLabel = this.financeHelper.periodLabel;
   protected readonly isCurrentMonth = this.financeHelper.isCurrentMonth;
-  protected readonly isUsingLocalFallback = this.financeHelper.isUsingLocalFallback;
 
   protected readonly activeTabIndex: Signal<number> = toSignal(
     this.router.events.pipe(

@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { FinanceHelper } from '../logic/finance-helper';
+import { extractApiErrorMessage, FinanceHelper } from '../logic/finance-helper';
 import { MonthlyGoal } from '../logic/finance.model';
 
 export interface MonthlyGoalFormData {
@@ -29,6 +29,7 @@ export class MonthlyGoalFormComponent implements OnInit {
   protected readonly annualGoalOptions = this.financeHelper.annualGoalOptions;
   protected readonly periodLabel = this.financeHelper.periodLabel;
   protected readonly isSubmitting = signal(false);
+  protected readonly submitError = signal<string | null>(null);
 
   protected readonly form = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
@@ -57,15 +58,17 @@ export class MonthlyGoalFormComponent implements OnInit {
     }
 
     const raw = this.form.getRawValue();
-    const annualRef = raw.annualGoalReferenceId?.trim() || null;
+    const trimmedAnnualRef = raw.annualGoalReferenceId?.trim() ?? '';
     this.isSubmitting.set(true);
+    this.submitError.set(null);
 
     if (this.data.mode === 'edit' && this.data.goal) {
       this.financeHelper
         .updateMonthlyGoal(this.data.goal.id, {
           title: (raw.title ?? '').trim(),
           description: raw.description?.trim() || '',
-          annual_goal_reference_id: annualRef,
+          // El backend Go limpia la referencia anual cuando recibe cadena vacía ""
+          annual_goal_reference_id: trimmedAnnualRef,
         })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
@@ -73,7 +76,10 @@ export class MonthlyGoalFormComponent implements OnInit {
             this.isSubmitting.set(false);
             this.dialogRef.close(updated);
           },
-          error: () => this.isSubmitting.set(false),
+          error: (err: unknown) => {
+            this.isSubmitting.set(false);
+            this.submitError.set(extractApiErrorMessage(err, 'No se pudo actualizar la meta mensual.'));
+          },
         });
       return;
     }
@@ -84,8 +90,8 @@ export class MonthlyGoalFormComponent implements OnInit {
         year: period.year,
         month: period.month,
         title: (raw.title ?? '').trim(),
-        description: raw.description?.trim() || '',
-        annual_goal_reference_id: annualRef,
+        description: raw.description?.trim() || undefined,
+        annual_goal_reference_id: trimmedAnnualRef || undefined,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -93,7 +99,10 @@ export class MonthlyGoalFormComponent implements OnInit {
           this.isSubmitting.set(false);
           this.dialogRef.close(created);
         },
-        error: () => this.isSubmitting.set(false),
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.submitError.set(extractApiErrorMessage(err, 'No se pudo crear la meta mensual.'));
+        },
       });
   }
 }

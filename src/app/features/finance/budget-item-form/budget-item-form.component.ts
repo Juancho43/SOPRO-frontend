@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { FinanceHelper } from '../logic/finance-helper';
+import { extractApiErrorMessage, FinanceHelper } from '../logic/finance-helper';
 import {
   BudgetItem,
   BudgetItemType,
@@ -32,6 +32,7 @@ export class BudgetItemFormComponent implements OnInit {
   };
 
   protected readonly isSubmitting = signal(false);
+  protected readonly submitError = signal<string | null>(null);
   protected readonly selectedType = signal<BudgetItemType>('EXPENSE');
   protected readonly selectedCategory = signal<ExpenseCategory>('FIXED');
   protected readonly currencies: readonly CurrencyCode[] = ['ARS', 'USD', 'EUR'];
@@ -84,6 +85,7 @@ export class BudgetItemFormComponent implements OnInit {
     this.financeHelper.setCurrency(currency);
 
     this.isSubmitting.set(true);
+    this.submitError.set(null);
 
     if (this.data.mode === 'edit' && this.data.item) {
       this.financeHelper
@@ -100,7 +102,10 @@ export class BudgetItemFormComponent implements OnInit {
             this.isSubmitting.set(false);
             this.dialogRef.close(updated);
           },
-          error: () => this.isSubmitting.set(false),
+          error: (err: unknown) => {
+            this.isSubmitting.set(false);
+            this.submitError.set(extractApiErrorMessage(err, 'No se pudo actualizar la partida.'));
+          },
         });
       return;
     }
@@ -122,7 +127,10 @@ export class BudgetItemFormComponent implements OnInit {
           this.isSubmitting.set(false);
           this.dialogRef.close(created);
         },
-        error: () => this.isSubmitting.set(false),
+        error: (err: unknown) => {
+          this.isSubmitting.set(false);
+          this.submitError.set(extractApiErrorMessage(err, 'No se pudo registrar la partida.'));
+        },
       });
   }
 }

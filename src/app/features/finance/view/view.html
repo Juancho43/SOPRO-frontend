@@ -17,13 +17,6 @@
     />
   </nav>
 
-  @if (isUsingLocalFallback()) {
-    <div class="fallback-notice" role="status">
-      <span class="material-symbols-outlined">cloud_off</span>
-      <span>Modo local activo (sin conexión con /api/v1/budget o /monthly-goals)</span>
-    </div>
-  }
-
   <section class="finance-content">
     <router-outlet />
   </section>

@@ -125,6 +125,12 @@
   <section class="items-list" aria-label="Partidas del presupuesto mensual">
     @if (isLoading()) {
       <div class="empty-card">Cargando flujo de caja...</div>
+    } @else if (loadError(); as err) {
+      <div class="empty-card" role="alert">
+        <span class="material-symbols-outlined empty-icon">cloud_off</span>
+        <p>{{ err }}</p>
+        <button type="button" class="btn-add expense" (click)="reload()">Reintentar</button>
+      </div>
     } @else {
       @for (item of filteredItems(); track item.id) {
         <article class="budget-row">

@@ -24,6 +24,8 @@ describe('MonthlyGoalsComponent (HU 4.1)', () => {
     goalsStats: computed(() => calculateMonthlyGoalsStats(goalsSig())),
     annualGoalOptions: signal(annualOptions),
     isLoadingGoals: signal(false),
+    goalsError: signal<string | null>(null),
+    reloadGoals: vi.fn(),
     updateMonthlyGoalStatus: updateStatusSpy,
     deleteMonthlyGoal: vi.fn().mockReturnValue(of(undefined)),
   };

@@ -104,6 +104,10 @@
     </div>
   </div>
 
+  @if (submitError(); as err) {
+    <p class="err-msg" role="alert">{{ err }}</p>
+  }
+
   <button type="submit" class="btn-submit" [disabled]="form.invalid || isSubmitting()">
     {{ isSubmitting() ? 'Guardando...' : data.mode === 'edit' ? 'Guardar Cambios' : 'Registrar Partida' }}
   </button>
