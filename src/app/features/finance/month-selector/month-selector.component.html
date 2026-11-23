@@ -10,9 +10,17 @@
 
   <div class="period-center">
     <span class="period-label">{{ label() }}</span>
-    @if (!isCurrentMonth()) {
-      <button type="button" class="today-pill" (click)="resetToday.emit()">
-        Mes actual
+    @if (isCurrentMonth()) {
+      <span class="current-tag">Mes actual</span>
+    } @else {
+      <button
+        type="button"
+        class="back-today-btn"
+        aria-label="Volver al mes actual"
+        (click)="resetToday.emit()"
+      >
+        <span class="material-symbols-outlined">undo</span>
+        <span>Volver a hoy</span>
       </button>
     }
   </div>

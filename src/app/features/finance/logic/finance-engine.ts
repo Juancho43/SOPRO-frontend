@@ -151,11 +151,10 @@ export function formatMonthLabel(year: number, month: number): string {
 }
 
 export function shiftMonth(period: MonthPeriod, delta: number): MonthPeriod {
-  const date = new Date(period.year, period.month - 1 + delta, 1);
-  return {
-    year: date.getFullYear(),
-    month: date.getMonth() + 1,
-  };
+  const totalMonths = period.year * 12 + (period.month - 1) + delta;
+  const year = Math.floor(totalMonths / 12);
+  const month = (((totalMonths % 12) + 12) % 12) + 1;
+  return { year, month };
 }
 
 export function getCurrentPeriod(referenceDate: Date = new Date()): MonthPeriod {
