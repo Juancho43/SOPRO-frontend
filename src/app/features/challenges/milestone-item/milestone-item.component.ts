@@ -15,13 +15,13 @@ export class MilestoneItemComponent {
   @Output() remove = new EventEmitter<string>();
 
   get daysRemaining(): number {
-    const due = new Date(this.milestone.dueDate).getTime();
+    const due = new Date(this.milestone.due_date).getTime();
     const now = new Date().setHours(0, 0, 0, 0);
     return Math.ceil((due - now) / (1000 * 60 * 60 * 24));
   }
 
   get urgencyClass(): 'urgent' | 'warning' | 'overdue' | 'normal' {
-    if (this.milestone.isCompleted) return 'normal';
+    if (this.milestone.is_completed) return 'normal';
     if (this.daysRemaining < 0) return 'overdue';
     if (this.daysRemaining <= 1) return 'urgent';
     if (this.daysRemaining <= 3) return 'warning';

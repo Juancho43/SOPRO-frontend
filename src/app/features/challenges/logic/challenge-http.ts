@@ -8,7 +8,7 @@ import {
   Milestone,
   CreateChallengeDto,
   UpdateChallengeDto,
-  CreateMilestoneDto
+  CreateMilestoneDto,
 } from './challenge.model';
 
 @Injectable({
@@ -29,25 +29,25 @@ export class ChallengeHttp {
   // --- Retos (Challenges) ---
   getChallenges(status?: string): Observable<Challenge[]> {
     const url = status
-      ? `${environment.apiUrl}/challenges?status=${status}`
-      : `${environment.apiUrl}/challenges`;
+      ? `${environment.apiUrl}/v1/challenges?status=${status}`
+      : `${environment.apiUrl}/v1/challenges`;
     return this.http.get<Challenge[]>(url, { headers: this.getHeaders() });
   }
 
   getChallengeById(id: string): Observable<Challenge> {
-    return this.http.get<Challenge>(`${environment.apiUrl}/challenges/${id}`, {
+    return this.http.get<Challenge>(`${environment.apiUrl}/v1/challenges/${id}`, {
       headers: this.getHeaders(),
     });
   }
 
   createChallenge(dto: CreateChallengeDto): Observable<Challenge> {
-    return this.http.post<Challenge>(`${environment.apiUrl}/challenges`, dto, {
+    return this.http.post<Challenge>(`${environment.apiUrl}/v1/challenges`, dto, {
       headers: this.getHeaders(),
     });
   }
 
   updateChallenge(id: string, dto: UpdateChallengeDto): Observable<Challenge> {
-    return this.http.put<Challenge>(`${environment.apiUrl}/challenges/${id}`, dto, {
+    return this.http.put<Challenge>(`${environment.apiUrl}/v1/challenges/${id}`, dto, {
       headers: this.getHeaders(),
     });
   }
@@ -57,23 +57,16 @@ export class ChallengeHttp {
     status: 'ACTIVE' | 'COMPLETED' | 'FAILED' | 'ARCHIVED'
   ): Observable<Challenge> {
     return this.http.patch<Challenge>(
-      `${environment.apiUrl}/challenges/${id}/status`,
+      `${environment.apiUrl}/v1/challenges/${id}/status`,
       { status },
       { headers: this.getHeaders() }
     );
   }
 
   // --- Hitos (Milestones) ---
-  getMilestones(challengeId: string): Observable<Milestone[]> {
-    return this.http.get<Milestone[]>(
-      `${environment.apiUrl}/challenges/${challengeId}/milestones`,
-      { headers: this.getHeaders() }
-    );
-  }
-
   createMilestone(challengeId: string, dto: CreateMilestoneDto): Observable<Milestone> {
     return this.http.post<Milestone>(
-      `${environment.apiUrl}/challenges/${challengeId}/milestones`,
+      `${environment.apiUrl}/v1/challenges/${challengeId}/milestones`,
       dto,
       { headers: this.getHeaders() }
     );
@@ -82,10 +75,10 @@ export class ChallengeHttp {
   updateMilestone(
     challengeId: string,
     milestoneId: string,
-    data: Partial<Milestone>
+    data: { is_completed?: boolean; title?: string; due_date?: string }
   ): Observable<Milestone> {
     return this.http.patch<Milestone>(
-      `${environment.apiUrl}/challenges/${challengeId}/milestones/${milestoneId}`,
+      `${environment.apiUrl}/v1/challenges/${challengeId}/milestones/${milestoneId}`,
       data,
       { headers: this.getHeaders() }
     );
@@ -93,14 +86,14 @@ export class ChallengeHttp {
 
   deleteMilestone(challengeId: string, milestoneId: string): Observable<void> {
     return this.http.delete<void>(
-      `${environment.apiUrl}/challenges/${challengeId}/milestones/${milestoneId}`,
+      `${environment.apiUrl}/v1/challenges/${challengeId}/milestones/${milestoneId}`,
       { headers: this.getHeaders() }
     );
   }
 
-  getUpcomingDeadlines(days: number = 3): Observable<Milestone[]> {
-    return this.http.get<Milestone[]>(
-      `${environment.apiUrl}/challenges/upcoming-deadlines?days=${days}`,
+  getUpcomingDeadlines(days: number = 3): Observable<any[]> {
+    return this.http.get<any[]>(
+      `${environment.apiUrl}/v1/challenges/upcoming-deadlines?days=${days}`,
       { headers: this.getHeaders() }
     );
   }

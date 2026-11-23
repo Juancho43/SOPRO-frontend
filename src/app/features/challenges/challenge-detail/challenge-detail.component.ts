@@ -28,7 +28,8 @@ export class ChallengeDetailComponent {
   public daysRemaining = computed(() => {
     const c = this.challenge();
     if (!c) return 0;
-    const end = new Date(c.endDate).getTime();
+    if (c.days_remaining !== undefined) return c.days_remaining;
+    const end = new Date(c.end_date).getTime();
     const now = new Date().setHours(0, 0, 0, 0);
     return Math.ceil((end - now) / (1000 * 60 * 60 * 24));
   });
@@ -60,8 +61,8 @@ export class ChallengeDetailComponent {
     this.dialogHelper.open(MilestoneFormComponent, {
       data: {
         challengeId: current.id,
-        minDate: current.startDate,
-        maxDate: current.endDate,
+        minDate: current.start_date,
+        maxDate: current.end_date,
       },
     });
   }

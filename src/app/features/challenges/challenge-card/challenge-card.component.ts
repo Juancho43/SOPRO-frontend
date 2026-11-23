@@ -14,15 +14,18 @@ export class ChallengeCardComponent {
   @Output() cardClick = new EventEmitter<string>();
 
   get daysRemaining(): number {
-    const end = new Date(this.challenge.endDate).getTime();
+    if (this.challenge.days_remaining !== undefined) {
+      return this.challenge.days_remaining;
+    }
+    const end = new Date(this.challenge.end_date).getTime();
     const now = new Date().setHours(0, 0, 0, 0);
     const diffTime = end - now;
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   }
 
   get progressPercentage(): number {
-    const start = new Date(this.challenge.startDate).getTime();
-    const end = new Date(this.challenge.endDate).getTime();
+    const start = new Date(this.challenge.start_date).getTime();
+    const end = new Date(this.challenge.end_date).getTime();
     const now = new Date().getTime();
 
     if (now <= start) return 0;

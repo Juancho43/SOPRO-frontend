@@ -54,9 +54,13 @@ export class MilestoneFormComponent {
     if (this.isSubmitDisabled()) return;
 
     const val = this.milestoneForm().value();
+    const payload = {
+      title: val.title,
+      due_date: val.dueDate,
+    };
     this.isSubmitting.set(true);
 
-    this.challengeHelper.addMilestone(this.data.challengeId, val).subscribe({
+    this.challengeHelper.addMilestone(this.data.challengeId, payload).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
         this.dialogRef.close(res);

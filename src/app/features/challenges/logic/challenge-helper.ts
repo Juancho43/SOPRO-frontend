@@ -39,15 +39,7 @@ export class ChallengeHelper {
     },
   });
 
-  private milestonesResource = rxResource<Milestone[], string | null>({
-    params: () => this.currentChallengeId(),
-    stream: ({ params }) => {
-      if (!params) return of([]);
-      return this.service.getMilestones(params);
-    },
-  });
-
-  private upcomingDeadlinesResource = rxResource<Milestone[], void>({
+  private upcomingDeadlinesResource = rxResource<any[], void>({
     stream: () => this.service.getUpcomingDeadlines(3),
   });
 
@@ -66,23 +58,27 @@ export class ChallengeHelper {
       : this.currentChallengeResource.value() ?? null
   );
 
-  public milestones = computed<Milestone[]>(() =>
-    this.milestonesResource.isLoading() || this.milestonesResource.error()
-      ? []
-      : this.milestonesResource.value() ?? []
-  );
+  // Los hitos vienen anidados directamente en el detalle del reto
+  public milestones = computed<Milestone[]>(() => {
+    const c = this.currentChallenge();
+    return c?.milestones ?? [];
+  });
 
-  public upcomingDeadlines = computed<Milestone[]>(() =>
+  public upcomingDeadlines = computed<any[]>(() =>
     this.upcomingDeadlinesResource.isLoading() || this.upcomingDeadlinesResource.error()
       ? []
       : this.upcomingDeadlinesResource.value() ?? []
   );
 
-  // Cálculo de progreso porcentual del reto actual
+  // Progreso porcentual: se usa el que viene del backend o se calcula
   public currentChallengeProgress = computed<number>(() => {
+    const c = this.currentChallenge();
+    if (c?.progress_percent !== undefined) {
+      return Math.round(c.progress_percent);
+    }
     const list = this.milestones();
     if (!list || list.length === 0) return 0;
-    const completed = list.filter((m: Milestone) => m.isCompleted).length;
+    const completed = list.filter((m: Milestone) => m.is_completed).length;
     return Math.round((completed / list.length) * 100);
   });
 
@@ -102,7 +98,6 @@ export class ChallengeHelper {
 
   public reloadCurrentChallenge() {
     this.currentChallengeResource.reload();
-    this.milestonesResource.reload();
   }
 
   public createChallenge(dto: CreateChallengeDto): Observable<Challenge> {
@@ -141,20 +136,19 @@ export class ChallengeHelper {
   public addMilestone(challengeId: string, dto: CreateMilestoneDto): Observable<Milestone> {
     return this.service.createMilestone(challengeId, dto).pipe(
       tap(() => {
-        this.milestonesResource.reload();
+        this.reloadCurrentChallenge();
         this.upcomingDeadlinesResource.reload();
       })
     );
   }
 
   public toggleMilestone(challengeId: string, milestone: Milestone): Observable<Milestone> {
-    const isCompleted = !milestone.isCompleted;
-    const completedAt = isCompleted ? new Date().toISOString() : undefined;
+    const isCompleted = !milestone.is_completed;
     return this.service
-      .updateMilestone(challengeId, milestone.id, { isCompleted, completedAt })
+      .updateMilestone(challengeId, milestone.id, { is_completed: isCompleted })
       .pipe(
         tap(() => {
-          this.milestonesResource.reload();
+          this.reloadCurrentChallenge();
           this.upcomingDeadlinesResource.reload();
         })
       );
@@ -163,7 +157,7 @@ export class ChallengeHelper {
   public deleteMilestone(challengeId: string, milestoneId: string): Observable<void> {
     return this.service.deleteMilestone(challengeId, milestoneId).pipe(
       tap(() => {
-        this.milestonesResource.reload();
+        this.reloadCurrentChallenge();
         this.upcomingDeadlinesResource.reload();
       })
     );

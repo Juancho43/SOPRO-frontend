@@ -1,16 +1,16 @@
 <div
   class="m3-milestone-item"
-  [class.is-completed]="milestone.isCompleted"
+  [class.is-completed]="milestone.is_completed"
   [ngClass]="'urgency-' + urgencyClass"
 >
   <button
     type="button"
     class="checkbox-btn"
     (click)="onToggle($event)"
-    [attr.aria-label]="milestone.isCompleted ? 'Desmarcar hito' : 'Marcar hito como completado'"
+    [attr.aria-label]="milestone.is_completed ? 'Desmarcar hito' : 'Marcar hito como completado'"
   >
     <span class="material-symbols-outlined check-icon">
-      {{ milestone.isCompleted ? 'check_circle' : 'radio_button_unchecked' }}
+      {{ milestone.is_completed ? 'check_circle' : 'radio_button_unchecked' }}
     </span>
   </button>
 
@@ -19,10 +19,10 @@
     <div class="meta-row">
       <span class="due-date">
         <span class="material-symbols-outlined icon">event</span>
-        {{ milestone.dueDate }}
+        {{ milestone.due_date }}
       </span>
 
-      @if (!milestone.isCompleted) {
+      @if (!milestone.is_completed) {
         @if (urgencyClass === 'overdue') {
           <span class="alert-badge overdue">¡Vencido!</span>
         } @else if (urgencyClass === 'urgent') {

@@ -33,7 +33,7 @@ export class ChallengeFormComponent {
   }
 
   private calculateDefaultEndDate(days: number): string {
-    const start = new Date(this.data?.challenge?.startDate || this.getDefaultStartDate());
+    const start = new Date(this.data?.challenge?.start_date || this.getDefaultStartDate());
     start.setDate(start.getDate() + days);
     return start.toISOString().split('T')[0];
   }
@@ -41,8 +41,8 @@ export class ChallengeFormComponent {
   public challengeModel = signal<ChallengeFormModel>({
     title: this.data?.challenge?.title || '',
     description: this.data?.challenge?.description || '',
-    startDate: this.data?.challenge?.startDate || this.getDefaultStartDate(),
-    endDate: this.data?.challenge?.endDate || this.calculateDefaultEndDate(90),
+    startDate: this.data?.challenge?.start_date || this.getDefaultStartDate(),
+    endDate: this.data?.challenge?.end_date || this.calculateDefaultEndDate(90),
     reward: this.data?.challenge?.reward || '',
   });
 
@@ -85,10 +85,18 @@ export class ChallengeFormComponent {
     if (this.isSubmitDisabled()) return;
 
     const val = this.challengeForm().value();
+    const payload = {
+      title: val.title,
+      description: val.description,
+      start_date: val.startDate,
+      end_date: val.endDate,
+      reward: val.reward,
+    };
+
     this.isSubmitting.set(true);
 
     if (this.isEdit && this.data.challenge?.id) {
-      this.challengeHelper.updateChallenge(this.data.challenge.id, val).subscribe({
+      this.challengeHelper.updateChallenge(this.data.challenge.id, payload).subscribe({
         next: (res) => {
           this.isSubmitting.set(false);
           this.dialogRef.close(res);
@@ -99,7 +107,7 @@ export class ChallengeFormComponent {
         },
       });
     } else {
-      this.challengeHelper.createChallenge(val).subscribe({
+      this.challengeHelper.createChallenge(payload).subscribe({
         next: (res) => {
           this.isSubmitting.set(false);
           this.dialogRef.close(res);
