@@ -4,11 +4,12 @@ import { RitualHelper } from '../rituals/logic/ritual-helper';
 import { RitualAccordion } from '../rituals/ritual-accordion/ritual-accordion';
 import { SessionsAccordion } from '../focusmate/sessions-accordion/sessions-accordion';
 import { FocumateHelper } from '../focusmate/logic/focumate-helper';
+import { FinanceDashboardCardComponent } from '../finance/finance-dashboard-card/finance-dashboard-card.component';
 import { Router} from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [StreakCard, RitualAccordion, SessionsAccordion],
+  imports: [StreakCard, RitualAccordion, SessionsAccordion, FinanceDashboardCardComponent],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })

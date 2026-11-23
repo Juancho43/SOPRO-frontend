@@ -1,1 +1,30 @@
-<p>view works!</p>
+<div class="finance-shell">
+  <nav class="finance-top-navbar" aria-label="Navegación de Dominio del Entorno">
+    <mat-tab-group
+      [selectedIndex]="activeTabIndex()"
+      (selectedTabChange)="onTabChange($event)"
+    >
+      <mat-tab label="Presupuesto" />
+      <mat-tab label="Metas del Mes" />
+    </mat-tab-group>
+
+    <app-month-selector
+      [label]="periodLabel()"
+      [isCurrentMonth]="isCurrentMonth()"
+      (previous)="onPreviousMonth()"
+      (next)="onNextMonth()"
+      (resetToday)="onResetToday()"
+    />
+  </nav>
+
+  @if (isUsingLocalFallback()) {
+    <div class="fallback-notice" role="status">
+      <span class="material-symbols-outlined">cloud_off</span>
+      <span>Modo local activo (sin conexión con /api/v1/budget o /monthly-goals)</span>
+    </div>
+  }
+
+  <section class="finance-content">
+    <router-outlet />
+  </section>
+</div>

@@ -20,6 +20,7 @@ export class Topbar {
   private routeMap: Record<string, string> = {
     '/home': 'Inicio',
     '/streaks': 'Rachas',
+    '/challenges': 'Retos',
     '/finances': 'Finanzas',
     '/rituals': 'Roadmap',
     '/menu': 'Menu'
@@ -41,7 +42,10 @@ export class Topbar {
   private updateTitle(url: string) {
     // Extraemos la ruta base, ignorando parámetros extra (ej: /home?user=123)
     const basePath = url.split('?')[0];
-    const newTitle = this.routeMap[basePath] || 'SOPRO'; 
+    const matchedKey = Object.keys(this.routeMap).find(
+      (key) => basePath === key || basePath.startsWith(`${key}/`)
+    );
+    const newTitle = matchedKey ? this.routeMap[matchedKey] : 'SOPRO';
     this.currentTitle.set(newTitle);
   }
 }

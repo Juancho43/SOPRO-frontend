@@ -1,0 +1,57 @@
+.finance-shell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.finance-top-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  background: var(--md-sys-color-surface);
+}
+
+.fallback-notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+
+  .material-symbols-outlined {
+    font-size: 15px;
+  }
+}
+
+.finance-content {
+  width: 100%;
+  padding-bottom: 24px;
+}
+
+::ng-deep .finance-top-navbar .mat-mdc-tab-group {
+  .mdc-tab {
+    height: 46px !important;
+  }
+
+  .mdc-tab__text-label {
+    color: var(--md-sys-color-on-surface-variant) !important;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .mdc-tab--active .mdc-tab__text-label {
+    color: var(--md-sys-color-primary) !important;
+  }
+
+  .mdc-tab-indicator__content--underline {
+    border-color: var(--md-sys-color-primary) !important;
+    border-top-width: 3px !important;
+    border-top-left-radius: 3px !important;
+    border-top-right-radius: 3px !important;
+  }
+}

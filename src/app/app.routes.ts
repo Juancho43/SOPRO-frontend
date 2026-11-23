@@ -70,7 +70,8 @@ export const routes: Routes = [
             {
                 path: 'finances',
                 canActivate: [authGuard],
-                loadComponent: () => import('./features/finance/view/view').then(m => m.View)
+                loadChildren: () =>
+                    import('./features/finance/finance.routes').then(m => m.FINANCE_ROUTES)
             },
             {
                 path: 'menu',

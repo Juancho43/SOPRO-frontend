@@ -7,6 +7,8 @@ import {
 } from '../../../core/components/m3-split-button/m3-split-button.component';
 import { DialogHelper } from '../../../core/helpers/dialog-helper';
 import { ChallengeFormComponent } from '../../challenges/challenge-form/challenge-form.component';
+import { BudgetItemFormComponent } from '../../finance/budget-item-form/budget-item-form.component';
+import { MonthlyGoalFormComponent } from '../../finance/monthly-goal-form/monthly-goal-form.component';
 
 @Component({
   selector: 'app-view',
@@ -74,9 +76,24 @@ export class View {
 
   public financeActions: SplitButtonAction[] = [
     {
-      id: 'overview',
-      label: 'Resumen Financiero',
+      id: 'budget',
+      label: 'Presupuesto y Equilibrio',
       icon: 'monitoring',
+    },
+    {
+      id: 'goals',
+      label: 'Metas Mensuales',
+      icon: 'track_changes',
+    },
+    {
+      id: 'new_budget_item',
+      label: 'Registrar Partida',
+      icon: 'add_card',
+    },
+    {
+      id: 'new_monthly_goal',
+      label: 'Nueva Meta Mensual',
+      icon: 'add_task',
     },
   ];
 
@@ -123,10 +140,22 @@ export class View {
   }
 
   navigateToFinances() {
-    this.router.navigate(['/finances']);
+    this.router.navigate(['/finances/budget']);
   }
 
   onFinanceActionSelected(action: SplitButtonAction) {
-    this.router.navigate(['/finances']);
+    if (action.id === 'goals') {
+      this.router.navigate(['/finances/goals']);
+    } else if (action.id === 'new_budget_item') {
+      this.dialogHelper.open(BudgetItemFormComponent, {
+        data: { mode: 'create', defaultType: 'EXPENSE' },
+      });
+    } else if (action.id === 'new_monthly_goal') {
+      this.dialogHelper.open(MonthlyGoalFormComponent, {
+        data: { mode: 'create' },
+      });
+    } else {
+      this.router.navigate(['/finances/budget']);
+    }
   }
 }
