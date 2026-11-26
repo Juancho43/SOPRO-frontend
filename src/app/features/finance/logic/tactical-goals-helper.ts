@@ -1,26 +1,35 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, tap } from 'rxjs';
 import { DailyGoalsHttp } from './daily-goals-http';
 import { FinanceHelper } from './finance-helper';
 import {
-  CreateDailyGoalDto,
   DailyGoal,
   DailyGoalViewModel,
-  FocusmateDailyGoalLink,
+  FocusmateTimeStatsResponse,
   formatMinutesToDuration,
   getMonthlyGoalColor,
   GoalHierarchyNode,
+  GoalHierarchyNodeApi,
   HierarchyStatusFilter,
   LinkFocusmateSessionResponse,
   MonthlyGoalDailyProgress,
   ToggleDailyGoalResponse,
-  UpdateDailyGoalDto,
 } from './tactical-goals.model';
 
 function getTodayISO(): string {
   const now = new Date();
   const offset = now.getTimezoneOffset() * 60000;
   return new Date(now.getTime() - offset).toISOString().split('T')[0];
+}
+
+function getMonthDateRange(year: number, month: number): { from: string; to: string } {
+  const mm = String(month).padStart(2, '0');
+  const lastDay = new Date(year, month, 0).getDate();
+  return {
+    from: `${year}-${mm}-01`,
+    to: `${year}-${mm}-${String(lastDay).padStart(2, '0')}`,
+  };
 }
 
 @Injectable({
@@ -32,207 +41,167 @@ export class TacticalGoalsHelper {
 
   public readonly selectedDate = signal<string>(getTodayISO());
   public readonly hierarchyStatusFilter = signal<HierarchyStatusFilter>('ALL');
+  public readonly linkedGoalIdsBySession = signal<Record<string, string[]>>({});
 
-  private readonly allDailyGoalsState = signal<DailyGoal[]>([]);
-  private readonly focusmateLinksState = signal<FocusmateDailyGoalLink[]>([]);
+  private readonly todayDate = signal<string>(getTodayISO());
 
-  constructor() {
-    this.refreshState();
-  }
-
-  public refreshState(): void {
-    const seedIds = this.financeHelper.goals().map((g) => g.id);
-    this.http.getAllDailyGoals(seedIds).subscribe((goals) => {
-      this.allDailyGoalsState.set(goals);
-    });
-    this.http.getFocusmateLinks().subscribe((links) => {
-      this.focusmateLinksState.set(links);
-    });
-  }
-
-  // --- Tiempo acumulado de Focusmate por meta diaria ---
-  public readonly focusmateByDailyGoal = computed<
-    Record<string, { minutes: number; sessionCount: number }>
-  >(() => {
-    const acc: Record<string, { minutes: number; sessionCount: number }> = {};
-    for (const link of this.focusmateLinksState()) {
-      if (link.status === 'cancelled') continue;
-      const prev = acc[link.dailyGoalId] ?? { minutes: 0, sessionCount: 0 };
-      acc[link.dailyGoalId] = {
-        minutes: prev.minutes + link.sessionDurationMinutes,
-        sessionCount: prev.sessionCount + 1,
-      };
-    }
-    return acc;
+  // --- Recursos Reactivos conectados al backend ---
+  private dailyGoalsResource = rxResource<DailyGoal[], string>({
+    params: () => this.selectedDate(),
+    stream: ({ params }) => this.http.getDailyGoalsByDate(params),
   });
 
-  public readonly totalDeepWorkMinutes = computed<number>(() =>
-    this.focusmateLinksState()
-      .filter((l) => l.status !== 'cancelled')
-      .reduce((sum, l) => sum + l.sessionDurationMinutes, 0)
-  );
+  private todayDailyGoalsResource = rxResource<DailyGoal[], string>({
+    params: () => this.todayDate(),
+    stream: ({ params }) => this.http.getDailyGoalsByDate(params),
+  });
+
+  private hierarchyResource = rxResource<
+    GoalHierarchyNodeApi[],
+    { year: number; month: number; status: HierarchyStatusFilter }
+  >({
+    params: () => ({
+      ...this.financeHelper.selectedPeriod(),
+      status: this.hierarchyStatusFilter(),
+    }),
+    stream: ({ params }) =>
+      this.http.getGoalHierarchy(params.year, params.month, params.status),
+  });
+
+  private focusmateStatsResource = rxResource<
+    FocusmateTimeStatsResponse,
+    { from: string; to: string }
+  >({
+    params: () => {
+      const { year, month } = this.financeHelper.selectedPeriod();
+      return getMonthDateRange(year, month);
+    },
+    stream: ({ params }) => this.http.getFocusmateStatsByDailyGoal(params.from, params.to),
+  });
+
+  // --- Mapeo de DailyGoal -> DailyGoalViewModel ---
+  private mapDailyGoals(raw: readonly DailyGoal[]): DailyGoalViewModel[] {
+    const monthlyById = new Map(this.financeHelper.goals().map((m) => [m.id, m]));
+    return [...raw]
+      .sort((a, b) => a.order_index - b.order_index)
+      .map((g) => {
+        const monthlyId = g.monthly_goal_id ?? undefined;
+        const parent = monthlyId ? monthlyById.get(monthlyId) : undefined;
+        const minutes = g.total_focus_minutes ?? 0;
+        return {
+          id: g.id,
+          userId: g.user_id,
+          date: g.date,
+          title: g.title,
+          monthlyGoalId: monthlyId,
+          monthlyGoalTitle: g.monthly_goal_title || parent?.title,
+          monthlyGoalColor: monthlyId ? getMonthlyGoalColor(monthlyId) : undefined,
+          isCompleted: g.is_completed,
+          completedAt: g.completed_at ?? undefined,
+          orderIndex: g.order_index,
+          totalMinutes: minutes,
+          totalHoursFormatted: formatMinutesToDuration(minutes),
+        };
+      });
+  }
+
+  public readonly dailyGoalsForSelectedDate = computed<DailyGoalViewModel[]>(() => {
+    if (this.dailyGoalsResource.isLoading() || this.dailyGoalsResource.error()) {
+      return [];
+    }
+    return this.mapDailyGoals(this.dailyGoalsResource.value() ?? []);
+  });
+
+  public readonly todayDailyGoals = computed<DailyGoalViewModel[]>(() => {
+    if (this.todayDailyGoalsResource.isLoading() || this.todayDailyGoalsResource.error()) {
+      return [];
+    }
+    return this.mapDailyGoals(this.todayDailyGoalsResource.value() ?? []);
+  });
+
+  // --- HU 4.5: Tiempo Focusmate acumulado ---
+  public readonly totalDeepWorkMinutes = computed<number>(() => {
+    if (this.focusmateStatsResource.isLoading() || this.focusmateStatsResource.error()) {
+      return 0;
+    }
+    const stats = this.focusmateStatsResource.value()?.daily_stats ?? [];
+    return stats.reduce((sum, item) => sum + (item.total_minutes || 0), 0);
+  });
 
   public readonly totalDeepWorkFormatted = computed<string>(() =>
     formatMinutesToDuration(this.totalDeepWorkMinutes())
   );
 
-  public readonly linkedGoalIdsBySession = computed<Record<string, string[]>>(() => {
-    const map: Record<string, string[]> = {};
-    for (const link of this.focusmateLinksState()) {
-      if (link.status === 'cancelled') continue;
-      map[link.focusmateSessionId] = [...(map[link.focusmateSessionId] ?? []), link.dailyGoalId];
-    }
-    return map;
-  });
-
-  // --- HU 4.3: Metas diarias del día seleccionado con datos populados ---
-  public readonly dailyGoalsForSelectedDate = computed<DailyGoalViewModel[]>(() => {
-    const date = this.selectedDate();
-    const monthlyById = new Map(this.financeHelper.goals().map((m) => [m.id, m]));
-    const timeMap = this.focusmateByDailyGoal();
-
-    return this.allDailyGoalsState()
-      .filter((g) => g.date === date)
-      .sort((a, b) => a.orderIndex - b.orderIndex)
-      .map((g) => {
-        const parent = g.monthlyGoalId ? monthlyById.get(g.monthlyGoalId) : undefined;
-        const time = timeMap[g.id] ?? { minutes: 0, sessionCount: 0 };
-        return {
-          ...g,
-          monthlyGoalTitle: parent?.title,
-          monthlyGoalColor: g.monthlyGoalId ? getMonthlyGoalColor(g.monthlyGoalId) : undefined,
-          totalMinutes: time.minutes,
-          totalHoursFormatted: formatMinutesToDuration(time.minutes),
-          sessionCount: time.sessionCount,
-        };
-      });
-  });
-
-  public readonly todayDailyGoals = computed<DailyGoalViewModel[]>(() => {
-    const today = getTodayISO();
-    const monthlyById = new Map(this.financeHelper.goals().map((m) => [m.id, m]));
-    const timeMap = this.focusmateByDailyGoal();
-
-    return this.allDailyGoalsState()
-      .filter((g) => g.date === today)
-      .sort((a, b) => a.orderIndex - b.orderIndex)
-      .map((g) => {
-        const parent = g.monthlyGoalId ? monthlyById.get(g.monthlyGoalId) : undefined;
-        const time = timeMap[g.id] ?? { minutes: 0, sessionCount: 0 };
-        return {
-          ...g,
-          monthlyGoalTitle: parent?.title,
-          monthlyGoalColor: g.monthlyGoalId ? getMonthlyGoalColor(g.monthlyGoalId) : undefined,
-          totalMinutes: time.minutes,
-          totalHoursFormatted: formatMinutesToDuration(time.minutes),
-          sessionCount: time.sessionCount,
-        };
-      });
-  });
-
-  // --- HU 4.3 Escenario 2: Progreso diario acumulado por cada Meta Mensual ---
-  public readonly monthlyDailyProgressMap = computed<Record<string, MonthlyGoalDailyProgress>>(() => {
-    const grouped: Record<string, { total: number; completed: number }> = {};
-    for (const dg of this.allDailyGoalsState()) {
-      if (!dg.monthlyGoalId) continue;
-      const prev = grouped[dg.monthlyGoalId] ?? { total: 0, completed: 0 };
-      grouped[dg.monthlyGoalId] = {
-        total: prev.total + 1,
-        completed: prev.completed + (dg.isCompleted ? 1 : 0),
-      };
-    }
-
-    const result: Record<string, MonthlyGoalDailyProgress> = {};
-    for (const [monthlyGoalId, counts] of Object.entries(grouped)) {
-      result[monthlyGoalId] = {
-        monthlyGoalId,
-        totalTasks: counts.total,
-        completedTasks: counts.completed,
-        completionPercentage:
-          counts.total > 0 ? Math.round((counts.completed / counts.total) * 100) : 0,
-      };
-    }
-    return result;
-  });
-
   // --- HU 4.4: Árbol Jerárquico (Anual -> Mensual -> Diaria) ---
   public readonly hierarchyNodes = computed<GoalHierarchyNode[]>(() => {
-    const annualGoals = this.financeHelper.annualGoalOptions();
-    const monthlyGoals = this.financeHelper.goals();
-    const allDailies = this.allDailyGoalsState();
-    const statusFilter = this.hierarchyStatusFilter();
-    const timeMap = this.focusmateByDailyGoal();
-
-    return annualGoals.map((annual) => {
-      const allMonthlyForAnnual = monthlyGoals.filter(
-        (m) => m.annual_goal_reference_id === annual.id
-      );
-      const filteredMonthly = allMonthlyForAnnual.filter(
-        (m) => statusFilter === 'ALL' || m.status === statusFilter
-      );
-
-      let annualMinutes = 0;
-
-      const monthlyItems = filteredMonthly.map((m) => {
-        const dailies = allDailies
-          .filter((d) => d.monthlyGoalId === m.id)
-          .sort((a, b) => b.date.localeCompare(a.date));
-
-        const completed = dailies.filter((d) => d.isCompleted).length;
-        const total = dailies.length;
-        const monthlyMinutes = dailies.reduce(
-          (sum, d) => sum + (timeMap[d.id]?.minutes ?? 0),
-          0
-        );
-        annualMinutes += monthlyMinutes;
-
+    if (this.hierarchyResource.isLoading() || this.hierarchyResource.error()) {
+      return [];
+    }
+    const rawNodes = this.hierarchyResource.value() ?? [];
+    return rawNodes.map((node) => ({
+      annualGoalId: node.annual_goal_id,
+      annualGoalTitle: node.annual_goal_title,
+      orderIndex: node.order_index,
+      activeChallenge: node.active_challenge
+        ? {
+            id: node.active_challenge.id,
+            title: node.active_challenge.title,
+            endDate: node.active_challenge.end_date,
+            progressPercentage: Math.round(node.active_challenge.progress_percentage),
+          }
+        : undefined,
+      isOrphan: !node.has_coverage,
+      completionPercentage: Math.round(node.completion_percentage),
+      totalMinutes: node.total_focus_minutes ?? 0,
+      totalHoursFormatted: formatMinutesToDuration(node.total_focus_minutes ?? 0),
+      monthlyGoals: (node.monthly_goals ?? []).map((mg) => {
+        const total = mg.daily_goals_summary?.total ?? 0;
+        const completed = mg.daily_goals_summary?.completed ?? 0;
         return {
-          id: m.id,
-          title: m.title,
-          status: m.status,
-          month: m.month,
-          year: m.year,
+          id: mg.id,
+          title: mg.title,
+          status: mg.status,
+          month: mg.month,
+          year: mg.year,
           dailyGoalsSummary: {
             total,
             completed,
             percentage: total > 0 ? Math.round((completed / total) * 100) : 0,
           },
-          totalMinutes: monthlyMinutes,
-          totalHoursFormatted: formatMinutesToDuration(monthlyMinutes),
-          dailyGoals: dailies.map((d) => {
-            const mins = timeMap[d.id]?.minutes ?? 0;
-            return {
-              id: d.id,
-              title: d.title,
-              date: d.date,
-              isCompleted: d.isCompleted,
-              totalMinutes: mins,
-              totalHoursFormatted: formatMinutesToDuration(mins),
-            };
-          }),
+          totalMinutes: mg.total_focus_minutes ?? 0,
+          totalHoursFormatted: formatMinutesToDuration(mg.total_focus_minutes ?? 0),
+          dailyGoals: (mg.daily_goals ?? []).map((dg) => ({
+            id: dg.id,
+            title: dg.title,
+            date: dg.date,
+            isCompleted: dg.is_completed,
+            totalMinutes: dg.total_focus_minutes ?? 0,
+            totalHoursFormatted: formatMinutesToDuration(dg.total_focus_minutes ?? 0),
+          })),
         };
-      });
-
-      const achievedCount = allMonthlyForAnnual.filter((m) => m.status === 'ACHIEVED').length;
-      const completionPercentage =
-        allMonthlyForAnnual.length > 0
-          ? Math.round((achievedCount / allMonthlyForAnnual.length) * 100)
-          : 0;
-
-      return {
-        annualGoalId: annual.id,
-        annualGoalTitle: annual.label,
-        orderIndex: annual.index,
-        isOrphan: allMonthlyForAnnual.length === 0,
-        completionPercentage,
-        totalMinutes: annualMinutes,
-        totalHoursFormatted: formatMinutesToDuration(annualMinutes),
-        monthlyGoals: monthlyItems,
-      };
-    });
+      }),
+    }));
   });
 
-  // --- Acciones ---
+  // --- HU 4.3 Escenario 2: Progreso de acciones diarias por Meta Mensual ---
+  public readonly monthlyDailyProgressMap = computed<Record<string, MonthlyGoalDailyProgress>>(() => {
+    const result: Record<string, MonthlyGoalDailyProgress> = {};
+    for (const node of this.hierarchyNodes()) {
+      for (const mg of node.monthlyGoals) {
+        if (mg.dailyGoalsSummary.total > 0) {
+          result[mg.id] = {
+            monthlyGoalId: mg.id,
+            totalTasks: mg.dailyGoalsSummary.total,
+            completedTasks: mg.dailyGoalsSummary.completed,
+            completionPercentage: mg.dailyGoalsSummary.percentage,
+          };
+        }
+      }
+    }
+    return result;
+  });
+
+  // --- Navegación y Recarga ---
   public shiftSelectedDate(deltaDays: number): void {
     const [y, m, d] = this.selectedDate().split('-').map(Number);
     const next = new Date(y, m - 1, d + deltaDays);
@@ -244,28 +213,46 @@ export class TacticalGoalsHelper {
     this.selectedDate.set(getTodayISO());
   }
 
-  public createDailyGoal(dto: CreateDailyGoalDto): Observable<DailyGoal> {
-    return this.http.createDailyGoal(dto).pipe(
-      tap(() => this.refreshState())
-    );
+  public reloadAll(): void {
+    this.dailyGoalsResource.reload();
+    this.todayDailyGoalsResource.reload();
+    this.hierarchyResource.reload();
+    this.focusmateStatsResource.reload();
+  }
+
+  // --- Mutaciones conectadas al backend real ---
+  public createDailyGoal(input: {
+    date: string;
+    title: string;
+    monthlyGoalId?: string;
+  }): Observable<DailyGoal> {
+    return this.http
+      .createDailyGoal({
+        date: input.date,
+        title: input.title,
+        monthly_goal_id: input.monthlyGoalId || undefined,
+      })
+      .pipe(tap(() => this.reloadAll()));
   }
 
   public toggleDailyGoal(id: string): Observable<ToggleDailyGoalResponse> {
-    return this.http.toggleDailyGoal(id).pipe(
-      tap(() => this.refreshState())
-    );
+    return this.http.toggleDailyGoal(id).pipe(tap(() => this.reloadAll()));
   }
 
-  public updateDailyGoal(id: string, dto: UpdateDailyGoalDto): Observable<DailyGoal> {
-    return this.http.updateDailyGoal(id, dto).pipe(
-      tap(() => this.refreshState())
-    );
+  public updateDailyGoal(
+    id: string,
+    input: { title?: string; monthlyGoalId?: string | null }
+  ): Observable<DailyGoal> {
+    const payload =
+      input.monthlyGoalId === null
+        ? { title: input.title, clear_monthly_goal: true }
+        : { title: input.title, monthly_goal_id: input.monthlyGoalId || undefined };
+
+    return this.http.updateDailyGoal(id, payload).pipe(tap(() => this.reloadAll()));
   }
 
   public deleteDailyGoal(id: string): Observable<void> {
-    return this.http.deleteDailyGoal(id).pipe(
-      tap(() => this.refreshState())
-    );
+    return this.http.deleteDailyGoal(id).pipe(tap(() => this.reloadAll()));
   }
 
   public linkFocusmateSession(
@@ -275,7 +262,20 @@ export class TacticalGoalsHelper {
     sessionDate: string
   ): Observable<LinkFocusmateSessionResponse> {
     return this.http
-      .linkFocusmateSession(sessionId, dailyGoalIds, durationMinutes, sessionDate, 'completed')
-      .pipe(tap(() => this.refreshState()));
+      .linkFocusmateSession(sessionId, {
+        daily_goal_ids: [...dailyGoalIds],
+        session_duration_minutes: durationMinutes,
+        session_date: sessionDate,
+        status: 'completed',
+      })
+      .pipe(
+        tap((res) => {
+          this.linkedGoalIdsBySession.update((map) => ({
+            ...map,
+            [sessionId]: res.linked_daily_goals ?? [...dailyGoalIds],
+          }));
+          this.reloadAll();
+        })
+      );
   }
 }
