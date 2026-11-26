@@ -1,0 +1,148 @@
+@if (detail(); as d) {
+  <section class="challenge-goals-panel" aria-label="Metas relacionadas y horas dedicadas">
+    <!-- Cabecera de Horas Dedicadas (Focusmate + Manual) -->
+    <div class="hours-card">
+      <div class="hours-top">
+        <div>
+          <span class="kicker">ESFUERZO INVERTIDO</span>
+          <h3 class="hours-total">{{ d.timeMetrics.totalHoursFormatted }} dedicadas</h3>
+        </div>
+        <button type="button" class="btn-pill" (click)="showTimeForm.set(!showTimeForm())">
+          <span class="material-symbols-outlined">schedule</span>
+          <span>+ Horas</span>
+        </button>
+      </div>
+
+      <div class="hours-breakdown">
+        <span class="chip-fm">Focusmate: {{ formatMins(d.timeMetrics.focusmateMinutes) }}</span>
+        <span class="chip-man">Manual: {{ formatMins(d.timeMetrics.manualMinutes) }}</span>
+      </div>
+
+      @if (showTimeForm()) {
+        <div class="inline-form">
+          <div class="row-2">
+            <input
+              type="number"
+              min="5"
+              step="5"
+              [value]="manualMinutes()"
+              aria-label="Minutos dedicados"
+              placeholder="Minutos"
+              (input)="onManualMinutesInput($event)"
+            />
+            <input
+              type="date"
+              [value]="manualDate()"
+              aria-label="Fecha del registro"
+              (input)="onManualDateInput($event)"
+            />
+          </div>
+          <select aria-label="Meta opcional" [value]="manualGoalId()" (change)="onManualGoalChange($event)">
+            <option value="">Directo al reto (sin meta específica)</option>
+            @for (g of d.linkedGoals; track g.linkId) {
+              <option [value]="g.id">{{ g.title }}</option>
+            }
+          </select>
+          <input
+            type="text"
+            placeholder="Nota opcional (ej. estudio offline)"
+            [value]="manualNotes()"
+            (input)="onManualNotesInput($event)"
+          />
+          <button type="button" class="btn-primary-sm" (click)="submitManualTime()">
+            Registrar Horas Manuales
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Panel de Metas Relacionadas -->
+    <div class="goals-card">
+      <div class="goals-top">
+        <div>
+          <h3 class="section-title">Metas Relacionadas ({{ d.linkedGoals.length }})</h3>
+          <span class="sub-pct">{{ d.completionPercent }}% completadas</span>
+        </div>
+        <button type="button" class="btn-pill" (click)="showLinkForm.set(!showLinkForm())">
+          <span class="material-symbols-outlined">add_link</span>
+          <span>Vincular</span>
+        </button>
+      </div>
+
+      @if (showLinkForm()) {
+        <div class="inline-form">
+          <select aria-label="Nivel de meta" [value]="selectedLevel()" (change)="onLevelChange($event)">
+            <option value="ANNUAL">Meta Anual</option>
+            <option value="MONTHLY">Meta Mensual</option>
+            <option value="DAILY">Meta Diaria</option>
+          </select>
+          <select aria-label="Seleccionar meta" [value]="selectedGoalId()" (change)="onGoalSelectChange($event)">
+            <option value="">Elegí una meta...</option>
+            @for (opt of availableGoalsForLevel(); track opt.id) {
+              <option [value]="opt.id">{{ opt.title }}</option>
+            }
+          </select>
+          <button
+            type="button"
+            class="btn-primary-sm"
+            [disabled]="!selectedGoalId()"
+            (click)="submitLinkGoal()"
+          >
+            Vincular al Reto
+          </button>
+        </div>
+      }
+
+      @if (annualGoals().length > 0) {
+        <div class="group-block">
+          <span class="group-label">Anuales</span>
+          @for (g of annualGoals(); track g.linkId) {
+            <div class="linked-row">
+              <div class="row-copy">
+                <strong>{{ g.title }}</strong>
+                <span>{{ g.status }} · ⏱️ {{ g.hoursDedicated }}h</span>
+              </div>
+              <button type="button" class="btn-rm" aria-label="Desvincular" (click)="unlinkGoal(g.linkId)">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      @if (monthlyGoals().length > 0) {
+        <div class="group-block">
+          <span class="group-label">Mensuales</span>
+          @for (g of monthlyGoals(); track g.linkId) {
+            <div class="linked-row">
+              <div class="row-copy">
+                <strong>{{ g.title }}</strong>
+                <span>{{ g.status }} · ⏱️ {{ g.hoursDedicated }}h</span>
+              </div>
+              <button type="button" class="btn-rm" aria-label="Desvincular" (click)="unlinkGoal(g.linkId)">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      @if (dailyGoals().length > 0) {
+        <div class="group-block">
+          <span class="group-label">Diarias</span>
+          @for (g of dailyGoals(); track g.linkId) {
+            <div class="linked-row">
+              <div class="row-copy">
+                <strong>{{ g.title }}</strong>
+                <span>{{ g.status }} · ⏱️ {{ g.hoursDedicated }}h</span>
+              </div>
+              <button type="button" class="btn-rm" aria-label="Desvincular" (click)="unlinkGoal(g.linkId)">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+}

@@ -35,6 +35,12 @@ export const STREAKS_ROUTES: Routes = [
         loadComponent: () => 
           import('./compound-trophies-view/compound-trophies-view').then(m => m.CompoundTrophiesView),
         title: 'SOP - Trofeos de Sinergia'
+      },
+      {
+        path: 'goals-audit',
+        loadComponent: () =>
+          import('./goals-audit/goals-audit.component').then(m => m.GoalsAuditComponent),
+        title: 'SOP - Auditoría de Metas'
       }
     ]
   }

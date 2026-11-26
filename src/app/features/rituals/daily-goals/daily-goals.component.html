@@ -74,7 +74,24 @@
         }
       </select>
     </div>
+    <div class="link-row">
+      <span class="material-symbols-outlined link-icon">local_fire_department</span>
+      <select
+        aria-label="Hábito relacionado"
+        [value]="draftHabitId()"
+        (change)="onDraftHabitChange($event)"
+      >
+        <option value="">Sin hábito relacionado</option>
+        @for (hab of activeHabits(); track hab.id) {
+          <option [value]="hab.id">{{ hab.name }} · {{ hab.domainName }}</option>
+        }
+      </select>
+    </div>
   </section>
+
+  @if (habitToastMessage(); as toast) {
+    <div class="habit-toast" role="status" aria-live="polite">{{ toast }}</div>
+  }
 
   <!-- Filtros por Meta Mensual -->
   <div class="filter-bar" role="group" aria-label="Filtrar metas diarias por meta mensual">
@@ -143,6 +160,21 @@
                 <option value="">Meta Libre</option>
                 @for (mg of monthlyGoals(); track mg.id) {
                   <option [value]="mg.id">{{ mg.title }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- HU 4.7: Selector rápido de Hábito Relacionado (con auto-marcado) -->
+            <div class="monthly-select-pill">
+              <span class="material-symbols-outlined" style="font-size: 13px;">local_fire_department</span>
+              <select
+                aria-label="Hábito relacionado para auto-marcado"
+                [value]="getHabitForGoal(goal.id)?.id || ''"
+                (change)="reassignHabit(goal, $event)"
+              >
+                <option value="">Sin hábito</option>
+                @for (hab of activeHabits(); track hab.id) {
+                  <option [value]="hab.id">{{ hab.name }}</option>
                 }
               </select>
             </div>

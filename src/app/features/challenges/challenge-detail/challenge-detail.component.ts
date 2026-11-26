@@ -6,12 +6,13 @@ import { MilestoneItemComponent } from '../milestone-item/milestone-item.compone
 import { DialogHelper } from '../../../core/helpers/dialog-helper';
 import { MilestoneFormComponent } from '../milestone-form/milestone-form.component';
 import { ChallengeFormComponent } from '../challenge-form/challenge-form.component';
+import { ChallengeGoalsPanelComponent } from '../challenge-goals-panel/challenge-goals-panel.component';
 import { Milestone } from '../logic/challenge.model';
 
 @Component({
   selector: 'app-challenge-detail',
   standalone: true,
-  imports: [CommonModule, MilestoneItemComponent],
+  imports: [CommonModule, MilestoneItemComponent, ChallengeGoalsPanelComponent],
   templateUrl: './challenge-detail.component.html',
   styleUrl: './challenge-detail.component.scss',
 })

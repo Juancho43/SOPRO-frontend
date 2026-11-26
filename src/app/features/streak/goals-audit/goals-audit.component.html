@@ -1,0 +1,123 @@
+<div class="audit-page">
+  <header class="audit-header">
+    <span class="kicker">AUDITORÍA DE IMPACTO</span>
+    <h1>Metas por Hábito y Dominio</h1>
+  </header>
+
+  <!-- Filtros -->
+  <section class="filters-card" aria-label="Filtros de auditoría de metas">
+    <div class="select-grid">
+      <label class="field">
+        <span>Dominio de Excelencia</span>
+        <select [value]="selectedDomainId()" (change)="onDomainChange($event)">
+          <option value="">Todos los dominios</option>
+          @for (dom of domains; track dom.id) {
+            <option [value]="dom.id">{{ dom.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Hábito</span>
+        <select [value]="selectedHabitId()" (change)="onHabitChange($event)">
+          <option value="">Todos los hábitos</option>
+          @for (hab of availableHabits(); track hab.id) {
+            <option [value]="hab.id">{{ hab.name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="chip-row" role="group" aria-label="Rango de fechas">
+      <button type="button" class="chip" [class.active]="selectedRange() === 'WEEK'" (click)="setRange('WEEK')">
+        Semana
+      </button>
+      <button type="button" class="chip" [class.active]="selectedRange() === 'MONTH'" (click)="setRange('MONTH')">
+        Mes
+      </button>
+      <button type="button" class="chip" [class.active]="selectedRange() === 'QUARTER'" (click)="setRange('QUARTER')">
+        Trimestre
+      </button>
+      <button type="button" class="chip" [class.active]="selectedRange() === 'ALL'" (click)="setRange('ALL')">
+        Histórico
+      </button>
+    </div>
+
+    <div class="chip-row" role="group" aria-label="Estado de cumplimiento">
+      <button type="button" class="chip" [class.active]="selectedStatus() === 'ALL'" (click)="setStatus('ALL')">
+        Todas
+      </button>
+      <button type="button" class="chip" [class.active]="selectedStatus() === 'COMPLETED'" (click)="setStatus('COMPLETED')">
+        Cumplidas
+      </button>
+      <button type="button" class="chip" [class.active]="selectedStatus() === 'PENDING'" (click)="setStatus('PENDING')">
+        Pendientes
+      </button>
+    </div>
+  </section>
+
+  @if (auditData(); as data) {
+    <!-- Resumen de Métricas -->
+    <section class="metrics-card" aria-label="Resumen de efectividad">
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <span class="metric-label">Metas Cumplidas</span>
+          <strong class="metric-value">{{ data.summary.completedGoals }} / {{ data.summary.totalGoals }}</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Tasa de Efectividad</span>
+          <strong class="metric-value accent">{{ data.summary.completionRatePercentage }}%</strong>
+        </div>
+      </div>
+
+      @if (data.summary.breakdownByHabit.length > 0) {
+        <div class="breakdown">
+          <span class="sub-label">Distribución por Hábito</span>
+          @for (item of data.summary.breakdownByHabit; track item.habitId) {
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>{{ item.habitName }}</span>
+                <strong>{{ item.completedCount }}</strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" [style.width.%]="barPercent(item.completedCount)"></div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Listado Cronológico -->
+    <section class="history-list" aria-label="Historial de metas diarias clasificadas">
+      @for (item of data.items; track item.goalId) {
+        <article class="goal-item" [class.completed]="item.isCompleted">
+          <span class="material-symbols-outlined status-icon">
+            {{ item.isCompleted ? 'check_circle' : 'radio_button_unchecked' }}
+          </span>
+          <div class="goal-content">
+            <div class="goal-top">
+              <span class="goal-title">{{ item.title }}</span>
+              <span class="goal-date">{{ item.date }}</span>
+            </div>
+            <div class="badges-row">
+              <span class="domain-pill" [style.border-color]="item.domain.color">
+                <span class="dot" [style.background]="item.domain.color"></span>
+                {{ item.domain.name }}
+              </span>
+              <span class="habit-pill">🔥 {{ item.habit.name }}</span>
+              @if (item.monthlyGoal) {
+                <span class="monthly-pill">🎯 {{ item.monthlyGoal.title }}</span>
+              }
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-card">
+          <span class="material-symbols-outlined">filter_alt_off</span>
+          <p>No se encontraron metas para los filtros seleccionados.</p>
+        </div>
+      }
+    </section>
+  }
+</div>
