@@ -96,6 +96,7 @@ export class TacticalGoalsHelper {
           monthlyGoalId: monthlyId,
           monthlyGoalTitle: g.monthly_goal_title || parent?.title,
           monthlyGoalColor: monthlyId ? getMonthlyGoalColor(monthlyId) : undefined,
+          habitId: g.habit_id ?? undefined,
           isCompleted: g.is_completed,
           completedAt: g.completed_at ?? undefined,
           orderIndex: g.order_index,
@@ -225,12 +226,14 @@ export class TacticalGoalsHelper {
     date: string;
     title: string;
     monthlyGoalId?: string;
+    habitId?: string;
   }): Observable<DailyGoal> {
     return this.http
       .createDailyGoal({
         date: input.date,
         title: input.title,
         monthly_goal_id: input.monthlyGoalId || undefined,
+        habit_id: input.habitId || undefined,
       })
       .pipe(tap(() => this.reloadAll()));
   }
@@ -241,12 +244,21 @@ export class TacticalGoalsHelper {
 
   public updateDailyGoal(
     id: string,
-    input: { title?: string; monthlyGoalId?: string | null }
+    input: { title?: string; monthlyGoalId?: string | null; habitId?: string | null }
   ): Observable<DailyGoal> {
-    const payload =
-      input.monthlyGoalId === null
-        ? { title: input.title, clear_monthly_goal: true }
-        : { title: input.title, monthly_goal_id: input.monthlyGoalId || undefined };
+    const payload: Record<string, unknown> = {
+      title: input.title,
+    };
+    if (input.monthlyGoalId === null) {
+      payload['clear_monthly_goal'] = true;
+    } else if (input.monthlyGoalId !== undefined) {
+      payload['monthly_goal_id'] = input.monthlyGoalId || undefined;
+    }
+    if (input.habitId === null) {
+      payload['clear_habit'] = true;
+    } else if (input.habitId !== undefined) {
+      payload['habit_id'] = input.habitId || undefined;
+    }
 
     return this.http.updateDailyGoal(id, payload).pipe(tap(() => this.reloadAll()));
   }

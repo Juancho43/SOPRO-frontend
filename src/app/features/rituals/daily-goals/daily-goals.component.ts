@@ -1,12 +1,10 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FinanceHelper } from '../../finance/logic/finance-helper';
-import {
-  HabitGoalSyncMockService,
-  HabitOption,
-} from '../../finance/logic/habit-goal-sync-mock.service';
 import { TacticalGoalsHelper } from '../../finance/logic/tactical-goals-helper';
 import { DailyGoalViewModel, getMonthlyGoalColor } from '../../finance/logic/tactical-goals.model';
+import { HabitWithStreak } from '../../streak/logic/Habit';
+import { HabitHTTP } from '../../streak/logic/habit-http';
 
 @Component({
   selector: 'app-daily-goals',
@@ -14,17 +12,24 @@ import { DailyGoalViewModel, getMonthlyGoalColor } from '../../finance/logic/tac
   templateUrl: './daily-goals.component.html',
   styleUrl: './daily-goals.component.scss',
 })
-export class DailyGoalsComponent {
+export class DailyGoalsComponent implements OnInit {
   private tacticalHelper = inject(TacticalGoalsHelper);
   private financeHelper = inject(FinanceHelper);
-  private habitSync = inject(HabitGoalSyncMockService);
+  private habitHttp = inject(HabitHTTP);
   private destroyRef = inject(DestroyRef);
 
   protected readonly selectedDate = this.tacticalHelper.selectedDate;
   protected readonly dailyGoals = this.tacticalHelper.dailyGoalsForSelectedDate;
   protected readonly monthlyGoals = this.financeHelper.goals;
-  protected readonly activeHabits = this.habitSync.habitsSignal;
+  protected readonly activeHabits = signal<HabitWithStreak[]>([]);
   protected readonly totalDeepWorkFormatted = this.tacticalHelper.totalDeepWorkFormatted;
+
+  ngOnInit(): void {
+    this.habitHttp
+      .listHabits()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((habits) => this.activeHabits.set(habits.filter((h) => !h.archived)));
+  }
 
   protected readonly draftTitle = signal('');
   protected readonly draftMonthlyGoalId = signal<string>('');
@@ -72,13 +77,12 @@ export class DailyGoalsComponent {
     this.draftHabitId.set((event.target as HTMLSelectElement).value);
   }
 
-  protected getHabitForGoal(goalId: string): HabitOption | null {
-    return this.habitSync.getHabitForGoal(goalId);
-  }
-
   protected reassignHabit(goal: DailyGoalViewModel, event: Event): void {
     const nextHabitId = (event.target as HTMLSelectElement).value || null;
-    this.habitSync.linkDailyGoalToHabit(goal, nextHabitId);
+    this.tacticalHelper
+      .updateDailyGoal(goal.id, { habitId: nextHabitId })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
   protected addDailyGoal(): void {
@@ -86,51 +90,45 @@ export class DailyGoalsComponent {
     if (title.length < 2) return;
 
     const monthlyGoalId = this.draftMonthlyGoalId() || undefined;
-    const habitId = this.draftHabitId() || null;
+    const habitId = this.draftHabitId() || undefined;
     this.tacticalHelper
       .createDailyGoal({
         date: this.selectedDate(),
         title,
         monthlyGoalId,
+        habitId,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((created) => {
-        if (habitId && created?.id) {
-          this.habitSync.linkDailyGoalToHabit(
-            {
-              id: created.id,
-              title: created.title,
-              date: created.date,
-              isCompleted: false,
-              monthlyGoalId,
-            },
-            habitId
-          );
-        }
+      .subscribe(() => {
         this.draftTitle.set('');
         this.draftHabitId.set('');
       });
   }
 
   protected toggleGoal(goal: DailyGoalViewModel): void {
-    const nextCompleted = !goal.isCompleted;
     this.tacticalHelper
       .toggleDailyGoal(goal.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        const sync = this.habitSync.syncOnDailyGoalToggled({
-          id: goal.id,
-          title: goal.title,
-          date: goal.date,
-          isCompleted: nextCompleted,
-          monthlyGoalId: goal.monthlyGoalId,
-          monthlyGoalTitle: goal.monthlyGoalTitle,
-        });
-        if (sync.toastMessage) {
-          this.habitToastMessage.set(sync.toastMessage);
-          setTimeout(() => this.habitToastMessage.set(null), 4000);
+      .subscribe((res) => {
+        const sync = res.habit_sync ?? res.habitSync;
+        const toast = sync?.toast_message ?? sync?.toastMessage;
+        const updated = sync?.habit_updated ?? sync?.habitUpdated;
+        if (toast) {
+          this.showToast(toast);
+        } else if (updated) {
+          const name = sync?.habit_name ?? sync?.habitName ?? 'hábito';
+          const streak = sync?.current_streak ?? sync?.currentStreak;
+          const msg = sync?.reverted
+            ? `↩️ Racha de ${name} revertida${streak !== undefined ? ` (${streak} días)` : ''}`
+            : `✅ Meta cumplida y racha de ${name} actualizada${streak !== undefined ? ` (🔥 ${streak} días)` : ''}`;
+          this.showToast(msg);
         }
       });
+  }
+
+  private showToast(message: string): void {
+    this.habitToastMessage.set(message);
+    setTimeout(() => this.habitToastMessage.set(null), 4000);
   }
 
   protected reassignMonthlyGoal(goal: DailyGoalViewModel, event: Event): void {

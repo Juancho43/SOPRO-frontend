@@ -9,6 +9,7 @@ export interface DailyGoal {
   monthly_goal_id?: string | null;
   monthly_goal_title?: string;
   monthly_goal_status?: MonthlyGoalStatus;
+  habit_id?: string | null;
   is_completed: boolean;
   completed_at?: string | null;
   order_index: number;
@@ -21,6 +22,7 @@ export interface CreateDailyGoalDto {
   date: string;
   title: string;
   monthly_goal_id?: string;
+  habit_id?: string;
   order_index?: number;
 }
 
@@ -29,6 +31,8 @@ export interface UpdateDailyGoalDto {
   date?: string;
   monthly_goal_id?: string;
   clear_monthly_goal?: boolean;
+  habit_id?: string;
+  clear_habit?: boolean;
   order_index?: number;
 }
 
@@ -39,6 +43,22 @@ export interface MonthlyGoalDailyProgress {
   completionPercentage: number;
 }
 
+export interface HabitSyncApiFeedback {
+  habit_updated?: boolean;
+  habitUpdated?: boolean;
+  habit_id?: string;
+  habitId?: string;
+  habit_name?: string;
+  habitName?: string;
+  auto_marked?: boolean;
+  autoMarked?: boolean;
+  reverted?: boolean;
+  current_streak?: number;
+  currentStreak?: number;
+  toast_message?: string;
+  toastMessage?: string;
+}
+
 export interface ToggleDailyGoalResponse {
   daily_goal: DailyGoal;
   monthly_goal_progress?: {
@@ -47,6 +67,8 @@ export interface ToggleDailyGoalResponse {
     completed_tasks: number;
     completion_percentage: number;
   };
+  habit_sync?: HabitSyncApiFeedback;
+  habitSync?: HabitSyncApiFeedback;
 }
 
 export interface DailyGoalViewModel {
@@ -57,11 +79,55 @@ export interface DailyGoalViewModel {
   monthlyGoalId?: string;
   monthlyGoalTitle?: string;
   monthlyGoalColor?: string;
+  habitId?: string;
   isCompleted: boolean;
   completedAt?: string;
   orderIndex: number;
   totalMinutes: number;
   totalHoursFormatted: string;
+}
+
+// --- HU 4.8: Auditoría de Metas por Hábito y Dominio ---
+export interface GoalByHabitOrDomainItem {
+  goalId: string;
+  title: string;
+  date: string;
+  isCompleted: boolean;
+  completedAt?: string;
+  monthlyGoal?: {
+    id: string;
+    title: string;
+  };
+  habit: {
+    id: string;
+    name: string;
+  };
+  domain: {
+    id: string;
+    name: string;
+    color: string;
+  };
+}
+
+export interface GoalsAuditResponse {
+  filters: {
+    domainId?: string;
+    habitId?: string;
+    from?: string;
+    to?: string;
+    status: 'COMPLETED' | 'PENDING' | 'ALL';
+  };
+  summary: {
+    totalGoals: number;
+    completedGoals: number;
+    completionRatePercentage: number;
+    breakdownByHabit: {
+      habitId: string;
+      habitName: string;
+      completedCount: number;
+    }[];
+  };
+  items: GoalByHabitOrDomainItem[];
 }
 
 // --- HU 4.4: Vista Jerárquica de Metas (contrato backend snake_case) ---

@@ -169,7 +169,7 @@
               <span class="material-symbols-outlined" style="font-size: 13px;">local_fire_department</span>
               <select
                 aria-label="Hábito relacionado para auto-marcado"
-                [value]="getHabitForGoal(goal.id)?.id || ''"
+                [value]="goal.habitId || ''"
                 (change)="reassignHabit(goal, $event)"
               >
                 <option value="">Sin hábito</option>

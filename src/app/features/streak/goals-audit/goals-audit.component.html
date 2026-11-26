@@ -11,7 +11,7 @@
         <span>Dominio de Excelencia</span>
         <select [value]="selectedDomainId()" (change)="onDomainChange($event)">
           <option value="">Todos los dominios</option>
-          @for (dom of domains; track dom.id) {
+          @for (dom of domains(); track dom.id) {
             <option [value]="dom.id">{{ dom.name }}</option>
           }
         </select>

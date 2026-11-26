@@ -4,10 +4,10 @@ import { FinanceHelper } from '../../finance/logic/finance-helper';
 import { TacticalGoalsHelper } from '../../finance/logic/tactical-goals-helper';
 import {
   ChallengeDashboardDetail,
-  ChallengeDashboardMockService,
+  ChallengeDashboardService,
   ChallengeLinkedGoalItem,
   GoalLevel,
-} from '../logic/challenge-dashboard-mock.service';
+} from '../logic/challenge-dashboard.service';
 
 @Component({
   selector: 'app-challenge-goals-panel',
@@ -16,7 +16,7 @@ import {
   styleUrl: './challenge-goals-panel.component.scss',
 })
 export class ChallengeGoalsPanelComponent {
-  private dashboardService = inject(ChallengeDashboardMockService);
+  private dashboardService = inject(ChallengeDashboardService);
   private financeHelper = inject(FinanceHelper);
   private tacticalHelper = inject(TacticalGoalsHelper);
   private destroyRef = inject(DestroyRef);

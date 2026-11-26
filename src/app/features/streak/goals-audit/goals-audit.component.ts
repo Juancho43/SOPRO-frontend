@@ -1,10 +1,11 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import {
-  DomainOption,
-  GoalsAuditResponse,
-  HabitGoalSyncMockService,
-  HabitOption,
-} from '../../finance/logic/habit-goal-sync-mock.service';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DailyGoalsHttp } from '../../finance/logic/daily-goals-http';
+import { GoalsAuditResponse } from '../../finance/logic/tactical-goals.model';
+import { DomainWithHabitCount } from '../logic/Domain';
+import { DomainHTTP } from '../logic/domain-http';
+import { HabitWithStreak } from '../logic/Habit';
+import { HabitHTTP } from '../logic/habit-http';
 
 export type DateRangePreset = 'WEEK' | 'MONTH' | 'QUARTER' | 'ALL';
 export type GoalAuditStatus = 'COMPLETED' | 'PENDING' | 'ALL';
@@ -16,10 +17,13 @@ export type GoalAuditStatus = 'COMPLETED' | 'PENDING' | 'ALL';
   styleUrl: './goals-audit.component.scss',
 })
 export class GoalsAuditComponent implements OnInit {
-  private readonly habitSync = inject(HabitGoalSyncMockService);
+  private readonly dailyGoalsHttp = inject(DailyGoalsHttp);
+  private readonly domainHttp = inject(DomainHTTP);
+  private readonly habitHttp = inject(HabitHTTP);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly domains: readonly DomainOption[] = this.habitSync.domains;
-  readonly allHabits = this.habitSync.habitsSignal;
+  readonly domains = signal<DomainWithHabitCount[]>([]);
+  readonly allHabits = signal<HabitWithStreak[]>([]);
 
   readonly selectedDomainId = signal<string>('');
   readonly selectedHabitId = signal<string>('');
@@ -28,10 +32,10 @@ export class GoalsAuditComponent implements OnInit {
 
   readonly auditData = signal<GoalsAuditResponse | null>(null);
 
-  readonly availableHabits = computed<HabitOption[]>(() => {
+  readonly availableHabits = computed<HabitWithStreak[]>(() => {
     const domId = this.selectedDomainId();
     const list = this.allHabits();
-    return domId ? list.filter((h) => h.domainId === domId) : list;
+    return domId ? list.filter((h) => (h.domainId ?? h.domain_id) === domId) : list;
   });
 
   readonly maxBreakdownCount = computed(() => {
@@ -40,15 +44,24 @@ export class GoalsAuditComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.domainHttp
+      .listDomains()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((d) => this.domains.set(d));
+
+    this.habitHttp
+      .listHabits()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((h) => this.allHabits.set(h.filter((x) => !x.archived)));
+
     this.loadAudit();
   }
 
   onDomainChange(event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.selectedDomainId.set(val);
-    // Si el hábito seleccionado no pertenece al nuevo dominio, lo limpiamos
     const currentHabit = this.allHabits().find((h) => h.id === this.selectedHabitId());
-    if (val && currentHabit && currentHabit.domainId !== val) {
+    if (val && currentHabit && (currentHabit.domainId ?? currentHabit.domain_id) !== val) {
       this.selectedHabitId.set('');
     }
     this.loadAudit();
@@ -75,7 +88,7 @@ export class GoalsAuditComponent implements OnInit {
 
   private loadAudit(): void {
     const { from, to } = this.computeDateBounds(this.selectedRange());
-    this.habitSync
+    this.dailyGoalsHttp
       .getGoalsByClassification({
         domainId: this.selectedDomainId() || undefined,
         habitId: this.selectedHabitId() || undefined,
@@ -83,6 +96,7 @@ export class GoalsAuditComponent implements OnInit {
         from,
         to,
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res) => this.auditData.set(res));
   }
 
