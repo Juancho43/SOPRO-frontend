@@ -112,6 +112,14 @@
                   <span>{{ annualLabel }}</span>
                 </span>
               }
+              @if (getDailyProgress(goal.id); as dp) {
+                <div class="daily-progress-inline">
+                  <span>Acciones diarias: {{ dp.completedTasks }}/{{ dp.totalTasks }} ({{ dp.completionPercentage }}%)</span>
+                  <div class="progress-track">
+                    <div class="progress-fill" [style.width.%]="dp.completionPercentage"></div>
+                  </div>
+                </div>
+              }
             </div>
 
             <div class="card-actions">

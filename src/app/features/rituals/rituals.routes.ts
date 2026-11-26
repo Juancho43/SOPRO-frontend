@@ -18,12 +18,28 @@ export const RITUALS_ROUTES: Routes = [
         title: 'SOP - Ritual Histórico',
       },
       {
+        path: 'daily',
+        loadComponent: () =>
+          import('./daily-goals/daily-goals.component').then(
+            (m) => m.DailyGoalsComponent
+          ),
+        title: 'SOP - Metas Diarias',
+      },
+      {
         path: 'goals',
         loadComponent: () =>
           import('./monthly-goals-tab/monthly-goals-tab.component').then(
             (m) => m.MonthlyGoalsTabComponent
           ),
         title: 'SOP - Metas del Mes',
+      },
+      {
+        path: 'hierarchy',
+        loadComponent: () =>
+          import('./goal-hierarchy/goal-hierarchy.component').then(
+            (m) => m.GoalHierarchyComponent
+          ),
+        title: 'SOP - Árbol de Metas',
       },
     ],
   },

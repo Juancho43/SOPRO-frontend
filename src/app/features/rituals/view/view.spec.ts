@@ -18,11 +18,13 @@ describe('Rituals Calendar Tabs View', () => {
     fixture.detectChanges();
   });
 
-  it('should render Ritual and Metas del Mes tabs like Rachas', () => {
+  it('should render Ritual, Hoy, Mes and Árbol tabs like Rachas', () => {
     expect(component).toBeTruthy();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('mat-tab-group')).toBeTruthy();
     expect(el.textContent).toContain('Ritual');
-    expect(el.textContent).toContain('Metas del Mes');
+    expect(el.textContent).toContain('Hoy');
+    expect(el.textContent).toContain('Mes');
+    expect(el.textContent).toContain('Árbol');
   });
 });

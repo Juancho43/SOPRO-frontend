@@ -8,6 +8,7 @@ import { MonthlyGoal } from '../logic/finance.model';
 export interface MonthlyGoalFormData {
   mode: 'create' | 'edit';
   goal?: MonthlyGoal;
+  preselectedAnnualGoalId?: string;
 }
 
 @Component({
@@ -43,6 +44,10 @@ export class MonthlyGoalFormComponent implements OnInit {
         title: this.data.goal.title,
         description: this.data.goal.description ?? '',
         annualGoalReferenceId: this.data.goal.annual_goal_reference_id ?? '',
+      });
+    } else if (this.data.preselectedAnnualGoalId) {
+      this.form.patchValue({
+        annualGoalReferenceId: this.data.preselectedAnnualGoalId,
       });
     }
   }

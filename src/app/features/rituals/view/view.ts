@@ -14,7 +14,7 @@ export class View {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  private readonly childRoutes = ['ritual', 'goals'] as const;
+  private readonly childRoutes = ['ritual', 'daily', 'goals', 'hierarchy'] as const;
 
   protected readonly activeTabIndex: Signal<number> = toSignal(
     this.router.events.pipe(
@@ -26,7 +26,9 @@ export class View {
   );
 
   private getTabIndex(url: string): number {
-    if (url.includes('/rituals/goals')) return 1;
+    if (url.includes('/rituals/daily')) return 1;
+    if (url.includes('/rituals/goals')) return 2;
+    if (url.includes('/rituals/hierarchy')) return 3;
     return 0;
   }
 

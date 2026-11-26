@@ -1,0 +1,174 @@
+<div class="daily-view">
+  <!-- Selector de Fecha Flotante -->
+  <div class="date-bar" role="region" aria-label="Selector de fecha diaria">
+    <button type="button" class="nav-btn" aria-label="Día anterior" (click)="prevDay()">
+      <span class="material-symbols-outlined">chevron_left</span>
+    </button>
+
+    <div class="date-center">
+      <span class="date-label">{{ selectedDate() }}</span>
+      <button type="button" class="today-link" (click)="goToday()">Hoy</button>
+    </div>
+
+    <button type="button" class="nav-btn" aria-label="Día siguiente" (click)="nextDay()">
+      <span class="material-symbols-outlined">chevron_right</span>
+    </button>
+  </div>
+
+  <!-- Resumen de Progreso Diario -->
+  <section class="summary-card" aria-label="Resumen de ejecución diaria">
+    <div class="summary-top">
+      <div>
+        <span class="kicker">EJECUCIÓN DEL DÍA</span>
+        <h2 class="summary-title">{{ completedCount() }} / {{ dailyGoals().length }} Completadas</h2>
+      </div>
+      <div class="summary-badges">
+        <span class="pct-pill">{{ completionPercent() }}%</span>
+        <span class="time-pill" title="Tiempo total Focusmate vinculado">
+          ⏱️ {{ totalDeepWorkFormatted() }}
+        </span>
+      </div>
+    </div>
+    <div
+      class="progress-track"
+      role="progressbar"
+      [attr.aria-valuenow]="completionPercent()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="progress-fill" [style.width.%]="completionPercent()"></div>
+    </div>
+  </section>
+
+  <!-- Alta Rápida con Enter -->
+  <section class="quick-add-card" aria-label="Agregar meta diaria">
+    <div class="input-row">
+      <input
+        type="text"
+        placeholder="Nueva acción diaria... (Enter para agregar)"
+        [value]="draftTitle()"
+        (input)="onDraftTitleInput($event)"
+        (keydown)="onQuickAddKeydown($event)"
+      />
+      <button
+        type="button"
+        class="btn-add"
+        aria-label="Agregar meta diaria"
+        [disabled]="draftTitle().trim().length < 2"
+        (click)="addDailyGoal()"
+      >
+        <span class="material-symbols-outlined">add</span>
+      </button>
+    </div>
+
+    <div class="link-row">
+      <span class="material-symbols-outlined link-icon">link</span>
+      <select
+        aria-label="Meta mensual asociada"
+        [value]="draftMonthlyGoalId()"
+        (change)="onDraftMonthlyChange($event)"
+      >
+        <option value="">Meta Libre / Sin Vincular</option>
+        @for (mg of monthlyGoals(); track mg.id) {
+          <option [value]="mg.id">{{ mg.title }}</option>
+        }
+      </select>
+    </div>
+  </section>
+
+  <!-- Filtros por Meta Mensual -->
+  <div class="filter-bar" role="group" aria-label="Filtrar metas diarias por meta mensual">
+    <button
+      type="button"
+      class="chip"
+      [class.active]="activeMonthlyFilter() === 'ALL'"
+      (click)="activeMonthlyFilter.set('ALL')"
+    >
+      Todas ({{ dailyGoals().length }})
+    </button>
+    @for (mg of monthlyGoals(); track mg.id) {
+      <button
+        type="button"
+        class="chip"
+        [class.active]="activeMonthlyFilter() === mg.id"
+        (click)="activeMonthlyFilter.set(mg.id)"
+      >
+        <span class="dot" [style.background]="getColor(mg.id)"></span>
+        <span>{{ mg.title }}</span>
+      </button>
+    }
+    <button
+      type="button"
+      class="chip"
+      [class.active]="activeMonthlyFilter() === 'UNLINKED'"
+      (click)="activeMonthlyFilter.set('UNLINKED')"
+    >
+      Libres
+    </button>
+  </div>
+
+  <!-- Checklist Diario -->
+  <section class="checklist" aria-label="Lista de metas diarias">
+    @for (goal of filteredGoals(); track goal.id) {
+      <article class="daily-card" [class.completed]="goal.isCompleted">
+        <button
+          type="button"
+          class="check-btn"
+          [attr.aria-label]="'Marcar ' + goal.title"
+          [attr.aria-pressed]="goal.isCompleted"
+          (click)="toggleGoal(goal)"
+        >
+          <span class="material-symbols-outlined">
+            {{ goal.isCompleted ? 'check_circle' : 'radio_button_unchecked' }}
+          </span>
+        </button>
+
+        <div class="goal-body">
+          <span class="goal-title">{{ goal.title }}</span>
+
+          <div class="goal-meta">
+            <!-- Badge con selector rápido de meta mensual -->
+            <div
+              class="monthly-select-pill"
+              [style.border-color]="goal.monthlyGoalColor || 'var(--md-sys-color-outline-variant)'"
+            >
+              @if (goal.monthlyGoalColor) {
+                <span class="dot" [style.background]="goal.monthlyGoalColor"></span>
+              }
+              <select
+                aria-label="Cambiar meta mensual vinculada"
+                [value]="goal.monthlyGoalId || ''"
+                (change)="reassignMonthlyGoal(goal, $event)"
+              >
+                <option value="">Meta Libre</option>
+                @for (mg of monthlyGoals(); track mg.id) {
+                  <option [value]="mg.id">{{ mg.title }}</option>
+                }
+              </select>
+            </div>
+
+            @if (goal.totalMinutes > 0) {
+              <span class="focus-badge" title="Tiempo Focusmate invertido">
+                ⏱️ {{ goal.totalHoursFormatted }}
+              </span>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="del-btn"
+          aria-label="Eliminar meta diaria"
+          (click)="deleteGoal(goal.id)"
+        >
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </article>
+    } @empty {
+      <div class="empty-card">
+        <span class="material-symbols-outlined empty-icon">checklist</span>
+        <p>No hay metas diarias para esta fecha. Agregá tu primera acción arriba.</p>
+      </div>
+    }
+  </section>
+</div>

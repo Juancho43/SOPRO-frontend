@@ -6,6 +6,7 @@ import { DialogHelper } from '../../../core/helpers/dialog-helper';
 import { calculateMonthlyGoalsStats } from '../logic/finance-engine';
 import { FinanceHelper } from '../logic/finance-helper';
 import { AnnualGoalOption, MonthlyGoal } from '../logic/finance.model';
+import { TacticalGoalsHelper } from '../logic/tactical-goals-helper';
 import { MonthlyGoalsComponent } from './monthly-goals.component';
 
 describe('MonthlyGoalsComponent (HU 4.1)', () => {
@@ -61,6 +62,7 @@ describe('MonthlyGoalsComponent (HU 4.1)', () => {
       imports: [MonthlyGoalsComponent],
       providers: [
         { provide: FinanceHelper, useValue: mockHelper },
+        { provide: TacticalGoalsHelper, useValue: { monthlyDailyProgressMap: signal({}) } },
         { provide: DialogHelper, useValue: { open: vi.fn() } },
       ],
     }).compileComponents();

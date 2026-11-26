@@ -4,6 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DialogHelper } from '../../../core/helpers/dialog-helper';
 import { FinanceHelper } from '../logic/finance-helper';
 import { MonthlyGoal, MonthlyGoalStatus } from '../logic/finance.model';
+import { TacticalGoalsHelper } from '../logic/tactical-goals-helper';
+import { MonthlyGoalDailyProgress } from '../logic/tactical-goals.model';
 import {
   MonthlyGoalFormComponent,
   MonthlyGoalFormData,
@@ -23,6 +25,7 @@ interface KanbanColumn {
 })
 export class MonthlyGoalsComponent {
   private financeHelper = inject(FinanceHelper);
+  private tacticalHelper = inject(TacticalGoalsHelper);
   private dialogHelper = inject(DialogHelper);
   private destroyRef = inject(DestroyRef);
 
@@ -31,6 +34,7 @@ export class MonthlyGoalsComponent {
   protected readonly annualGoalOptions = this.financeHelper.annualGoalOptions;
   protected readonly isLoading = this.financeHelper.isLoadingGoals;
   protected readonly loadError = this.financeHelper.goalsError;
+  protected readonly dailyProgressMap = this.tacticalHelper.monthlyDailyProgressMap;
 
   protected readonly viewMode = signal<'list' | 'kanban'>('list');
   protected readonly selectedAnnualFilter = signal<string | null>(null);
@@ -64,6 +68,10 @@ export class MonthlyGoalsComponent {
     }
     return buckets;
   });
+
+  protected getDailyProgress(monthlyGoalId: string): MonthlyGoalDailyProgress | null {
+    return this.dailyProgressMap()[monthlyGoalId] ?? null;
+  }
 
   protected getAnnualGoalLabel(refId: string | null | undefined): string | null {
     if (!refId) return null;
