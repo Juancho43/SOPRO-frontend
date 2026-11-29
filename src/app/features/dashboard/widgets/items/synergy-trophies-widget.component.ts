@@ -24,7 +24,7 @@ import { TrophyHTTP } from '../../../streak/logic/trophy-http';
         <div class="syn-list">
           @for (s of preview(); track s.id) {
             <div class="syn-row" [class.unlocked]="s.unlocked || s.isUnlocked">
-              <span class="syn-icon">{{ s.icon || '✨' }}</span>
+              <span class="material-symbols-outlined syn-icon">{{ s.icon || 'auto_awesome' }}</span>
               <span class="syn-name">{{ s.name || s.title }}</span>
               <span class="syn-badge">
                 {{ s.unlocked || s.isUnlocked ? 'Logrado' : 'En curso' }}
@@ -49,13 +49,16 @@ import { TrophyHTTP } from '../../../streak/logic/trophy-http';
     .w-link { font-size: 0.76rem; font-weight: 600; color: var(--md-sys-color-primary); text-decoration: none; }
     .syn-list { display: flex; flex-direction: column; gap: 6px; }
     .syn-row {
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 8px; min-width: 0;
       background: var(--md-sys-color-surface-container);
       border: 1px solid var(--md-sys-color-outline-variant);
       border-radius: 12px; padding: 8px 10px;
-      &.unlocked { border-color: var(--md-sys-color-primary); }
+      &.unlocked {
+        border-color: var(--md-sys-color-primary);
+        .syn-icon { color: #ffab00; }
+      }
     }
-    .syn-icon { font-size: 1.1rem; }
+    .syn-icon { font-size: 20px; flex-shrink: 0; color: var(--md-sys-color-on-surface-variant); }
     .syn-name {
       flex: 1; font-size: 0.84rem; font-weight: 600;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

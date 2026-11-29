@@ -24,7 +24,7 @@ import { TrophyHTTP } from '../../../streak/logic/trophy-http';
         <div class="trophy-grid">
           @for (t of preview(); track t.id) {
             <div class="trophy-chip" [class.unlocked]="t.unlocked || t.isUnlocked">
-              <span class="t-emoji">{{ t.icon || '🏆' }}</span>
+              <span class="material-symbols-outlined t-icon">{{ t.icon || 'emoji_events' }}</span>
               <div class="t-meta">
                 <span class="t-name">{{ t.name || t.title }}</span>
                 <span class="t-req">{{ t.required_streak_days ?? t.targetValue ?? 0 }}d</span>
@@ -47,18 +47,19 @@ import { TrophyHTTP } from '../../../streak/logic/trophy-http';
     .w-icon { color: var(--md-sys-color-primary); font-size: 22px; }
     .w-sub { font-size: 0.74rem; color: var(--md-sys-color-on-surface-variant); }
     .w-link { font-size: 0.76rem; font-weight: 600; color: var(--md-sys-color-primary); text-decoration: none; }
-    .trophy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .trophy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .trophy-chip {
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden;
       background: var(--md-sys-color-surface-container);
       border: 1px solid var(--md-sys-color-outline-variant);
       border-radius: 12px; padding: 8px 10px; opacity: 0.65;
       &.unlocked {
         opacity: 1;
         border-color: var(--md-sys-color-primary);
+        .t-icon { color: #ffab00; }
       }
     }
-    .t-emoji { font-size: 1.2rem; flex-shrink: 0; }
+    .t-icon { font-size: 20px; flex-shrink: 0; color: var(--md-sys-color-on-surface-variant); }
     .t-meta { min-width: 0; display: flex; flex-direction: column; }
     .t-name {
       font-size: 0.78rem; font-weight: 700;
