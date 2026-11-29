@@ -1,3 +1,4 @@
+import { RitualHistoryWidgetComponent } from './items/ritual-history-widget.component';
 import { RitualWidgetComponent } from './items/ritual-widget.component';
 import { StreakWidgetComponent } from './items/streak-widget.component';
 import { DashboardWidgetDefinition, DashboardWidgetId } from './widget.model';
@@ -20,6 +21,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Contador de días consecutivos del ritual diario.',
     icon: 'local_fire_department',
     component: StreakWidgetComponent,
+  },
+  'ritual-history': {
+    id: 'ritual-history',
+    huCode: 'HU 1.4',
+    epic: 'epic-1',
+    title: 'Historial de Entradas',
+    description: 'Navegá rápidamente por tus rituales pasados en modo lectura.',
+    icon: 'history',
+    component: RitualHistoryWidgetComponent,
   },
 };
 
