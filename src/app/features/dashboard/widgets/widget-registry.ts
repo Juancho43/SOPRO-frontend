@@ -4,6 +4,7 @@ import { HabitsTodayWidgetComponent } from './items/habits-today-widget.componen
 import { RitualHistoryWidgetComponent } from './items/ritual-history-widget.component';
 import { RitualWidgetComponent } from './items/ritual-widget.component';
 import { StreakWidgetComponent } from './items/streak-widget.component';
+import { SynergyTrophiesWidgetComponent } from './items/synergy-trophies-widget.component';
 import { TrophiesWidgetComponent } from './items/trophies-widget.component';
 import { DashboardWidgetDefinition, DashboardWidgetId } from './widget.model';
 
@@ -70,6 +71,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Balance de esfuerzo acumulado por cada dominio.',
     icon: 'radar',
     component: DomainsWidgetComponent,
+  },
+  'synergy-trophies': {
+    id: 'synergy-trophies',
+    huCode: 'HU 2.4',
+    epic: 'epic-2',
+    title: 'Trofeos de Sinergia',
+    description: 'Seguimiento de logros compuestos entre varios hábitos.',
+    icon: 'auto_awesome',
+    component: SynergyTrophiesWidgetComponent,
   },
 };
 
