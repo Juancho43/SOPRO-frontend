@@ -1,4 +1,5 @@
 import { BudgetWidgetComponent } from './items/budget-widget.component';
+import { ChallengeHoursWidgetComponent } from './items/challenge-hours-widget.component';
 import { ChallengesWidgetComponent } from './items/challenges-widget.component';
 import { DailyGoalsWidgetComponent } from './items/daily-goals-widget.component';
 import { DomainsWidgetComponent } from './items/domains-widget.component';
@@ -150,6 +151,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Horas de Focusmate acumuladas y distribuidas por meta anual.',
     icon: 'timer',
     component: FocusmateDeepWorkWidgetComponent,
+  },
+  'challenge-hours': {
+    id: 'challenge-hours',
+    huCode: 'HU 4.6',
+    epic: 'epic-4',
+    title: 'Retos: Metas y Horas',
+    description: 'Horas híbridas (Focusmate + Manual) y avance por reto activo.',
+    icon: 'schedule',
+    component: ChallengeHoursWidgetComponent,
   },
 };
 
