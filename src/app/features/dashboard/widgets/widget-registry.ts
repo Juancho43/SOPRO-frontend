@@ -6,6 +6,7 @@ import { DomainsWidgetComponent } from './items/domains-widget.component';
 import { FocusmateDeepWorkWidgetComponent } from './items/focusmate-deep-work-widget.component';
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
 import { GoalHierarchyWidgetComponent } from './items/goal-hierarchy-widget.component';
+import { HabitGoalSyncWidgetComponent } from './items/habit-goal-sync-widget.component';
 import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
 import { MonthlyGoalsWidgetComponent } from './items/monthly-goals-widget.component';
 import { RitualHistoryWidgetComponent } from './items/ritual-history-widget.component';
@@ -160,6 +161,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Horas híbridas (Focusmate + Manual) y avance por reto activo.',
     icon: 'schedule',
     component: ChallengeHoursWidgetComponent,
+  },
+  'habit-goal-sync': {
+    id: 'habit-goal-sync',
+    huCode: 'HU 4.7',
+    epic: 'epic-4',
+    title: 'Sincronía Metas ↔ Hábitos',
+    description: 'Metas de hoy vinculadas a hábitos con auto-marcado de racha.',
+    icon: 'sync',
+    component: HabitGoalSyncWidgetComponent,
   },
 };
 
