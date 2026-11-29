@@ -2,6 +2,7 @@ import { BudgetWidgetComponent } from './items/budget-widget.component';
 import { ChallengesWidgetComponent } from './items/challenges-widget.component';
 import { DailyGoalsWidgetComponent } from './items/daily-goals-widget.component';
 import { DomainsWidgetComponent } from './items/domains-widget.component';
+import { FocusmateDeepWorkWidgetComponent } from './items/focusmate-deep-work-widget.component';
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
 import { GoalHierarchyWidgetComponent } from './items/goal-hierarchy-widget.component';
 import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
@@ -140,6 +141,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Cobertura Anual → Mensual y alerta de metas anuales huérfanas.',
     icon: 'account_tree',
     component: GoalHierarchyWidgetComponent,
+  },
+  'focusmate-deep-work': {
+    id: 'focusmate-deep-work',
+    huCode: 'HU 4.5',
+    epic: 'epic-4',
+    title: 'Tiempo Deep Work en Metas',
+    description: 'Horas de Focusmate acumuladas y distribuidas por meta anual.',
+    icon: 'timer',
+    component: FocusmateDeepWorkWidgetComponent,
   },
 };
 
