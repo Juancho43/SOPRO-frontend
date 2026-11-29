@@ -1,3 +1,4 @@
+import { DomainsWidgetComponent } from './items/domains-widget.component';
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
 import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
 import { RitualHistoryWidgetComponent } from './items/ritual-history-widget.component';
@@ -60,6 +61,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Trofeos personalizables desbloqueados y en progreso.',
     icon: 'military_tech',
     component: TrophiesWidgetComponent,
+  },
+  domains: {
+    id: 'domains',
+    huCode: 'HU 2.3',
+    epic: 'epic-2',
+    title: 'Dominios de Excelencia',
+    description: 'Balance de esfuerzo acumulado por cada dominio.',
+    icon: 'radar',
+    component: DomainsWidgetComponent,
   },
 };
 
