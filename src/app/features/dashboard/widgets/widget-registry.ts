@@ -1,3 +1,4 @@
+import { ChallengesWidgetComponent } from './items/challenges-widget.component';
 import { DomainsWidgetComponent } from './items/domains-widget.component';
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
 import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
@@ -80,6 +81,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Seguimiento de logros compuestos entre varios hábitos.',
     icon: 'auto_awesome',
     component: SynergyTrophiesWidgetComponent,
+  },
+  challenges: {
+    id: 'challenges',
+    huCode: 'HU 3.1',
+    epic: 'epic-3',
+    title: 'Retos Estratégicos',
+    description: 'Progreso porcentual de tus retos activos.',
+    icon: 'emoji_events',
+    component: ChallengesWidgetComponent,
   },
 };
 
