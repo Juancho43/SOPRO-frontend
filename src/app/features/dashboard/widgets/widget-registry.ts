@@ -1,5 +1,6 @@
 import { BudgetWidgetComponent } from './items/budget-widget.component';
 import { ChallengesWidgetComponent } from './items/challenges-widget.component';
+import { DailyGoalsWidgetComponent } from './items/daily-goals-widget.component';
 import { DomainsWidgetComponent } from './items/domains-widget.component';
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
 import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
@@ -120,6 +121,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Solvencia Verde/Rojo, balance neto y cobertura de gastos fijos.',
     icon: 'account_balance_wallet',
     component: BudgetWidgetComponent,
+  },
+  'daily-goals': {
+    id: 'daily-goals',
+    huCode: 'HU 4.3',
+    epic: 'epic-4',
+    title: 'Metas Diarias',
+    description: 'Checklist interactivo de tus metas diarias vinculadas al mes.',
+    icon: 'checklist',
+    component: DailyGoalsWidgetComponent,
   },
 };
 
