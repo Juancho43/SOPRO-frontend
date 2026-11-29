@@ -2,6 +2,7 @@ import { ChallengesWidgetComponent } from './items/challenges-widget.component';
 import { DomainsWidgetComponent } from './items/domains-widget.component';
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
 import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
+import { MonthlyGoalsWidgetComponent } from './items/monthly-goals-widget.component';
 import { RitualHistoryWidgetComponent } from './items/ritual-history-widget.component';
 import { RitualWidgetComponent } from './items/ritual-widget.component';
 import { StreakWidgetComponent } from './items/streak-widget.component';
@@ -100,6 +101,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Hitos próximos a vencer con completado en un toque.',
     icon: 'event_upcoming',
     component: UpcomingDeadlinesWidgetComponent,
+  },
+  'monthly-goals': {
+    id: 'monthly-goals',
+    huCode: 'HU 4.1',
+    epic: 'epic-4',
+    title: 'Panel de Metas Mensuales',
+    description: 'Avance del mes y cambio rápido de estado de tus metas.',
+    icon: 'calendar_view_month',
+    component: MonthlyGoalsWidgetComponent,
   },
 };
 
