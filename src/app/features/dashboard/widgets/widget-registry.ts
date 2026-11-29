@@ -7,6 +7,7 @@ import { RitualWidgetComponent } from './items/ritual-widget.component';
 import { StreakWidgetComponent } from './items/streak-widget.component';
 import { SynergyTrophiesWidgetComponent } from './items/synergy-trophies-widget.component';
 import { TrophiesWidgetComponent } from './items/trophies-widget.component';
+import { UpcomingDeadlinesWidgetComponent } from './items/upcoming-deadlines-widget.component';
 import { DashboardWidgetDefinition, DashboardWidgetId } from './widget.model';
 
 export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, DashboardWidgetDefinition>> = {
@@ -90,6 +91,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Progreso porcentual de tus retos activos.',
     icon: 'emoji_events',
     component: ChallengesWidgetComponent,
+  },
+  'upcoming-deadlines': {
+    id: 'upcoming-deadlines',
+    huCode: 'HU 3.2',
+    epic: 'epic-3',
+    title: 'Hitos y Deadlines',
+    description: 'Hitos próximos a vencer con completado en un toque.',
+    icon: 'event_upcoming',
+    component: UpcomingDeadlinesWidgetComponent,
   },
 };
 
