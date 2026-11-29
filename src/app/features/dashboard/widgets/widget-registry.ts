@@ -3,6 +3,7 @@ import { HabitsTodayWidgetComponent } from './items/habits-today-widget.componen
 import { RitualHistoryWidgetComponent } from './items/ritual-history-widget.component';
 import { RitualWidgetComponent } from './items/ritual-widget.component';
 import { StreakWidgetComponent } from './items/streak-widget.component';
+import { TrophiesWidgetComponent } from './items/trophies-widget.component';
 import { DashboardWidgetDefinition, DashboardWidgetId } from './widget.model';
 
 export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, DashboardWidgetDefinition>> = {
@@ -50,6 +51,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Check-in en un toque de tus hábitos individuales de hoy.',
     icon: 'bolt',
     component: HabitsTodayWidgetComponent,
+  },
+  trophies: {
+    id: 'trophies',
+    huCode: 'HU 2.2',
+    epic: 'epic-2',
+    title: 'Vitrina de Trofeos',
+    description: 'Trofeos personalizables desbloqueados y en progreso.',
+    icon: 'military_tech',
+    component: TrophiesWidgetComponent,
   },
 };
 
