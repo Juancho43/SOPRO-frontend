@@ -3,6 +3,7 @@ import { ChallengesWidgetComponent } from './items/challenges-widget.component';
 import { DailyGoalsWidgetComponent } from './items/daily-goals-widget.component';
 import { DomainsWidgetComponent } from './items/domains-widget.component';
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
+import { GoalHierarchyWidgetComponent } from './items/goal-hierarchy-widget.component';
 import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
 import { MonthlyGoalsWidgetComponent } from './items/monthly-goals-widget.component';
 import { RitualHistoryWidgetComponent } from './items/ritual-history-widget.component';
@@ -130,6 +131,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Checklist interactivo de tus metas diarias vinculadas al mes.',
     icon: 'checklist',
     component: DailyGoalsWidgetComponent,
+  },
+  'goal-hierarchy': {
+    id: 'goal-hierarchy',
+    huCode: 'HU 4.4',
+    epic: 'epic-4',
+    title: 'Vista Jerárquica de Metas',
+    description: 'Cobertura Anual → Mensual y alerta de metas anuales huérfanas.',
+    icon: 'account_tree',
+    component: GoalHierarchyWidgetComponent,
   },
 };
 
