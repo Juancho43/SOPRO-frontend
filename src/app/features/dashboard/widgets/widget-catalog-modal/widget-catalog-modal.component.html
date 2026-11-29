@@ -1,0 +1,78 @@
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="catalog-title"
+  (click)="onBackdropClick($event)"
+>
+  <section class="catalog-sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="kicker">CATÁLOGO DE WIDGETS</span>
+        <h2 id="catalog-title">Agregar al Inicio</h2>
+      </div>
+      <button type="button" class="close-btn" aria-label="Cerrar catálogo" (click)="closed.emit()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </header>
+
+    <div class="epic-chips" role="group" aria-label="Filtrar widgets por épica">
+      @for (f of epicFilters; track f.id) {
+        <button
+          type="button"
+          class="epic-chip"
+          [class.active]="selectedEpic() === f.id"
+          (click)="selectedEpic.set(f.id)"
+        >
+          <span>{{ f.label }}</span>
+          <span class="chip-count">{{ countForFilter(f.id) }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="sheet-body">
+      @for (group of groups(); track group.epic) {
+        <div class="category-group">
+          <h3 class="cat-label">{{ group.label }}</h3>
+          <div class="widget-list">
+            @for (item of group.widgets; track item.id) {
+              <button
+                type="button"
+                class="catalog-item"
+                (click)="selectWidget.emit(item.id)"
+              >
+                <span class="item-icon-wrap">
+                  <span class="material-symbols-outlined">{{ item.icon }}</span>
+                </span>
+                <span class="item-info">
+                  <span class="item-title-row">
+                    <span class="hu-badge">{{ item.huCode }}</span>
+                    <span class="item-title">{{ item.title }}</span>
+                  </span>
+                  <span class="item-desc">{{ item.description }}</span>
+                </span>
+                <span class="material-symbols-outlined add-icon">add_circle</span>
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="all-added">
+          <span class="material-symbols-outlined">check_circle</span>
+          @if (availableWidgets().length === 0) {
+            <p>Ya tenés todos los widgets disponibles agregados en tu Inicio.</p>
+          } @else {
+            <p>Ya agregaste todos los widgets de esta épica.</p>
+          }
+        </div>
+      }
+    </div>
+
+    <footer class="sheet-footer">
+      <button type="button" class="reset-btn" (click)="resetDefault.emit()">
+        <span class="material-symbols-outlined">restart_alt</span>
+        <span>Restaurar por defecto</span>
+      </button>
+    </footer>
+  </section>
+</div>

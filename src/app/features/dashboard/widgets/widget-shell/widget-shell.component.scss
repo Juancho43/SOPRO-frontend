@@ -1,0 +1,101 @@
+.widget-shell {
+  background-color: var(--md-sys-color-surface-container-low, #f7f2f9);
+  border-radius: 24px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow:
+      0px 1px 2px 0px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent),
+      0px 2px 6px 2px color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+  }
+
+  &.editing {
+    border-style: dashed;
+    border-color: var(--md-sys-color-primary);
+    padding-top: 14px;
+  }
+}
+
+.edit-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.drag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--md-sys-color-primary);
+  cursor: grab;
+  user-select: none;
+  min-width: 0;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  .material-symbols-outlined {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+}
+
+.widget-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+
+  .material-symbols-outlined {
+    font-size: 17px;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  &.danger {
+    color: var(--md-sys-color-error, #f2b8b5);
+    border-color: color-mix(in srgb, var(--md-sys-color-error, #f2b8b5) 45%, transparent);
+  }
+}
+
+.widget-body {
+  &.dimmed {
+    opacity: 0.82;
+    pointer-events: none;
+  }
+}

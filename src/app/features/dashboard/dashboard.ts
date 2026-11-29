@@ -1,32 +1,48 @@
-import { AfterViewInit, Component, computed, inject} from '@angular/core';
-import { StreakCard } from '../streak/streak-card/streak-card';
+import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
+import { AfterViewInit, Component, computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { RitualHelper } from '../rituals/logic/ritual-helper';
-import { RitualAccordion } from '../rituals/ritual-accordion/ritual-accordion';
-import { SessionsAccordion } from '../focusmate/sessions-accordion/sessions-accordion';
-import { FocumateHelper } from '../focusmate/logic/focumate-helper';
-import { FinanceDashboardCardComponent } from '../finance/finance-dashboard-card/finance-dashboard-card.component';
-import { Router} from '@angular/router';
+import { DashboardLayoutService } from './widgets/dashboard-layout.service';
+import { DashboardWidgetId } from './widgets/widget.model';
+import { WidgetCatalogModalComponent } from './widgets/widget-catalog-modal/widget-catalog-modal.component';
+import { WidgetShellComponent } from './widgets/widget-shell/widget-shell.component';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [StreakCard, RitualAccordion, SessionsAccordion, FinanceDashboardCardComponent],
+  imports: [CdkDropList, CdkDrag, WidgetShellComponent, WidgetCatalogModalComponent],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class Dashboard implements AfterViewInit {
+  private readonly router = inject(Router);
+  private readonly ritualHelper = inject(RitualHelper);
+  protected readonly layout = inject(DashboardLayoutService);
 
-  private router = inject(Router);
-  private ritualHelper = inject(RitualHelper);
-  private focusmate = inject(FocumateHelper);
-  protected ritualStreak = computed(() => this.ritualHelper.ritualStreak())
-  protected focusmateSessions = computed(() => this.focusmate.futureSessions())
-  protected showTodaysRitual = computed(() => this.ritualHelper.showTodaysRitual())
-  protected todayRitual = computed(() => this.ritualHelper.getRitualByDate())
+  protected readonly showTodaysRitual = computed(() => this.ritualHelper.showTodaysRitual());
+  protected readonly activeWidgets = this.layout.activeWidgets;
+  protected readonly availableWidgets = this.layout.availableWidgets;
+  protected readonly isEditMode = this.layout.isEditMode;
+  protected readonly isCatalogOpen = this.layout.isCatalogOpen;
 
   ngAfterViewInit(): void {
-    if (this.showTodaysRitual() == false) {
+    if (this.showTodaysRitual() === false) {
       this.router.navigate(['/rituals/form']);
     }
   }
 
+  protected onDrop(event: CdkDragDrop<unknown>): void {
+    this.layout.reorder(event.previousIndex, event.currentIndex);
+  }
+
+  protected onAddWidget(id: DashboardWidgetId): void {
+    this.layout.addWidget(id);
+    if (this.availableWidgets().length === 0) {
+      this.layout.closeCatalog();
+    }
+  }
+
+  protected onResetDefault(): void {
+    this.layout.resetToDefault();
+    this.layout.closeCatalog();
+  }
 }

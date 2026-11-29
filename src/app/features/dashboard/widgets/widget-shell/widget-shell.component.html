@@ -1,0 +1,45 @@
+<article class="bento-card widget-shell" [class.editing]="isEditMode()">
+  @if (isEditMode()) {
+    <header class="edit-toolbar" aria-label="Controles de edición del widget">
+      <div class="drag-pill" cdkDragHandle title="Arrastrar para reordenar">
+        <span class="material-symbols-outlined">drag_indicator</span>
+        <span class="widget-name">{{ widget().title }}</span>
+      </div>
+
+      <div class="edit-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          [disabled]="!canMoveUp()"
+          [attr.aria-label]="'Subir widget ' + widget().title"
+          (click)="moveUp.emit()"
+        >
+          <span class="material-symbols-outlined">arrow_upward</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          [disabled]="!canMoveDown()"
+          [attr.aria-label]="'Bajar widget ' + widget().title"
+          (click)="moveDown.emit()"
+        >
+          <span class="material-symbols-outlined">arrow_downward</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn danger"
+          [attr.aria-label]="'Quitar widget ' + widget().title"
+          (click)="remove.emit()"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </header>
+  }
+
+  <div class="widget-body" [class.dimmed]="isEditMode()">
+    <ng-container *ngComponentOutlet="widget().component" />
+  </div>
+</article>
