@@ -1,4 +1,5 @@
 import { RitualWidgetComponent } from './items/ritual-widget.component';
+import { StreakWidgetComponent } from './items/streak-widget.component';
 import { DashboardWidgetDefinition, DashboardWidgetId } from './widget.model';
 
 export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, DashboardWidgetDefinition>> = {
@@ -10,6 +11,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Resumen desplegable del agradecimiento y las 10 metas de hoy.',
     icon: 'flag',
     component: RitualWidgetComponent,
+  },
+  streak: {
+    id: 'streak',
+    huCode: 'HU 1.3',
+    epic: 'epic-1',
+    title: 'Racha Maestra',
+    description: 'Contador de días consecutivos del ritual diario.',
+    icon: 'local_fire_department',
+    component: StreakWidgetComponent,
   },
 };
 
