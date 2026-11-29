@@ -1,4 +1,5 @@
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
+import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
 import { RitualHistoryWidgetComponent } from './items/ritual-history-widget.component';
 import { RitualWidgetComponent } from './items/ritual-widget.component';
 import { StreakWidgetComponent } from './items/streak-widget.component';
@@ -40,6 +41,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Próximas sesiones de trabajo profundo y vinculación rápida.',
     icon: 'calendar_clock',
     component: FocusmateWidgetComponent,
+  },
+  'habits-today': {
+    id: 'habits-today',
+    huCode: 'HU 2.1',
+    epic: 'epic-2',
+    title: 'Tracker de Hábitos',
+    description: 'Check-in en un toque de tus hábitos individuales de hoy.',
+    icon: 'bolt',
+    component: HabitsTodayWidgetComponent,
   },
 };
 
