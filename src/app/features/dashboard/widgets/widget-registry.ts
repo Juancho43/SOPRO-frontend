@@ -1,3 +1,4 @@
+import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
 import { RitualHistoryWidgetComponent } from './items/ritual-history-widget.component';
 import { RitualWidgetComponent } from './items/ritual-widget.component';
 import { StreakWidgetComponent } from './items/streak-widget.component';
@@ -30,6 +31,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Navegá rápidamente por tus rituales pasados en modo lectura.',
     icon: 'history',
     component: RitualHistoryWidgetComponent,
+  },
+  focusmate: {
+    id: 'focusmate',
+    huCode: 'HU 1.5',
+    epic: 'epic-1',
+    title: 'Focusmate',
+    description: 'Próximas sesiones de trabajo profundo y vinculación rápida.',
+    icon: 'calendar_clock',
+    component: FocusmateWidgetComponent,
   },
 };
 
