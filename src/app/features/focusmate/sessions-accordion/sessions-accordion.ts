@@ -19,7 +19,6 @@ export class SessionsAccordion {
   // HU 4.5: Metas diarias de hoy y vínculos de Focusmate
   protected readonly todayDailyGoals = this.tacticalHelper.todayDailyGoals;
   protected readonly linkedGoalIdsBySession = this.tacticalHelper.linkedGoalIdsBySession;
-  protected readonly totalDeepWorkFormatted = this.tacticalHelper.totalDeepWorkFormatted;
   protected readonly linkingSessionId = signal<string | null>(null);
   
   // Estado reactivo del acordeón
