@@ -1,3 +1,4 @@
+import { BudgetWidgetComponent } from './items/budget-widget.component';
 import { ChallengesWidgetComponent } from './items/challenges-widget.component';
 import { DomainsWidgetComponent } from './items/domains-widget.component';
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
@@ -110,6 +111,15 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     description: 'Avance del mes y cambio rápido de estado de tus metas.',
     icon: 'calendar_view_month',
     component: MonthlyGoalsWidgetComponent,
+  },
+  finance: {
+    id: 'finance',
+    huCode: 'HU 4.2',
+    epic: 'epic-4',
+    title: 'Presupuesto y Equilibrio',
+    description: 'Solvencia Verde/Rojo, balance neto y cobertura de gastos fijos.',
+    icon: 'account_balance_wallet',
+    component: BudgetWidgetComponent,
   },
 };
 
