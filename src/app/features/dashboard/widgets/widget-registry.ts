@@ -6,6 +6,7 @@ import { DomainsWidgetComponent } from './items/domains-widget.component';
 import { FocusmateDeepWorkWidgetComponent } from './items/focusmate-deep-work-widget.component';
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
 import { GoalHierarchyWidgetComponent } from './items/goal-hierarchy-widget.component';
+import { GoalsAuditWidgetComponent } from './items/goals-audit-widget.component';
 import { HabitGoalSyncWidgetComponent } from './items/habit-goal-sync-widget.component';
 import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
 import { MonthlyGoalsWidgetComponent } from './items/monthly-goals-widget.component';
@@ -17,7 +18,8 @@ import { TrophiesWidgetComponent } from './items/trophies-widget.component';
 import { UpcomingDeadlinesWidgetComponent } from './items/upcoming-deadlines-widget.component';
 import { DashboardWidgetDefinition, DashboardWidgetId } from './widget.model';
 
-export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, DashboardWidgetDefinition>> = {
+export const DASHBOARD_WIDGET_REGISTRY: Record<DashboardWidgetId, DashboardWidgetDefinition> = {
+  // --- Épica 1: Fundación ---
   ritual: {
     id: 'ritual',
     huCode: 'HU 1.2',
@@ -54,6 +56,8 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     icon: 'calendar_clock',
     component: FocusmateWidgetComponent,
   },
+
+  // --- Épica 2: Rachas y Gamificación ---
   'habits-today': {
     id: 'habits-today',
     huCode: 'HU 2.1',
@@ -90,6 +94,8 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     icon: 'auto_awesome',
     component: SynergyTrophiesWidgetComponent,
   },
+
+  // --- Épica 3: Retos Estratégicos ---
   challenges: {
     id: 'challenges',
     huCode: 'HU 3.1',
@@ -108,6 +114,8 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     icon: 'event_upcoming',
     component: UpcomingDeadlinesWidgetComponent,
   },
+
+  // --- Épica 4: Dominio del Entorno ---
   'monthly-goals': {
     id: 'monthly-goals',
     huCode: 'HU 4.1',
@@ -171,11 +179,20 @@ export const DASHBOARD_WIDGET_REGISTRY: Partial<Record<DashboardWidgetId, Dashbo
     icon: 'sync',
     component: HabitGoalSyncWidgetComponent,
   },
+  'goals-audit': {
+    id: 'goals-audit',
+    huCode: 'HU 4.8',
+    epic: 'epic-4',
+    title: 'Auditoría por Hábito y Dominio',
+    description: 'Tasa de efectividad y metas cumplidas en los últimos 30 días.',
+    icon: 'insights',
+    component: GoalsAuditWidgetComponent,
+  },
 };
 
 export const ALL_DASHBOARD_WIDGETS: readonly DashboardWidgetDefinition[] = Object.values(
   DASHBOARD_WIDGET_REGISTRY
-).filter((def): def is DashboardWidgetDefinition => Boolean(def));
+);
 
 export function isValidWidgetId(value: unknown): value is DashboardWidgetId {
   return typeof value === 'string' && value in DASHBOARD_WIDGET_REGISTRY;
