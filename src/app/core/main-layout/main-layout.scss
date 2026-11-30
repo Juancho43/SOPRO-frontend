@@ -7,11 +7,13 @@
 }
 main {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     width: 100%;
     box-sizing: border-box;
-    padding-top: 80px;
+    margin-top: 64px;
+    padding-top: 16px;
     padding-bottom: 96px;
     scrollbar-width: none;
 }
