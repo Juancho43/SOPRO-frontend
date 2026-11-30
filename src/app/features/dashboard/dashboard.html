@@ -1,37 +1,4 @@
 <div class="dashboard-viewport">
-  <!-- Barra de personalización -->
-  <div class="dashboard-actions" [class.editing]="isEditMode()">
-    @if (isEditMode()) {
-      <button
-        type="button"
-        class="action-pill primary"
-        (click)="layout.openCatalog()"
-      >
-        <span class="material-symbols-outlined">add</span>
-        <span>Agregar widget</span>
-      </button>
-
-      <button
-        type="button"
-        class="action-pill done"
-        (click)="layout.setEditMode(false)"
-      >
-        <span class="material-symbols-outlined">check</span>
-        <span>Listo</span>
-      </button>
-    } @else {
-      <button
-        type="button"
-        class="action-pill subtle"
-        aria-label="Personalizar widgets del Inicio"
-        (click)="layout.setEditMode(true)"
-      >
-        <span class="material-symbols-outlined">tune</span>
-        <span>Personalizar</span>
-      </button>
-    }
-  </div>
-
   <!-- Lista vertical de widgets (con drag & drop en Modo Edición) -->
   <div
     class="widgets-stack"
@@ -61,6 +28,39 @@
           <span>Explorar catálogo</span>
         </button>
       </section>
+    }
+  </div>
+
+  <!-- Barra de personalización al pie del Inicio -->
+  <div class="dashboard-actions" [class.editing]="isEditMode()">
+    @if (isEditMode()) {
+      <button
+        type="button"
+        class="action-pill primary"
+        (click)="layout.openCatalog()"
+      >
+        <span class="material-symbols-outlined">add</span>
+        <span>Agregar widget</span>
+      </button>
+
+      <button
+        type="button"
+        class="action-pill done"
+        (click)="layout.setEditMode(false)"
+      >
+        <span class="material-symbols-outlined">check</span>
+        <span>Listo</span>
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="action-pill subtle"
+        aria-label="Personalizar widgets del Inicio"
+        (click)="layout.setEditMode(true)"
+      >
+        <span class="material-symbols-outlined">tune</span>
+        <span>Personalizar</span>
+      </button>
     }
   </div>
 
