@@ -1,19 +1,34 @@
-.finance-shell {
-  width: 100%;
+:host {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.finance-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .finance-top-navbar {
-  position: sticky;
-  top: 4px;
+  flex-shrink: 0;
   z-index: 20;
   width: 100%;
-  background: transparent;
-  pointer-events: none;
+  background: var(--md-sys-color-surface);
+  padding-bottom: 6px;
 }
 
 .finance-content {
+  flex: 1;
+  min-height: 0;
   width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
   padding-bottom: 24px;
+  box-sizing: border-box;
 }
