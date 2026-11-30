@@ -1,12 +1,31 @@
-.goals-tab-shell {
-  width: 100%;
+:host {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.goals-tab-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 app-month-selector {
-  position: sticky;
-  top: 52px;
+  flex-shrink: 0;
   z-index: 15;
-  pointer-events: none;
+  background: var(--md-sys-color-surface);
+  padding-bottom: 6px;
+}
+
+app-monthly-goals {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  display: block;
 }
