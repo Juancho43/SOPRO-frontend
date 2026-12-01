@@ -1,5 +1,4 @@
 <div class="domains-container">
-  <!-- Botón de acción para crear nuevo dominio -->
   <div class="action-header">
     <button class="create-btn" (click)="openCreateDomainModal()">
       <span class="material-symbols-outlined">add</span>
@@ -18,28 +17,39 @@
       <div class="score-fill" [style.width.%]="averageScore()"></div>
     </div>
 
-    <div class="score-footer">
-      <span class="material-symbols-outlined check-icon">check_circle</span>
-      <span class="trend-text">+5% vs la semana pasada</span>
+    <div class="score-footer" [class]="trendKind()">
+      <span class="material-symbols-outlined check-icon">
+        @if (trendKind() === 'positive') {
+          trending_up
+        } @else if (trendKind() === 'negative') {
+          trending_down
+        } @else {
+          info
+        }
+      </span>
+      <span class="trend-text">{{ trendText() }}</span>
     </div>
   </div>
 
-  <!-- Chips de Categorías/Dominios con click para editar/eliminar -->
-  <div class="chips-scroll">
-    @for (dom of domains(); track dom.id) {
-      <button 
-        class="domain-chip" 
-        [class.selected]="selectedDomainId() === dom.id"
-        (click)="openEditDomainModal(dom)"
-        [title]="'Click para editar o eliminar ' + dom.name">
-        <span class="chip-color-dot" [style.background]="dom.colorHex"></span>
-        <span class="chip-name">{{ dom.name }}</span>
-        <span class="material-symbols-outlined chip-edit-icon">edit</span>
-      </button>
-    }
-  </div>
+  <!-- Chips de Categorías/Dominios -->
+  @if (domains().length > 0) {
+    <div class="chips-scroll">
+      @for (dom of domains(); track dom.id) {
+        <button
+          class="domain-chip"
+          [class.selected]="selectedDomainId() === dom.id"
+          (click)="openEditDomainModal(dom)"
+          [title]="'Click para editar o eliminar ' + dom.name"
+        >
+          <span class="chip-color-dot" [style.background]="dom.colorHex"></span>
+          <span class="chip-name">{{ dom.name }}</span>
+          <span class="material-symbols-outlined chip-edit-icon">edit</span>
+        </button>
+      }
+    </div>
+  }
 
-  <!-- Panel de Excelencia (Radar Chart) -->
+  <!-- Panel de Excelencia -->
   <div class="radar-card">
     <h3 class="panel-title">Panel de Excelencia</h3>
 
@@ -51,21 +61,22 @@
     } @else if (radarAxes().length === 0) {
       <div class="state-container empty-state">
         <span class="material-symbols-outlined empty-icon">radar</span>
-        <p>No hay dominios activos suficientes.</p>
+        <p>No hay dominios creados aún.</p>
         <span>Crea dominios y asigna hábitos para medir tu equilibrio.</span>
       </div>
     } @else {
       <app-radar-chart [axes]="radarAxes()" />
 
-      <!-- Leyenda de colores -->
-      <div class="radar-legend">
-        @for (axis of radarAxes(); track axis.label) {
-          <div class="legend-item">
-            <span class="legend-dot" [style.background]="axis.color"></span>
-            <span class="legend-label">{{ axis.label }}</span>
-          </div>
-        }
-      </div>
+      @if (radarAxes().length >= 3) {
+        <div class="radar-legend">
+          @for (axis of radarAxes(); track axis.label) {
+            <div class="legend-item">
+              <span class="legend-dot" [style.background]="axis.color"></span>
+              <span class="legend-label">{{ axis.label }} ({{ axis.value }}%)</span>
+            </div>
+          }
+        </div>
+      }
     }
   </div>
 </div>

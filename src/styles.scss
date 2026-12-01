@@ -3,7 +3,9 @@
 body {
   background-color: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
-  font: var(--mat-sys-body-medium);
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
   margin: 0;
   
   height: 100dvh; 

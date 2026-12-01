@@ -91,27 +91,32 @@ export interface SynergyTrophyModel {
   `,
   styles: [`
     .synergy-card {
-      background: #181820;
+      background: var(--md-sys-color-surface-container-low);
       border-radius: 20px;
       padding: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
       display: flex;
       flex-direction: column;
       gap: 14px;
       position: relative;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        border-color: var(--md-sys-color-primary);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
       }
     }
 
     .synergy-card.unlocked {
-      border-color: rgba(139, 92, 246, 0.3);
-      background: linear-gradient(180deg, rgba(28, 22, 44, 0.9) 0%, rgba(18, 16, 26, 0.95) 100%);
+      border-color: color-mix(in srgb, var(--md-sys-color-primary) 50%, var(--md-sys-color-outline-variant));
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface-container-low)) 0%,
+        var(--md-sys-color-surface-container-low) 100%
+      );
     }
 
     .card-top {
@@ -123,14 +128,14 @@ export interface SynergyTrophyModel {
     .rarity-badge {
       font-size: 0.75rem;
       font-weight: 600;
-      color: #c4b5fd;
+      color: var(--md-sys-color-primary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
 
     .lock-icon {
       font-size: 16px;
-      color: #6b7280;
+      color: var(--md-sys-color-on-surface-variant);
     }
 
     .card-main {
@@ -147,25 +152,24 @@ export interface SynergyTrophyModel {
       width: 76px;
       height: 76px;
       border-radius: 20px;
-      background: rgba(255, 255, 255, 0.03);
+      background: var(--md-sys-color-surface-container-high);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .halo-circle.glowing {
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, rgba(168, 85, 247, 0.02) 70%);
-      box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+      background: radial-gradient(circle, color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent) 0%, transparent 70%);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--md-sys-color-primary) 30%, transparent);
     }
 
     .trophy-large {
       font-size: 44px;
-      color: #6b7280;
+      color: var(--md-sys-color-on-surface-variant);
     }
 
     .unlocked .trophy-large {
-      color: #c084fc;
-      filter: drop-shadow(0 2px 10px rgba(192, 132, 252, 0.6));
+      color: var(--md-sys-color-primary);
     }
 
     .trophy-details {
@@ -178,7 +182,7 @@ export interface SynergyTrophyModel {
     .synergy-title {
       font-size: 1.1rem;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--md-sys-color-on-surface);
       margin: 0;
     }
 
@@ -187,17 +191,19 @@ export interface SynergyTrophyModel {
       align-items: center;
       gap: 6px;
       font-size: 0.78rem;
+      flex-wrap: wrap;
     }
 
     .combo-label {
-      color: #9ca3af;
+      color: var(--md-sys-color-on-surface-variant);
     }
 
     .combo-text {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--md-sys-color-surface-container-high);
+      border: 1px solid var(--md-sys-color-outline-variant);
       padding: 2px 8px;
       border-radius: 12px;
-      color: #e5e7eb;
+      color: var(--md-sys-color-on-surface);
       font-weight: 500;
     }
 
@@ -212,25 +218,25 @@ export interface SynergyTrophyModel {
       display: flex;
       justify-content: space-between;
       font-size: 0.75rem;
-      color: #9ca3af;
+      color: var(--md-sys-color-on-surface-variant);
     }
 
     .progress-pct {
       font-weight: 600;
-      color: #ffffff;
+      color: var(--md-sys-color-on-surface);
     }
 
     .progress-bar {
       width: 100%;
       height: 6px;
-      background: #272733;
+      background: var(--md-sys-color-surface-container-highest);
       border-radius: 3px;
       overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #8b5cf6 0%, #f97316 100%);
+      background: linear-gradient(90deg, var(--md-sys-color-primary) 0%, #f59e0b 100%);
       border-radius: 3px;
       transition: width 0.4s ease;
     }
@@ -247,18 +253,18 @@ export interface SynergyTrophyModel {
       gap: 6px;
       padding: 6px 12px;
       border-radius: 16px;
-      background: #232330;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: var(--md-sys-color-surface-container-high);
+      border: 1px solid var(--md-sys-color-outline-variant);
       font-size: 0.78rem;
-      color: #9ca3af;
+      color: var(--md-sys-color-on-surface-variant);
 
       &.done {
-        background: rgba(139, 92, 246, 0.15);
-        border-color: rgba(139, 92, 246, 0.4);
-        color: #e9d5ff;
+        background: var(--md-sys-color-secondary-container);
+        border-color: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-secondary-container);
 
         .status-icon {
-          color: #a855f7;
+          color: var(--md-sys-color-primary);
         }
       }
 
@@ -270,7 +276,7 @@ export interface SynergyTrophyModel {
     .card-footer {
       display: flex;
       justify-content: flex-end;
-      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      border-top: 1px solid var(--md-sys-color-outline-variant);
       padding-top: 10px;
     }
 
@@ -282,11 +288,11 @@ export interface SynergyTrophyModel {
       font-weight: 600;
 
       &.active {
-        color: #fbbf24;
+        color: #d97706;
       }
 
       &.locked {
-        color: #6b7280;
+        color: var(--md-sys-color-on-surface-variant);
       }
 
       .icon-status {

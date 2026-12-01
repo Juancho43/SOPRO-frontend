@@ -87,7 +87,7 @@
     />
     <label for="c-reward">
       <span class="material-symbols-outlined field-icon">emoji_events</span>
-      Recompensa al conquistar (ej: Monitor Ultrawide)
+      <span>Recompensa al conquistar</span>
     </label>
     @if (challengeForm.reward().touched() && challengeForm.reward().invalid()) {
       <div class="error-msg">
@@ -97,6 +97,13 @@
       </div>
     }
   </div>
+
+  @if (errorMessage()) {
+    <div class="m3-error-banner" role="alert">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
 
   <div class="actions-row">
     <button type="button" class="m3-btn-cancel" (click)="close()">Cancelar</button>

@@ -56,28 +56,33 @@ import { ShowcaseTrophy } from '../logic/Trophy';
   `,
   styles: [`
     .trophy-card {
-      background: #181820;
+      background: var(--md-sys-color-surface-container-low);
       border-radius: 20px;
       padding: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--md-sys-color-outline-variant);
       display: flex;
       flex-direction: column;
       align-items: center;
       position: relative;
       text-align: center;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       cursor: pointer;
 
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        border-color: var(--md-sys-color-primary);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
       }
     }
 
     .trophy-card.unlocked {
-      background: linear-gradient(180deg, rgba(30, 26, 46, 0.9) 0%, rgba(20, 18, 30, 0.95) 100%);
-      border-color: rgba(255, 171, 0, 0.25);
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, #f59e0b 12%, var(--md-sys-color-surface-container-low)) 0%,
+        var(--md-sys-color-surface-container-low) 100%
+      );
+      border-color: color-mix(in srgb, #f59e0b 50%, var(--md-sys-color-outline-variant));
     }
 
     .top-indicator {
@@ -88,7 +93,7 @@ import { ShowcaseTrophy } from '../logic/Trophy';
 
     .lock-icon {
       font-size: 16px;
-      color: #6b7280;
+      color: var(--md-sys-color-on-surface-variant);
     }
 
     .trophy-visual {
@@ -100,25 +105,25 @@ import { ShowcaseTrophy } from '../logic/Trophy';
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.03);
+      background: var(--md-sys-color-surface-container-high);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .icon-halo.glow {
-      background: radial-gradient(circle, rgba(255, 171, 0, 0.25) 0%, rgba(255, 171, 0, 0.02) 70%);
-      box-shadow: 0 0 24px rgba(255, 171, 0, 0.3);
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, rgba(245, 158, 11, 0.04) 70%);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
     }
 
     .trophy-icon {
       font-size: 40px;
-      color: #6b7280;
+      color: var(--md-sys-color-on-surface-variant);
     }
 
     .unlocked .trophy-icon {
-      color: #ffb703;
-      filter: drop-shadow(0 2px 8px rgba(255, 183, 3, 0.6));
+      color: #d97706;
+      filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.45));
     }
 
     .trophy-info {
@@ -131,7 +136,7 @@ import { ShowcaseTrophy } from '../logic/Trophy';
     .trophy-title {
       font-size: 0.95rem;
       font-weight: 600;
-      color: #ffffff;
+      color: var(--md-sys-color-on-surface);
       margin: 0;
       line-height: 1.25;
       min-height: 2.5em;
@@ -146,12 +151,12 @@ import { ShowcaseTrophy } from '../logic/Trophy';
       justify-content: center;
       gap: 4px;
       font-size: 0.75rem;
-      color: #9ca3af;
+      color: var(--md-sys-color-on-surface-variant);
     }
 
     .fire-small {
       font-size: 14px;
-      color: #ff9100;
+      color: #f57c00;
     }
 
     .action-status {
@@ -166,9 +171,9 @@ import { ShowcaseTrophy } from '../logic/Trophy';
       gap: 4px;
       padding: 6px 14px;
       border-radius: 20px;
-      border: 1px solid rgba(255, 171, 0, 0.5);
-      background: rgba(255, 171, 0, 0.1);
-      color: #ffb703;
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #d97706;
       font-size: 0.78rem;
       font-weight: 600;
       width: 100%;
@@ -189,21 +194,21 @@ import { ShowcaseTrophy } from '../logic/Trophy';
     .progress-bar {
       width: 100%;
       height: 6px;
-      background: #272733;
+      background: var(--md-sys-color-surface-container-highest);
       border-radius: 3px;
       overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
-      background: #7c4dff;
+      background: var(--md-sys-color-primary);
       border-radius: 3px;
       transition: width 0.3s ease;
     }
 
     .progress-text {
       font-size: 0.72rem;
-      color: #8b8b99;
+      color: var(--md-sys-color-on-surface-variant);
       font-weight: 500;
     }
   `]

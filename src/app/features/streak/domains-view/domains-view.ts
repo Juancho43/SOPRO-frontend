@@ -88,7 +88,6 @@ export class DomainsView implements OnInit {
     const doms = this.domains();
     const metrics = this.radarMetrics();
 
-    // Mapeamos los puntos de esfuerzo acumulado por domainId
     const effortByDomain: Record<string, number> = {};
     metrics.forEach((m) => {
       const id = m.domainId || m.domain_id;
@@ -101,22 +100,67 @@ export class DomainsView implements OnInit {
     if (doms.length === 0) return [];
 
     return doms.map((d) => {
-      const habitCount = Number(d.habitCount ?? d.habit_count ?? 0);
-      const rawEffort = effortByDomain[d.id] ?? (habitCount > 0 ? 50 : 20);
-      const score = Math.min(Math.max(rawEffort, 15), 100);
+      const rawEffort = effortByDomain[d.id] ?? 0;
+      const score = Math.min(Math.max(Math.round(rawEffort), 0), 100);
 
       return {
         label: d.name,
         value: score,
-        color: d.colorHex || d.color || '#ff9100',
+        color: d.colorHex || d.color || '#4759A8',
       };
     });
   });
 
+  hasCurrentActivity = computed(() =>
+    this.radarMetrics().some((m) => Number(m.completedCount ?? m.completed_count ?? 0) > 0)
+  );
+
+  hasPreviousWeekData = computed(() =>
+    this.radarMetrics().some(
+      (m) => Number(m.previousCompletedCount ?? m.previous_completed_count ?? 0) > 0
+    )
+  );
+
   averageScore = computed(() => {
     const axes = this.radarAxes();
-    if (axes.length === 0) return 85; // default representativo del diseño si no hay data
+    if (axes.length === 0) return 0;
     const sum = axes.reduce((acc, curr) => acc + curr.value, 0);
     return Math.round(sum / axes.length);
+  });
+
+  previousAverageScore = computed(() => {
+    const doms = this.domains();
+    if (doms.length === 0) return 0;
+    const prevByDomain: Record<string, number> = {};
+    this.radarMetrics().forEach((m) => {
+      const id = m.domainId || m.domain_id;
+      if (id) {
+        prevByDomain[id] = Number(m.previousEffortScore ?? m.previous_effort_score ?? 0);
+      }
+    });
+    const sum = doms.reduce((acc, d) => acc + (prevByDomain[d.id] ?? 0), 0);
+    return Math.round(sum / doms.length);
+  });
+
+  weeklyDelta = computed(() => this.averageScore() - this.previousAverageScore());
+
+  trendText = computed(() => {
+    if (!this.hasPreviousWeekData()) {
+      return this.hasCurrentActivity()
+        ? 'Primera semana con registros — sin comparativa previa'
+        : 'Sin registros todavía esta semana';
+    }
+    const diff = this.weeklyDelta();
+    if (diff > 0) return `+${diff}% vs la semana pasada`;
+    if (diff < 0) return `${diff}% vs la semana pasada`;
+    return 'Igual que la semana pasada (0%)';
+  });
+
+  trendKind = computed<'neutral' | 'positive' | 'negative'>(() => {
+    if (!this.hasPreviousWeekData()) return 'neutral';
+    const diff = this.weeklyDelta();
+    if (diff > 0) return 'positive';
+    if (diff < 0) return 'negative';
+    return 'neutral';
   });
 }

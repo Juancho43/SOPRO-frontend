@@ -110,15 +110,20 @@ export class DailyGoalsComponent implements OnInit {
       .toggleDailyGoal(goal.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res) => {
-        const sync = res.habit_sync ?? res.habitSync;
-        const toast = sync?.toast_message ?? sync?.toastMessage;
-        const updated = sync?.habit_updated ?? sync?.habitUpdated;
+        const sync = (res.habit_sync ?? res.habitSync) as Record<string, any> | undefined;
+        const toast = sync?.['toast_message'] ?? sync?.['toastMessage'];
+        const updated =
+          sync?.['auto_marked'] ??
+          sync?.['autoMarked'] ??
+          sync?.['reverted'] ??
+          sync?.['habit_updated'] ??
+          sync?.['habitUpdated'];
         if (toast) {
           this.showToast(toast);
         } else if (updated) {
-          const name = sync?.habit_name ?? sync?.habitName ?? 'hábito';
-          const streak = sync?.current_streak ?? sync?.currentStreak;
-          const msg = sync?.reverted
+          const name = sync?.['habit_name'] ?? sync?.['habitName'] ?? 'hábito';
+          const streak = sync?.['current_streak'] ?? sync?.['currentStreak'];
+          const msg = sync?.['reverted']
             ? `↩️ Racha de ${name} revertida${streak !== undefined ? ` (${streak} días)` : ''}`
             : `✅ Meta cumplida y racha de ${name} actualizada${streak !== undefined ? ` (🔥 ${streak} días)` : ''}`;
           this.showToast(msg);

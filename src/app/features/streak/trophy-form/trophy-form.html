@@ -33,7 +33,7 @@
     <select id="t-habit" [formField]="trophyForm.targetHabitId">
       <option value="">Vincular a un hábito...</option>
       @for (habit of habits(); track habit.id) {
-        <option [value]="habit.id">{{ habit.name }}</option>
+        <option [value]="habit.id" [selected]="habit.id === trophyModel().targetHabitId">{{ habit.name }}</option>
       }
     </select>
     <label for="t-habit">Hábito Objetivo</label>
@@ -57,6 +57,13 @@
       </div>
     }
   </div>
+
+  @if (errorMessage()) {
+    <div class="m3-error-banner" role="alert">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
 
   <button
     type="submit"

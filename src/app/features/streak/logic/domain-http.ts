@@ -50,13 +50,18 @@ export class DomainHTTP {
       map((items) =>
         (items || []).map((m) => {
           const score = Number(m.effort_score ?? m.effortScore ?? m.effortValue ?? 0);
+          const prevScore = Number(m.previous_effort_score ?? m.previousEffortScore ?? 0);
           return {
             ...m,
             domainId: m.domain_id || m.domainId,
             domainName: m.domain_name || m.domainName,
             color: m.color,
             completedCount: Number(m.completed_count ?? m.completedCount ?? 0),
+            previousCompletedCount: Number(
+              m.previous_completed_count ?? m.previousCompletedCount ?? 0
+            ),
             effortScore: score,
+            previousEffortScore: prevScore,
             effortValue: score,
           };
         })

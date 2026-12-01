@@ -44,6 +44,18 @@
     }
   }
 
+  textarea {
+    height: auto;
+    min-height: 96px;
+    padding: 18px 16px 12px;
+    line-height: 1.45;
+    resize: vertical;
+
+    &:focus {
+      padding: 17px 15px 11px;
+    }
+  }
+
   /* Restauramos una flecha M3 para los selects */
   &.is-select::after {
     content: 'expand_more';
@@ -61,22 +73,31 @@
     left: 16px;
     top: 18px;
     font-family: 'Roboto', sans-serif;
-    font-size: 16px;
+    font-size: 15px;
     color: var(--md-sys-color-on-surface-variant);
     pointer-events: none;
     background: var(--md-sys-color-surface-container-high);
     padding: 0 4px;
     transition: 0.2s cubic-bezier(0.2, 0, 0, 1) all;
     border-radius: 4px;
+    white-space: nowrap;
+    max-width: calc(100% - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  input:focus ~ label, input:not(:placeholder-shown) ~ label,
-  select:focus ~ label, select:valid ~ label {
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label,
+  input[type="date"] ~ label,
+  textarea:focus ~ label,
+  textarea:not(:placeholder-shown) ~ label,
+  select:focus ~ label,
+  select:valid ~ label {
     top: -10px;
     left: 12px;
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--md-sys-color-primary);
-    background: var(--md-sys-color-surface-container-highest);
+    background: var(--md-sys-color-surface-container-low);
   }
 
   .error-msg {
@@ -87,6 +108,18 @@
     flex-direction: column;
     gap: 2px;
   }
+}
+
+.m3-error-banner {
+  background: var(--md-sys-color-error-container);
+  border: 1px solid var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error-container);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
 }
 
 .m3-btn-submit {

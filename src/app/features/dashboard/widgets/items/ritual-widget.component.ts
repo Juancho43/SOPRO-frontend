@@ -20,6 +20,17 @@ import { RitualAccordion } from '../../../rituals/ritual-accordion/ritual-accord
     }
   `,
   styles: `
+    :host ::ng-deep .accordion-wrapper {
+      background-color: transparent;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    :host ::ng-deep .accordion-header {
+      padding: 4px 0;
+    }
+    :host ::ng-deep .accordion-wrapper.expanded .accordion-content {
+      padding: 8px 0 0 0;
+    }
     .ritual-empty {
       display: flex;
       align-items: center;
