@@ -1,5 +1,7 @@
 <form (ngSubmit)="submit()" class="m3-form-surface">
-  <h2 class="form-title">Crear Sinergia (Trofeo Compuesto)</h2>
+  <h2 class="form-title">
+    {{ isEdit ? 'Editar Sinergia (Trofeo Compuesto)' : 'Crear Sinergia (Trofeo Compuesto)' }}
+  </h2>
 
   <div class="m3-field">
     <input id="s-name" [formField]="trophyForm.name" placeholder=" " />
@@ -13,6 +15,22 @@
     }
   </div>
 
+  <div class="m3-field">
+    <input id="s-desc" [formField]="trophyForm.description" placeholder=" " />
+    <label for="s-desc">Descripción (Opcional)</label>
+  </div>
+
+  <div class="m3-field is-select">
+    <select id="s-icon" [formField]="trophyForm.icon">
+      <option value="hub">hub (Sinergia)</option>
+      <option value="auto_awesome">auto_awesome (Brillo)</option>
+      <option value="military_tech">military_tech (Medalla)</option>
+      <option value="emoji_events">emoji_events (Trofeo)</option>
+      <option value="bolt">bolt (Rayo)</option>
+    </select>
+    <label for="s-icon">Ícono</label>
+  </div>
+
   <div class="m3-field is-select">
     <select
       id="s-habits"
@@ -21,7 +39,9 @@
       style="height: 120px; padding-top: 16px;"
     >
       @for (habit of habits(); track habit.id) {
-        <option [value]="habit.id">{{ habit.name }}</option>
+        <option [value]="habit.id" [selected]="selectedHabitIds().includes(habit.id)">
+          {{ habit.name }}
+        </option>
       }
     </select>
     <label for="s-habits">Selecciona al menos 2 hábitos (Ctrl/Cmd para varios)</label>
@@ -49,6 +69,10 @@
     class="m3-btn-submit"
     [disabled]="trophyForm().invalid() || selectedHabitIds().length < 2 || isSubmitting()"
   >
-    {{ isSubmitting() ? 'Creando Sinergia...' : 'Crear Sinergia' }}
+    {{
+      isSubmitting()
+        ? (isEdit ? 'Guardando...' : 'Creando Sinergia...')
+        : (isEdit ? 'Guardar Cambios' : 'Crear Sinergia')
+    }}
   </button>
 </form>

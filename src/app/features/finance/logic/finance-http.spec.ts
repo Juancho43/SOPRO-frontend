@@ -1,9 +1,10 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { environment } from '../../../../environments/environment';
 import { AuthHelper } from '../../login/logic/auth-helper';
+import { authInterceptor } from '../../login/logic/auth.interceptor';
 import { FinanceHttp } from './finance-http';
 
 describe('FinanceHttp (Real Backend EnvironmentPlugin Contracts)', () => {
@@ -13,7 +14,7 @@ describe('FinanceHttp (Real Backend EnvironmentPlugin Contracts)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
         {
           provide: AuthHelper,

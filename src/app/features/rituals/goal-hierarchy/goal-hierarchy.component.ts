@@ -64,7 +64,13 @@ export class GoalHierarchyComponent {
       mode: 'create',
       preselectedAnnualGoalId: annualGoalId,
     };
-    this.dialogHelper.open(MonthlyGoalFormComponent, { data });
+    const dialogRef = this.dialogHelper.open(MonthlyGoalFormComponent, { data });
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.tacticalHelper.reloadAll();
+      });
   }
 
   protected openInlineDaily(monthlyGoalId: string): void {

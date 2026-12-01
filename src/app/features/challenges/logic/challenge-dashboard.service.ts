@@ -1,9 +1,8 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { computed, inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { MonthlyGoalStatus } from '../../finance/logic/finance.model';
-import { AuthHelper } from '../../login/logic/auth-helper';
 
 export type GoalLevel = 'ANNUAL' | 'MONTHLY' | 'DAILY';
 
@@ -67,22 +66,11 @@ function formatHours(minutes: number): string {
 })
 export class ChallengeDashboardService {
   private readonly http = inject(HttpClient);
-  private readonly authHelper = inject(AuthHelper);
   private readonly baseUrl = `${environment.apiUrl}/v1/challenges`;
-  private readonly token = computed(() => this.authHelper.getToken());
-
-  private getHeaders(): HttpHeaders {
-    return new HttpHeaders({
-      Authorization: `Bearer ${this.token() || ''}`,
-      'Content-Type': 'application/json',
-    });
-  }
 
   public getChallengeDashboard(challengeId: string): Observable<ChallengeDashboardDetail> {
     return this.http
-      .get<Record<string, unknown>>(`${this.baseUrl}/${challengeId}/dashboard`, {
-        headers: this.getHeaders(),
-      })
+      .get<Record<string, unknown>>(`${this.baseUrl}/${challengeId}/dashboard`)
       .pipe(map((raw) => this.mapDashboard(challengeId, raw ?? {})));
   }
 
@@ -94,16 +82,12 @@ export class ChallengeDashboardService {
       goal_id: dto.goalId,
       goal_level: dto.goalLevel,
     };
-    return this.http.post<unknown>(`${this.baseUrl}/${challengeId}/goals`, payload, {
-      headers: this.getHeaders(),
-    });
+    return this.http.post<unknown>(`${this.baseUrl}/${challengeId}/goals`, payload);
   }
 
   public unlinkGoalFromChallenge(challengeId: string, linkId: string): Observable<void> {
     return this.http
-      .delete<unknown>(`${this.baseUrl}/${challengeId}/goals/${linkId}`, {
-        headers: this.getHeaders(),
-      })
+      .delete<unknown>(`${this.baseUrl}/${challengeId}/goals/${linkId}`)
       .pipe(map(() => undefined));
   }
 
@@ -118,9 +102,7 @@ export class ChallengeDashboardService {
       date: dto.date,
       notes: dto.notes || undefined,
     };
-    return this.http.post<unknown>(`${this.baseUrl}/${challengeId}/time-logs`, payload, {
-      headers: this.getHeaders(),
-    });
+    return this.http.post<unknown>(`${this.baseUrl}/${challengeId}/time-logs`, payload);
   }
 
   private mapDashboard(

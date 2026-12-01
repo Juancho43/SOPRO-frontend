@@ -64,6 +64,16 @@ export class TrophyDetailModalComponent implements OnInit {
     this.dialogRef.close();
   }
 
+  editTrophy() {
+    const progressHabitIds =
+      this.details()?.progress?.map((p) => p.habit_id).filter(Boolean) ?? [];
+    this.dialogRef.close({
+      edit: true,
+      trophy: this.trophy(),
+      habitIds: progressHabitIds,
+    });
+  }
+
   deleteTrophy() {
     if (this.isUnlocked() || this.isDeleting()) return;
 

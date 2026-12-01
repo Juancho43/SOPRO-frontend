@@ -42,7 +42,7 @@ ritual = signal<DailyRitual>({
   goals: Array(10).fill(''),
   user_id:''
 })
-private readonly validRegex = /^[a-zA-Z0-9\s%áéíóúÁÉÍÓÚñÑ]+$/;
+private readonly validRegex = /^[\p{L}\p{N}\s.,;:\-_/+()$%!?¡¿'"@#&*]+$/u;
 public ritualForm = form(this.ritual, (ritual) => {
     
     required(ritual.grateful_for, { message: 'El agradecimiento es obligatorio.' });

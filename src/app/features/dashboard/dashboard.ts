@@ -1,5 +1,5 @@
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
-import { AfterViewInit, Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { RitualHelper } from '../rituals/logic/ritual-helper';
 import { DashboardLayoutService } from './widgets/dashboard-layout.service';
@@ -13,7 +13,7 @@ import { WidgetShellComponent } from './widgets/widget-shell/widget-shell.compon
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
-export class Dashboard implements AfterViewInit {
+export class Dashboard {
   private readonly router = inject(Router);
   private readonly ritualHelper = inject(RitualHelper);
   protected readonly layout = inject(DashboardLayoutService);
@@ -24,10 +24,12 @@ export class Dashboard implements AfterViewInit {
   protected readonly isEditMode = this.layout.isEditMode;
   protected readonly isCatalogOpen = this.layout.isCatalogOpen;
 
-  ngAfterViewInit(): void {
-    if (this.showTodaysRitual() === false) {
-      this.router.navigate(['/rituals/form']);
-    }
+  constructor() {
+    effect(() => {
+      if (this.ritualHelper.todaysRitualStatus() === false) {
+        this.router.navigate(['/rituals/form']);
+      }
+    });
   }
 
   protected onDrop(event: CdkDragDrop<unknown>): void {

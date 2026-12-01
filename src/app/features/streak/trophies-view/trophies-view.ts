@@ -6,6 +6,7 @@ import { HabitHTTP } from '../logic/habit-http';
 import { ShowcaseTrophy } from '../logic/Trophy';
 import { TrophyCardComponent } from './trophy-card.component';
 import { TrophyForm } from '../trophy-form/trophy-form';
+import { CompoundTrophyForm } from '../compound-trophy-form/compound-trophy-form';
 import { TrophyDetailModalComponent } from './trophy-detail-modal.component';
 
 @Component({
@@ -112,7 +113,39 @@ export class TrophiesView implements OnInit {
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.deleted) {
         this.loadShowcase();
+      } else if (result?.edit && result?.trophy) {
+        this.openEditTrophyModal(result.trophy, result.habitIds);
       }
+    });
+  }
+
+  openEditTrophyModal(trophy: ShowcaseTrophy, habitIds?: string[]) {
+    const isSynergy =
+      trophy.isSynergy === true ||
+      trophy.target_type === 'synergy' ||
+      (trophy.conditions && trophy.conditions.length > 1);
+
+    if (isSynergy) {
+      const editRef = this.dialog.open(CompoundTrophyForm, {
+        panelClass: 'modal-transparente',
+        maxWidth: '92vw',
+        width: '380px',
+        data: { mode: 'edit', trophy, habitIds },
+      });
+      editRef.afterClosed().subscribe((updated) => {
+        if (updated) this.loadShowcase();
+      });
+      return;
+    }
+
+    const editRef = this.dialog.open(TrophyForm, {
+      panelClass: 'modal-transparente',
+      maxWidth: '92vw',
+      width: '380px',
+      data: { mode: 'edit', trophy },
+    });
+    editRef.afterClosed().subscribe((updated) => {
+      if (updated) this.loadShowcase();
     });
   }
 }

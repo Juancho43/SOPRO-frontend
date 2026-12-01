@@ -1,16 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-
 import { ThemePicker } from './theme-picker';
 
 describe('ThemePicker', () => {
-  let service: ThemePicker;
-
   beforeEach(() => {
+    localStorage.removeItem('sopro_theme');
+    document.documentElement.removeAttribute('data-theme');
     TestBed.configureTestingModule({});
-    service = TestBed.inject(ThemePicker);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('toggles theme and persists preference in localStorage', () => {
+    const picker = TestBed.inject(ThemePicker);
+    const initial = picker.isDark();
+
+    picker.toggleTheme();
+    expect(picker.isDark()).toBe(!initial);
+    expect(localStorage.getItem('sopro_theme')).toBe(!initial ? 'dark' : 'light');
+
+    picker.toggleTheme();
+    expect(picker.isDark()).toBe(initial);
+    expect(localStorage.getItem('sopro_theme')).toBe(initial ? 'dark' : 'light');
   });
 });

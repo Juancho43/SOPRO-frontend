@@ -6,6 +6,7 @@ import {
   DASHBOARD_LAYOUT_STORAGE,
   DashboardLayoutState,
   DashboardLayoutStorage,
+  DEFAULT_ACTIVE_WIDGET_IDS,
 } from './widget.model';
 
 class InMemoryLayoutStorage implements DashboardLayoutStorage {
@@ -36,42 +37,36 @@ describe('DashboardLayoutService', () => {
     service = TestBed.inject(DashboardLayoutService);
   });
 
-  it('defaults to only the Focusmate widget for a new user', () => {
-    expect(service.activeWidgetIds()).toEqual(['focusmate']);
-    expect(service.activeWidgets().map((w) => w.id)).toEqual(['focusmate']);
-    expect(service.availableWidgets().length).toBe(17);
+  it('defaults to the curated daily cockpit widgets for a new user', () => {
+    expect(service.activeWidgetIds()).toEqual([...DEFAULT_ACTIVE_WIDGET_IDS]);
+    expect(service.activeWidgets().map((w) => w.id)).toEqual([...DEFAULT_ACTIVE_WIDGET_IDS]);
+    expect(service.availableWidgets().length).toBe(18 - DEFAULT_ACTIVE_WIDGET_IDS.length);
   });
 
   it('adds widgets without duplicates and persists layout', () => {
-    service.addWidget('finance');
-    service.addWidget('daily-goals');
-    service.addWidget('finance');
+    service.addWidget('challenges');
+    service.addWidget('trophies');
+    service.addWidget('challenges');
 
-    expect(service.activeWidgetIds()).toEqual(['focusmate', 'finance', 'daily-goals']);
-    expect(storage.load('user-test')?.activeWidgetIds).toEqual([
-      'focusmate',
-      'finance',
-      'daily-goals',
-    ]);
+    const expected = [...DEFAULT_ACTIVE_WIDGET_IDS, 'challenges', 'trophies'];
+    expect(service.activeWidgetIds()).toEqual(expected);
+    expect(storage.load('user-test')?.activeWidgetIds).toEqual(expected);
   });
 
   it('reorders and moves widgets cleanly', () => {
-    service.addWidget('finance');
-    service.addWidget('challenges');
-
+    const initial = [...DEFAULT_ACTIVE_WIDGET_IDS];
     service.reorder(2, 0);
-    expect(service.activeWidgetIds()).toEqual(['challenges', 'focusmate', 'finance']);
+    expect(service.activeWidgetIds()[0]).toBe(initial[2]);
 
     service.moveWidget(0, 1);
-    expect(service.activeWidgetIds()).toEqual(['focusmate', 'challenges', 'finance']);
+    expect(service.activeWidgetIds()[1]).toBe(initial[2]);
   });
 
   it('removes widgets and restores default layout', () => {
-    service.addWidget('streak');
     service.removeWidget('focusmate');
-    expect(service.activeWidgetIds()).toEqual(['streak']);
+    expect(service.activeWidgetIds()).not.toContain('focusmate');
 
     service.resetToDefault();
-    expect(service.activeWidgetIds()).toEqual(['focusmate']);
+    expect(service.activeWidgetIds()).toEqual([...DEFAULT_ACTIVE_WIDGET_IDS]);
   });
 });

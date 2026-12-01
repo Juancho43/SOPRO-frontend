@@ -27,8 +27,9 @@ import { HabitHTTP } from '../../../streak/logic/habit-http';
               type="button"
               class="habit-row"
               [class.done]="habit.completedToday"
-              [disabled]="habit.completedToday || checkingId() === habit.id"
-              (click)="checkIn(habit)"
+              [disabled]="checkingId() === habit.id"
+              [title]="habit.completedToday ? 'Clic para deshacer check-in de hoy' : 'Marcar hábito hoy'"
+              (click)="toggleCheckIn(habit)"
             >
               <span class="material-symbols-outlined check-icon">
                 {{ habit.completedToday ? 'check_circle' : 'radio_button_unchecked' }}
@@ -97,8 +98,8 @@ import { HabitHTTP } from '../../../streak/logic/habit-http';
       cursor: pointer;
       text-align: left;
       &.done {
-        opacity: 0.7;
-        cursor: default;
+        opacity: 0.82;
+        cursor: pointer;
         .check-icon {
           color: var(--md-sys-color-primary);
         }
@@ -151,19 +152,28 @@ export class HabitsTodayWidgetComponent implements OnInit {
       });
   }
 
-  protected checkIn(habit: HabitWithStreak): void {
-    if (habit.completedToday) return;
+  protected toggleCheckIn(habit: HabitWithStreak): void {
     this.checkingId.set(habit.id);
-    this.habitHttp
-      .checkInHabit(habit.id)
+    const req$ = habit.completedToday
+      ? this.habitHttp.undoCheckInHabit(habit.id)
+      : this.habitHttp.checkInHabit(habit.id);
+
+    req$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          const nextStreak = res.currentStreak ?? res.newStreak ?? habit.currentStreak + 1;
+          const completed = !habit.completedToday;
+          const nextStreak = res.currentStreak ?? res.newStreak ?? (completed ? habit.currentStreak + 1 : 0);
           this.habits.update((list) =>
             list.map((item) =>
               item.id === habit.id
-                ? { ...item, completedToday: true, currentStreak: nextStreak }
+                ? {
+                    ...item,
+                    completedToday: completed,
+                    completed_today: completed,
+                    currentStreak: nextStreak,
+                    current_streak: nextStreak,
+                  }
                 : item
             )
           );

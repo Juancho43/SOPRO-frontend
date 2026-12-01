@@ -1,6 +1,7 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, tap } from 'rxjs';
+import { addLocalDays, getLocalDateString } from '../../../core/logic/date-utils';
 import { DailyGoalsHttp } from './daily-goals-http';
 import { FinanceHelper } from './finance-helper';
 import {
@@ -18,9 +19,7 @@ import {
 } from './tactical-goals.model';
 
 function getTodayISO(): string {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - offset).toISOString().split('T')[0];
+  return getLocalDateString();
 }
 
 function getMonthDateRange(year: number, month: number): { from: string; to: string } {
@@ -78,6 +77,19 @@ export class TacticalGoalsHelper {
     },
     stream: ({ params }) => this.http.getFocusmateStatsByDailyGoal(params.from, params.to),
   });
+
+  private focusmateLinksResource = rxResource<Record<string, string[]>, void>({
+    stream: () => this.http.getFocusmateSessionLinks(),
+  });
+
+  constructor() {
+    effect(() => {
+      const hydrated = this.focusmateLinksResource.value();
+      if (hydrated) {
+        this.linkedGoalIdsBySession.set(hydrated);
+      }
+    });
+  }
 
   // --- Mapeo de DailyGoal -> DailyGoalViewModel ---
   private mapDailyGoals(raw: readonly DailyGoal[]): DailyGoalViewModel[] {
@@ -204,10 +216,7 @@ export class TacticalGoalsHelper {
 
   // --- Navegación y Recarga ---
   public shiftSelectedDate(deltaDays: number): void {
-    const [y, m, d] = this.selectedDate().split('-').map(Number);
-    const next = new Date(y, m - 1, d + deltaDays);
-    const offset = next.getTimezoneOffset() * 60000;
-    this.selectedDate.set(new Date(next.getTime() - offset).toISOString().split('T')[0]);
+    this.selectedDate.set(addLocalDays(this.selectedDate(), deltaDays));
   }
 
   public goToToday(): void {
@@ -219,6 +228,7 @@ export class TacticalGoalsHelper {
     this.todayDailyGoalsResource.reload();
     this.hierarchyResource.reload();
     this.focusmateStatsResource.reload();
+    this.focusmateLinksResource.reload();
   }
 
   // --- Mutaciones conectadas al backend real ---

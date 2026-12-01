@@ -44,7 +44,14 @@ export interface DashboardLayoutStorage {
 
 export const DASHBOARD_LAYOUT_VERSION = 1;
 
-export const DEFAULT_ACTIVE_WIDGET_IDS: readonly DashboardWidgetId[] = ['focusmate'];
+export const DEFAULT_ACTIVE_WIDGET_IDS: readonly DashboardWidgetId[] = [
+  'ritual',
+  'streak',
+  'habits-today',
+  'daily-goals',
+  'focusmate',
+  'finance',
+];
 
 export const DASHBOARD_EPIC_LABELS: Record<DashboardWidgetEpic, string> = {
   'epic-1': 'Épica 1 · Fundación',

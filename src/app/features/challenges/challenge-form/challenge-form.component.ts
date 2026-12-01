@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, required, maxLength } from '@angular/forms/signals';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { addLocalDays, getLocalDateString } from '../../../core/logic/date-utils';
 import { ChallengeHelper } from '../logic/challenge-helper';
 import { Challenge } from '../logic/challenge.model';
 
@@ -29,13 +30,11 @@ export class ChallengeFormComponent {
   public isSubmitting = signal(false);
 
   private getDefaultStartDate(): string {
-    return new Date().toISOString().split('T')[0];
+    return getLocalDateString();
   }
 
   private calculateDefaultEndDate(days: number): string {
-    const start = new Date(this.data?.challenge?.start_date || this.getDefaultStartDate());
-    start.setDate(start.getDate() + days);
-    return start.toISOString().split('T')[0];
+    return addLocalDays(this.data?.challenge?.start_date || this.getDefaultStartDate(), days);
   }
 
   public challengeModel = signal<ChallengeFormModel>({
@@ -72,9 +71,7 @@ export class ChallengeFormComponent {
 
   public applyPreset(days: number) {
     const currentStart = this.challengeModel().startDate || this.getDefaultStartDate();
-    const start = new Date(currentStart);
-    start.setDate(start.getDate() + days);
-    const newEnd = start.toISOString().split('T')[0];
+    const newEnd = addLocalDays(currentStart, days);
     this.challengeModel.update((m) => ({
       ...m,
       endDate: newEnd,

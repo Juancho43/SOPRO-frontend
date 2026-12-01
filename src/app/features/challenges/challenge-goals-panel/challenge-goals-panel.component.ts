@@ -1,5 +1,6 @@
 import { Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { getLocalDateString } from '../../../core/logic/date-utils';
 import { FinanceHelper } from '../../finance/logic/finance-helper';
 import { TacticalGoalsHelper } from '../../finance/logic/tactical-goals-helper';
 import {
@@ -33,7 +34,7 @@ export class ChallengeGoalsPanelComponent {
 
   // Formulario de registro manual de horas
   protected readonly manualMinutes = signal<number>(60);
-  protected readonly manualDate = signal<string>(new Date().toISOString().split('T')[0]);
+  protected readonly manualDate = signal<string>(getLocalDateString());
   protected readonly manualNotes = signal<string>('');
   protected readonly manualGoalId = signal<string>('');
 

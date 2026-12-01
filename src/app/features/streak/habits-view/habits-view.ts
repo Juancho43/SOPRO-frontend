@@ -98,6 +98,42 @@ export class HabitsView implements OnInit {
     });
   }
 
+  onHabitUndoCheckIn(habitId: string) {
+    this.checkingInId.set(habitId);
+    this.habitHttp.undoCheckInHabit(habitId).subscribe({
+      next: (result) => {
+        const nextStreak = Number(result.currentStreak ?? result.newStreak ?? 0);
+        this.habits.update((list) =>
+          list.map((h) =>
+            h.id === habitId
+              ? {
+                  ...h,
+                  currentStreak: nextStreak,
+                  current_streak: nextStreak,
+                  completedToday: false,
+                  completed_today: false,
+                }
+              : h
+          )
+        );
+        this.checkingInId.set(null);
+
+        this.habitHttp.getHabitHistory(habitId).subscribe({
+          next: (dates) => {
+            this.histories.update((current) => ({
+              ...current,
+              [habitId]: dates || [],
+            }));
+          },
+        });
+      },
+      error: (err) => {
+        console.error('Error al deshacer check-in del hábito:', err);
+        this.checkingInId.set(null);
+      },
+    });
+  }
+
   openCreateHabitModal() {
     const dialogRef = this.dialog.open(HabitForm, {
       panelClass: 'modal-transparente',

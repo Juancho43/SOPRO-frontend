@@ -82,6 +82,22 @@ export class HabitHTTP {
     );
   }
 
+  undoCheckInHabit(id: string): Observable<HabitCheckInResult> {
+    return this.http.delete<any>(`${this.apiUrl}/${id}/check-in`).pipe(
+      map((res) => {
+        const streak = Number(res.current_streak ?? res.currentStreak ?? res.newStreak ?? 0);
+        return {
+          ...res,
+          newStreak: streak,
+          currentStreak: streak,
+          current_streak: streak,
+          maxStreak: Number(res.max_streak ?? res.maxStreak ?? 0),
+          max_streak: Number(res.max_streak ?? res.maxStreak ?? 0),
+        };
+      })
+    );
+  }
+
   getHabitHistory(id: string): Observable<string[]> {
     // Retorna array de fechas ISO YYYY-MM-DD
     return this.http.get<string[]>(`${this.apiUrl}/${id}/history`);

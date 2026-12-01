@@ -70,7 +70,8 @@ export interface DayStatus {
           class="check-btn" 
           [class.completed]="isCompletedToday()" 
           [class.rest-btn]="isWeekendRestDay() && !isCompletedToday()"
-          [disabled]="loading() || isCompletedToday()"
+          [disabled]="loading()"
+          [title]="isCompletedToday() ? 'Clic para deshacer check-in de hoy' : 'Marcar hábito como completado hoy'"
           (click)="onToggle($event)">
           <span class="material-symbols-outlined check-icon">
             {{ isCompletedToday() ? 'check' : (isWeekendRestDay() ? 'bedtime' : 'add_task') }}
@@ -276,7 +277,12 @@ export interface DayStatus {
       border-color: #7c4dff;
       color: #ffffff;
       box-shadow: 0 0 12px rgba(124, 77, 255, 0.4);
-      cursor: default;
+      cursor: pointer;
+    }
+
+    .check-btn.completed:hover:not(:disabled) {
+      background: #6538e0;
+      border-color: #a78bfa;
     }
 
     .check-btn.rest-btn {
@@ -295,6 +301,7 @@ export class HabitCardComponent {
   historyDates = input<string[]>([]);
   loading = input<boolean>(false);
   checkIn = output<string>();
+  undoCheckIn = output<string>();
   edit = output<HabitWithStreak>();
 
   readonly weekLabels = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
@@ -388,7 +395,10 @@ export class HabitCardComponent {
 
   onToggle(event: MouseEvent) {
     event.stopPropagation();
-    if (!this.isCompletedToday() && !this.loading()) {
+    if (this.loading()) return;
+    if (this.isCompletedToday()) {
+      this.undoCheckIn.emit(this.habit().id);
+    } else {
       this.checkIn.emit(this.habit().id);
     }
   }

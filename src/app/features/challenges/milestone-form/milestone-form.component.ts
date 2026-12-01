@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, required, maxLength } from '@angular/forms/signals';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { getLocalDateString } from '../../../core/logic/date-utils';
 import { ChallengeHelper } from '../logic/challenge-helper';
 
 interface MilestoneFormModel {
@@ -24,7 +25,7 @@ export class MilestoneFormComponent {
 
   public milestoneModel = signal<MilestoneFormModel>({
     title: '',
-    dueDate: this.data.minDate || new Date().toISOString().split('T')[0],
+    dueDate: this.data.minDate || getLocalDateString(),
   });
 
   public milestoneForm = form(this.milestoneModel, (p) => {

@@ -106,8 +106,10 @@ export class View {
       this.dialogHelper.open(ChallengeFormComponent, {
         data: { mode: 'create' },
       });
+    } else if (action.id === 'active_sprints') {
+      this.router.navigate(['/challenges'], { queryParams: { status: 'ACTIVE' } });
     } else {
-      this.router.navigate(['/challenges']);
+      this.router.navigate(['/challenges'], { queryParams: { status: 'ALL' } });
     }
   }
 

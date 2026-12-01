@@ -1,16 +1,94 @@
 <header class="m3-top-bar">
   <div class="tb-content">
-    
     <div class="tb-leading">
       <div class="brand-dot"></div>
     </div>
 
-    <!-- Título Dinámico -->
     <h1 class="tb-title">{{ currentTitle() }}</h1>
-    
-    <div class="tb-trailing">
-      <span class="material-symbols-outlined icon-action">account_circle</span>
-    </div>
 
+    <div class="tb-trailing">
+      <button
+        type="button"
+        class="tb-icon-btn"
+        aria-label="Perfil, tema y estado local"
+        [attr.aria-expanded]="isMenuOpen()"
+        (click)="toggleMenu()"
+      >
+        <span class="material-symbols-outlined icon-action">account_circle</span>
+      </button>
+    </div>
   </div>
 </header>
+
+@if (isMenuOpen()) {
+  <div class="tb-backdrop" (click)="closeMenu()"></div>
+  <section class="tb-popover" role="dialog" aria-label="Panel local de SOPRO">
+    <div class="pop-header">
+      <div class="pop-user">
+        <span class="material-symbols-outlined pop-avatar">person</span>
+        <div>
+          <strong class="pop-name">{{ systemInfo.info()?.local_user?.name || 'Juan' }}</strong>
+          <span class="pop-version">SOPRO v{{ systemInfo.info()?.version || '1.0.0-local' }}</span>
+        </div>
+      </div>
+      <button type="button" class="pop-close" (click)="closeMenu()" aria-label="Cerrar panel">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="pop-row">
+      <div class="pop-row-label">
+        <span class="material-symbols-outlined">
+          {{ themePicker.isDark() ? 'dark_mode' : 'light_mode' }}
+        </span>
+        <span>Tema {{ themePicker.isDark() ? 'Oscuro' : 'Claro' }}</span>
+      </div>
+      <button type="button" class="pop-chip-btn" (click)="toggleTheme()">
+        Cambiar a {{ themePicker.isDark() ? 'Claro' : 'Oscuro' }}
+      </button>
+    </div>
+
+    <div class="pop-divider"></div>
+
+    <div class="pop-meta">
+      <div class="meta-item">
+        <span class="meta-label">Base SQLite ({{ formattedDbSize() }})</span>
+        <span class="meta-value path-val" [title]="systemInfo.info()?.db_path || ''">
+          {{ systemInfo.info()?.db_path || '~/.config/sopro/sopro.db' }}
+        </span>
+      </div>
+
+      <div class="meta-item meta-inline">
+        <span class="meta-label">Focusmate</span>
+        <span
+          class="status-pill"
+          [class.ok]="systemInfo.info()?.focusmate_configured"
+        >
+          {{ systemInfo.info()?.focusmate_configured ? 'Configurado' : 'Sin API key en .env' }}
+        </span>
+      </div>
+
+      <div class="meta-item meta-inline">
+        <span class="meta-label">Último respaldo</span>
+        <span class="meta-value">{{ formattedLastBackup() }}</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="pop-backup-btn"
+      [disabled]="systemInfo.isBackingUp()"
+      (click)="createBackupNow()"
+    >
+      <span class="material-symbols-outlined">backup</span>
+      <span>{{ systemInfo.isBackingUp() ? 'Creando respaldo...' : 'Crear respaldo ahora' }}</span>
+    </button>
+
+    @if (systemInfo.lastBackupMessage()) {
+      <p class="pop-feedback ok">{{ systemInfo.lastBackupMessage() }}</p>
+    }
+    @if (systemInfo.backupError()) {
+      <p class="pop-feedback err">{{ systemInfo.backupError() }}</p>
+    }
+  </section>
+}

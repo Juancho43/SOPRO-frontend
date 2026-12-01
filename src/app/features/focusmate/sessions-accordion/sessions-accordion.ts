@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, inject, input, signal } from '@angular
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FocusmateSession } from '../logic/focumateSession';
 import { DatePipe } from '@angular/common';
+import { getLocalDateString } from '../../../core/logic/date-utils';
 import { TacticalGoalsHelper } from '../../finance/logic/tactical-goals-helper';
 
 @Component({
@@ -95,7 +96,7 @@ export class SessionsAccordion {
     if (current.has(dailyGoalId)) current.delete(dailyGoalId);
     else current.add(dailyGoalId);
 
-    const sessionDate = new Date(session.start_time).toISOString().split('T')[0];
+    const sessionDate = getLocalDateString(new Date(session.start_time));
     this.tacticalHelper
       .linkFocusmateSession(
         session.id,

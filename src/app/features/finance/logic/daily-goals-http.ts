@@ -1,8 +1,7 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { computed, inject, Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { AuthHelper } from '../../login/logic/auth-helper';
 import {
   CreateDailyGoalDto,
   DailyGoal,
@@ -22,54 +21,33 @@ import {
 })
 export class DailyGoalsHttp {
   private http = inject(HttpClient);
-  private authHelper = inject(AuthHelper);
 
   private readonly dailyGoalsBaseUrl = `${environment.apiUrl}/v1/daily-goals`;
   private readonly hierarchyUrl = `${environment.apiUrl}/v1/goals/hierarchy`;
   private readonly focusmateBaseUrl = `${environment.apiUrl}/v1/integrations/focusmate`;
-  private readonly token = computed(() => this.authHelper.getToken());
-
-  private getHeaders(): HttpHeaders {
-    return new HttpHeaders({
-      Authorization: `Bearer ${this.token() || ''}`,
-      'Content-Type': 'application/json',
-    });
-  }
 
   // --- HU 4.3: Metas Diarias ---
   public getDailyGoalsByDate(date: string): Observable<DailyGoal[]> {
     return this.http
-      .get<DailyGoal[] | null>(`${this.dailyGoalsBaseUrl}?date=${date}`, {
-        headers: this.getHeaders(),
-      })
+      .get<DailyGoal[] | null>(`${this.dailyGoalsBaseUrl}?date=${date}`)
       .pipe(map((list) => list ?? []));
   }
 
   public createDailyGoal(dto: CreateDailyGoalDto): Observable<DailyGoal> {
-    return this.http.post<DailyGoal>(this.dailyGoalsBaseUrl, dto, {
-      headers: this.getHeaders(),
-    });
+    return this.http.post<DailyGoal>(this.dailyGoalsBaseUrl, dto);
   }
 
   public toggleDailyGoal(id: string): Observable<ToggleDailyGoalResponse> {
-    return this.http.patch<ToggleDailyGoalResponse>(
-      `${this.dailyGoalsBaseUrl}/${id}/toggle`,
-      {},
-      { headers: this.getHeaders() }
-    );
+    return this.http.patch<ToggleDailyGoalResponse>(`${this.dailyGoalsBaseUrl}/${id}/toggle`, {});
   }
 
   public updateDailyGoal(id: string, dto: UpdateDailyGoalDto): Observable<DailyGoal> {
-    return this.http.put<DailyGoal>(`${this.dailyGoalsBaseUrl}/${id}`, dto, {
-      headers: this.getHeaders(),
-    });
+    return this.http.put<DailyGoal>(`${this.dailyGoalsBaseUrl}/${id}`, dto);
   }
 
   public deleteDailyGoal(id: string): Observable<void> {
     return this.http
-      .delete<unknown>(`${this.dailyGoalsBaseUrl}/${id}`, {
-        headers: this.getHeaders(),
-      })
+      .delete<unknown>(`${this.dailyGoalsBaseUrl}/${id}`)
       .pipe(map(() => undefined));
   }
 
@@ -81,9 +59,7 @@ export class DailyGoalsHttp {
   ): Observable<GoalHierarchyNodeApi[]> {
     const query = `year=${year}&month=${month}&status=${status}`;
     return this.http
-      .get<GoalHierarchyNodeApi[] | null>(`${this.hierarchyUrl}?${query}`, {
-        headers: this.getHeaders(),
-      })
+      .get<GoalHierarchyNodeApi[] | null>(`${this.hierarchyUrl}?${query}`)
       .pipe(map((nodes) => nodes ?? []));
   }
 
@@ -94,9 +70,14 @@ export class DailyGoalsHttp {
   ): Observable<LinkFocusmateSessionResponse> {
     return this.http.post<LinkFocusmateSessionResponse>(
       `${this.focusmateBaseUrl}/sessions/${sessionId}/link-daily-goals`,
-      payload,
-      { headers: this.getHeaders() }
+      payload
     );
+  }
+
+  public getFocusmateSessionLinks(): Observable<Record<string, string[]>> {
+    return this.http
+      .get<Record<string, string[]> | null>(`${this.focusmateBaseUrl}/links`)
+      .pipe(map((res) => res ?? {}));
   }
 
   public getFocusmateStatsByDailyGoal(
@@ -105,8 +86,7 @@ export class DailyGoalsHttp {
   ): Observable<FocusmateTimeStatsResponse> {
     return this.http
       .get<FocusmateTimeStatsResponse | null>(
-        `${this.focusmateBaseUrl}/stats/by-daily-goal?from=${from}&to=${to}`,
-        { headers: this.getHeaders() }
+        `${this.focusmateBaseUrl}/stats/by-daily-goal?from=${from}&to=${to}`
       )
       .pipe(
         map(
@@ -139,7 +119,6 @@ export class DailyGoalsHttp {
 
     return this.http
       .get<Record<string, unknown>>(`${this.dailyGoalsBaseUrl}/by-classification`, {
-        headers: this.getHeaders(),
         params,
       })
       .pipe(map((raw) => this.mapAuditResponse(raw ?? {}, filters)));
