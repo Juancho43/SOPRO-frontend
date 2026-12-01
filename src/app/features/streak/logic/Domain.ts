@@ -20,7 +20,11 @@ export interface DomainEffortPoint {
   color?: string;
   completedCount?: number;
   completed_count?: number;
+  previousCompletedCount?: number;
+  previous_completed_count?: number;
   effortScore: number;
   effort_score?: number;
+  previousEffortScore?: number;
+  previous_effort_score?: number;
   effortValue?: number;
 }

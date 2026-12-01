@@ -83,7 +83,7 @@
       >
         <option value="">Sin hábito relacionado</option>
         @for (hab of activeHabits(); track hab.id) {
-          <option [value]="hab.id">{{ hab.name }} · {{ hab.domainName }}</option>
+          <option [value]="hab.id">{{ hab.domainName ? hab.name + ' · ' + hab.domainName : hab.name }}</option>
         }
       </select>
     </div>
@@ -157,9 +157,9 @@
                 [value]="goal.monthlyGoalId || ''"
                 (change)="reassignMonthlyGoal(goal, $event)"
               >
-                <option value="">Meta Libre</option>
+                <option value="" [selected]="!goal.monthlyGoalId">Meta Libre</option>
                 @for (mg of monthlyGoals(); track mg.id) {
-                  <option [value]="mg.id">{{ mg.title }}</option>
+                  <option [value]="mg.id" [selected]="mg.id === goal.monthlyGoalId">{{ mg.title }}</option>
                 }
               </select>
             </div>
@@ -172,9 +172,9 @@
                 [value]="goal.habitId || ''"
                 (change)="reassignHabit(goal, $event)"
               >
-                <option value="">Sin hábito</option>
+                <option value="" [selected]="!goal.habitId">Sin hábito</option>
                 @for (hab of activeHabits(); track hab.id) {
-                  <option [value]="hab.id">{{ hab.name }}</option>
+                  <option [value]="hab.id" [selected]="hab.id === goal.habitId">{{ hab.name }}</option>
                 }
               </select>
             </div>

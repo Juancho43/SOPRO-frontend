@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { FormField, form, required, maxLength } from '@angular/forms/signals';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { getLocalDateString } from '../../../core/logic/date-utils';
@@ -11,7 +12,7 @@ interface MilestoneFormModel {
 
 @Component({
   selector: 'app-milestone-form',
-  imports: [FormField],
+  imports: [FormsModule, FormField],
   templateUrl: './milestone-form.component.html',
   styleUrl: './milestone-form.component.scss',
 })
@@ -22,6 +23,7 @@ export class MilestoneFormComponent {
     inject(MAT_DIALOG_DATA);
 
   public isSubmitting = signal(false);
+  public errorMessage = signal<string | null>(null);
 
   public milestoneModel = signal<MilestoneFormModel>({
     title: '',
@@ -60,14 +62,18 @@ export class MilestoneFormComponent {
       due_date: val.dueDate,
     };
     this.isSubmitting.set(true);
+    this.errorMessage.set(null);
 
     this.challengeHelper.addMilestone(this.data.challengeId, payload).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
         this.dialogRef.close(res);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.isSubmitting.set(false);
+        this.errorMessage.set(
+          err?.error?.error || err?.message || 'No se pudo guardar el hito. Intentá nuevamente.'
+        );
         console.error('Error al agregar el hito:', err);
       },
     });

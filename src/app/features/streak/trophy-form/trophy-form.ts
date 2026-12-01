@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { FormField, form, min, required } from '@angular/forms/signals';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { HabitWithStreak } from '../logic/Habit';
@@ -21,7 +22,7 @@ interface TrophyFormModel {
 
 @Component({
   selector: 'app-trophy-form',
-  imports: [FormField],
+  imports: [FormsModule, FormField],
   templateUrl: './trophy-form.html',
   styleUrl: './trophy-form.scss',
 })
@@ -36,6 +37,7 @@ export class TrophyForm implements OnInit {
 
   public habits = signal<HabitWithStreak[]>([]);
   public isSubmitting = signal(false);
+  public errorMessage = signal<string | null>(null);
 
   public trophyModel = signal<TrophyFormModel>({
     name: this.editingTrophy?.name || this.editingTrophy?.title || '',
@@ -78,6 +80,7 @@ export class TrophyForm implements OnInit {
       required_streak_days: Number(raw.targetValue),
     };
     this.isSubmitting.set(true);
+    this.errorMessage.set(null);
 
     const request$ =
       this.isEdit && this.editingTrophy
@@ -89,8 +92,11 @@ export class TrophyForm implements OnInit {
         this.isSubmitting.set(false);
         this.dialogRef?.close(res);
       },
-      error: (err: unknown) => {
+      error: (err: any) => {
         this.isSubmitting.set(false);
+        this.errorMessage.set(
+          err?.error?.error || err?.message || 'No se pudo guardar el trofeo. Intentá nuevamente.'
+        );
         console.error('Error al guardar trofeo:', err);
       },
     });

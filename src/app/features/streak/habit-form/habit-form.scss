@@ -14,7 +14,7 @@
 .btn-close-icon {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--md-sys-color-on-surface-variant);
   cursor: pointer;
   border-radius: 50%;
   width: 36px;
@@ -25,15 +25,15 @@
   transition: background 0.2s, color 0.2s;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
   }
 }
 
 .error-banner {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #fca5a5;
+  background: var(--md-sys-color-error-container);
+  border: 1px solid var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error-container);
   border-radius: 12px;
   padding: 10px 14px;
   display: flex;

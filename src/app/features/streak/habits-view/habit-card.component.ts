@@ -21,8 +21,8 @@ export interface DayStatus {
           @if (habit().domainName || habit().domain_name) {
             <span 
               class="domain-pill"
-              [style.borderColor]="habit().domainColor || habit().domain_color || '#8b5cf6'"
-              [style.color]="habit().domainColor || habit().domain_color || '#c4b5fd'">
+              [style.borderColor]="habit().domainColor || habit().domain_color || 'var(--md-sys-color-primary)'"
+              [style.color]="habit().domainColor || habit().domain_color || 'var(--md-sys-color-primary)'">
               {{ habit().domainName || habit().domain_name }}
             </span>
           }
@@ -85,12 +85,12 @@ export interface DayStatus {
   `,
   styles: [`
     .habit-card {
-      background: #1e1e24;
+      background: var(--md-sys-color-surface-container-low);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -99,9 +99,9 @@ export interface DayStatus {
     }
 
     .habit-card:hover {
-      border-color: rgba(138, 92, 246, 0.4);
+      border-color: var(--md-sys-color-primary);
       transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
     }
 
     .card-header {
@@ -121,7 +121,7 @@ export interface DayStatus {
     .habit-title {
       font-size: 1.1rem;
       font-weight: 600;
-      color: #ffffff;
+      color: var(--md-sys-color-on-surface);
       margin: 0;
     }
 
@@ -130,8 +130,8 @@ export interface DayStatus {
       padding: 2px 8px;
       border-radius: 12px;
       border: 1px solid;
-      background: rgba(255, 255, 255, 0.04);
-      font-weight: 500;
+      background: var(--md-sys-color-surface-container);
+      font-weight: 600;
       letter-spacing: 0.3px;
     }
 
@@ -139,10 +139,10 @@ export interface DayStatus {
       font-size: 0.7rem;
       padding: 2px 8px;
       border-radius: 12px;
-      background: rgba(138, 92, 246, 0.12);
-      border: 1px solid rgba(138, 92, 246, 0.25);
-      color: #c4b5fd;
-      font-weight: 500;
+      background: var(--md-sys-color-secondary-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: 600;
       letter-spacing: 0.3px;
     }
 
@@ -150,9 +150,9 @@ export interface DayStatus {
       font-size: 0.7rem;
       padding: 2px 8px;
       border-radius: 12px;
-      background: rgba(148, 163, 184, 0.12);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #94a3b8;
+      background: var(--md-sys-color-surface-container-high);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-weight: 500;
       letter-spacing: 0.3px;
     }
@@ -169,7 +169,7 @@ export interface DayStatus {
       gap: 4px;
       font-weight: 700;
       font-size: 1.15rem;
-      color: #ff9100;
+      color: #f57c00;
     }
 
     .fire-icon {
@@ -179,7 +179,7 @@ export interface DayStatus {
     .edit-btn {
       background: transparent;
       border: none;
-      color: #94a3b8;
+      color: var(--md-sys-color-on-surface-variant);
       cursor: pointer;
       border-radius: 50%;
       width: 32px;
@@ -191,8 +191,8 @@ export interface DayStatus {
     }
 
     .edit-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
+      background: var(--md-sys-color-surface-container-highest);
+      color: var(--md-sys-color-on-surface);
     }
 
     .edit-icon {
@@ -217,7 +217,7 @@ export interface DayStatus {
       grid-template-columns: repeat(7, 18px);
       gap: 4px;
       font-size: 0.65rem;
-      color: #8b8b99;
+      color: var(--md-sys-color-on-surface-variant);
       text-align: center;
       font-weight: 600;
     }
@@ -233,19 +233,19 @@ export interface DayStatus {
       width: 18px;
       height: 18px;
       border-radius: 5px;
-      background: #2b2b36;
+      background: var(--md-sys-color-surface-container-highest);
       transition: all 0.2s ease;
     }
 
     .heatmap-cell.completed {
-      background: #ffab00;
-      box-shadow: 0 0 6px rgba(255, 171, 0, 0.4);
+      background: #ff9800;
+      box-shadow: 0 0 6px rgba(255, 152, 0, 0.4);
     }
 
     .heatmap-cell.rest-day {
-      background: #22222b;
-      border: 1px dashed rgba(255, 255, 255, 0.15);
-      opacity: 0.6;
+      background: var(--md-sys-color-surface-container);
+      border: 1px dashed var(--md-sys-color-outline-variant);
+      opacity: 0.7;
     }
 
     .check-btn {
@@ -255,40 +255,39 @@ export interface DayStatus {
       gap: 6px;
       padding: 10px 18px;
       border-radius: 24px;
-      border: 1px solid rgba(138, 92, 246, 0.4);
-      background: rgba(138, 92, 246, 0.15);
-      color: #c4b5fd;
+      border: 1px solid var(--md-sys-color-primary);
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
       white-space: nowrap;
     }
 
     .check-btn:hover:not(:disabled) {
-      background: rgba(138, 92, 246, 0.3);
-      border-color: #8b5cf6;
-      color: #ffffff;
+      background: var(--md-sys-color-primary);
+      border-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
       transform: translateY(-1px);
     }
 
     .check-btn.completed {
-      background: #7c4dff;
-      border-color: #7c4dff;
-      color: #ffffff;
-      box-shadow: 0 0 12px rgba(124, 77, 255, 0.4);
+      background: var(--md-sys-color-primary);
+      border-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
       cursor: pointer;
     }
 
     .check-btn.completed:hover:not(:disabled) {
-      background: #6538e0;
-      border-color: #a78bfa;
+      opacity: 0.9;
     }
 
     .check-btn.rest-btn {
-      border-color: rgba(148, 163, 184, 0.3);
-      background: rgba(148, 163, 184, 0.1);
-      color: #94a3b8;
+      border-color: var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface-variant);
     }
 
     .check-icon {

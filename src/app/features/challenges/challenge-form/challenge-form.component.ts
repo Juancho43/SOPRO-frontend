@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { FormField, form, required, maxLength } from '@angular/forms/signals';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { addLocalDays, getLocalDateString } from '../../../core/logic/date-utils';
@@ -15,7 +16,7 @@ interface ChallengeFormModel {
 
 @Component({
   selector: 'app-challenge-form',
-  imports: [FormField],
+  imports: [FormsModule, FormField],
   templateUrl: './challenge-form.component.html',
   styleUrl: './challenge-form.component.scss',
 })
@@ -28,6 +29,7 @@ export class ChallengeFormComponent {
 
   public isEdit = this.data?.mode === 'edit';
   public isSubmitting = signal(false);
+  public errorMessage = signal<string | null>(null);
 
   private getDefaultStartDate(): string {
     return getLocalDateString();
@@ -91,6 +93,7 @@ export class ChallengeFormComponent {
     };
 
     this.isSubmitting.set(true);
+    this.errorMessage.set(null);
 
     if (this.isEdit && this.data.challenge?.id) {
       this.challengeHelper.updateChallenge(this.data.challenge.id, payload).subscribe({
@@ -98,8 +101,11 @@ export class ChallengeFormComponent {
           this.isSubmitting.set(false);
           this.dialogRef.close(res);
         },
-        error: (err) => {
+        error: (err: any) => {
           this.isSubmitting.set(false);
+          this.errorMessage.set(
+            err?.error?.error || err?.message || 'No se pudo actualizar el reto. Intentá nuevamente.'
+          );
           console.error('Error al actualizar el reto:', err);
         },
       });
@@ -109,8 +115,11 @@ export class ChallengeFormComponent {
           this.isSubmitting.set(false);
           this.dialogRef.close(res);
         },
-        error: (err) => {
+        error: (err: any) => {
           this.isSubmitting.set(false);
+          this.errorMessage.set(
+            err?.error?.error || err?.message || 'No se pudo crear el reto. Intentá nuevamente.'
+          );
           console.error('Error al crear el reto:', err);
         },
       });

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthHelper } from '../../login/logic/auth-helper';
 import { DailyRitual } from './DailyRitual';
@@ -25,7 +26,20 @@ export class RitualHttp {
   }
 
   getRitualStreak() {
-    return this.http.get<HabitStreak>(`${environment.apiUrl}/streaks/habit/Ritual Diario`);
+    return this.http
+      .get<Record<string, unknown>>(`${environment.apiUrl}/streaks/habit/Ritual Diario`)
+      .pipe(
+        map((raw): HabitStreak => ({
+          ID: String(raw?.['id'] ?? raw?.['ID'] ?? ''),
+          UserID: String(raw?.['user_id'] ?? raw?.['UserID'] ?? ''),
+          HabitName: String(raw?.['habit_name'] ?? raw?.['HabitName'] ?? 'Ritual Diario'),
+          Frequency: String(raw?.['frequency'] ?? raw?.['Frequency'] ?? 'daily'),
+          CurrentStreak: Number(raw?.['current_streak'] ?? raw?.['CurrentStreak'] ?? 0),
+          MaxStreak: Number(raw?.['max_streak'] ?? raw?.['MaxStreak'] ?? 0),
+          CreatedAt: String(raw?.['created_at'] ?? raw?.['CreatedAt'] ?? ''),
+          UpdatedAt: String(raw?.['updated_at'] ?? raw?.['UpdatedAt'] ?? ''),
+        }))
+      );
   }
 
   getRitualByDate(date: string) {

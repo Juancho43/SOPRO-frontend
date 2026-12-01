@@ -46,6 +46,13 @@
     <p class="error-msg">La fecha debe estar comprendida dentro del período del reto.</p>
   }
 
+  @if (errorMessage()) {
+    <div class="m3-error-banner" role="alert">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
   <div class="actions-row">
     <button type="button" class="m3-btn-cancel" (click)="close()">Cancelar</button>
     <button
