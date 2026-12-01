@@ -1,0 +1,213 @@
+<div class="goals-view">
+  <!-- Hero de Progreso Mensual -->
+  <section class="progress-hero" aria-label="Progreso de metas mensuales">
+    <div class="hero-top">
+      <div>
+        <span class="kicker">EJECUCIÓN TÁCTICA</span>
+        <h1 class="hero-title">
+          {{ stats().achieved }} / {{ stats().total }} Logradas
+        </h1>
+      </div>
+      <span class="pct-pill">{{ stats().completionPercent }}%</span>
+    </div>
+
+    <div
+      class="progress-track"
+      role="progressbar"
+      [attr.aria-valuenow]="stats().completionPercent"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label="Porcentaje de metas mensuales logradas"
+    >
+      <div class="progress-fill" [style.width.%]="stats().completionPercent"></div>
+    </div>
+
+    <div class="status-counts">
+      <span>Pendientes: <strong>{{ stats().pending }}</strong></span>
+      <span>En Progreso: <strong>{{ stats().inProgress }}</strong></span>
+      <span>Logradas: <strong>{{ stats().achieved }}</strong></span>
+    </div>
+  </section>
+
+  <!-- Cobertura de las 10 Metas Anuales -->
+  <section class="coverage-card" aria-label="Cobertura de metas anuales del ritual">
+    <div class="coverage-head">
+      <span class="section-label">
+        Cobertura de Metas Anuales ({{ stats().coveredAnnualGoalIds.length }}/10)
+      </span>
+      @if (selectedAnnualFilter()) {
+        <button type="button" class="btn-clear-filter" (click)="selectedAnnualFilter.set(null)">
+          Ver todas
+        </button>
+      }
+    </div>
+    <div class="annual-chips">
+      @for (opt of annualGoalOptions(); track opt.id) {
+        <button
+          type="button"
+          class="annual-pill"
+          [class.covered]="coveredAnnualSet().has(opt.id)"
+          [class.selected]="selectedAnnualFilter() === opt.id"
+          [title]="opt.label"
+          [attr.aria-pressed]="selectedAnnualFilter() === opt.id"
+          (click)="toggleAnnualFilter(opt.id)"
+        >
+          #{{ opt.index }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Barra de Control: Modo Lista / Kanban + Crear -->
+  <div class="toolbar">
+    <div class="mode-switch" role="group" aria-label="Modo de visualización">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="viewMode() === 'list'"
+        (click)="setViewMode('list')"
+      >
+        <span class="material-symbols-outlined">view_list</span>
+        <span>Lista</span>
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="viewMode() === 'kanban'"
+        (click)="setViewMode('kanban')"
+      >
+        <span class="material-symbols-outlined">view_kanban</span>
+        <span>Kanban</span>
+      </button>
+    </div>
+
+    <button type="button" class="btn-create" (click)="openCreateModal()">
+      <span class="material-symbols-outlined">add</span>
+      <span>Nueva Meta</span>
+    </button>
+  </div>
+
+  <!-- Contenido: Lista o Kanban Drag & Drop -->
+  @if (isLoading()) {
+    <div class="empty-card">Cargando metas tácticas del mes...</div>
+  } @else if (loadError(); as err) {
+    <div class="empty-card" role="alert">
+      <span class="material-symbols-outlined empty-icon">cloud_off</span>
+      <p>{{ err }}</p>
+      <button type="button" class="btn-create" (click)="reload()">Reintentar</button>
+    </div>
+  } @else if (viewMode() === 'list') {
+    <div class="goals-list">
+      @for (goal of filteredGoals(); track goal.id) {
+        <article class="goal-card" [class.achieved]="goal.status === 'ACHIEVED'">
+          <div class="card-head">
+            <div class="card-copy">
+              <h2 class="goal-title">{{ goal.title }}</h2>
+              @if (goal.description) {
+                <p class="goal-desc">{{ goal.description }}</p>
+              }
+              @if (getAnnualGoalLabel(goal.annual_goal_reference_id); as annualLabel) {
+                <span class="annual-tag">
+                  <span class="material-symbols-outlined">link</span>
+                  <span>{{ annualLabel }}</span>
+                </span>
+              }
+              @if (getDailyProgress(goal.id); as dp) {
+                <div class="daily-progress-inline">
+                  <span>Acciones diarias: {{ dp.completedTasks }}/{{ dp.totalTasks }} ({{ dp.completionPercentage }}%)</span>
+                  <div class="progress-track">
+                    <div class="progress-fill" [style.width.%]="dp.completionPercentage"></div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="card-actions">
+              <button
+                type="button"
+                class="icon-btn"
+                aria-label="Editar meta mensual"
+                (click)="openEditModal(goal)"
+              >
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+              <button
+                type="button"
+                class="icon-btn danger"
+                aria-label="Eliminar meta mensual"
+                (click)="requestDelete(goal.id)"
+              >
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          </div>
+
+          @if (confirmDeleteId() === goal.id) {
+            <div class="confirm-delete" role="alert">
+              <span>¿Eliminar esta meta mensual?</span>
+              <div class="confirm-btns">
+                <button type="button" class="btn-sm ghost" (click)="cancelDelete()">No</button>
+                <button type="button" class="btn-sm danger" (click)="confirmDelete(goal.id)">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="status-selector" role="group" aria-label="Cambiar estado de la meta">
+              @for (col of columns; track col.status) {
+                <button
+                  type="button"
+                  class="status-btn"
+                  [class.active]="goal.status === col.status"
+                  [class.done]="col.status === 'ACHIEVED' && goal.status === 'ACHIEVED'"
+                  [attr.aria-pressed]="goal.status === col.status"
+                  (click)="changeStatus(goal, col.status)"
+                >
+                  {{ col.label }}
+                </button>
+              }
+            </div>
+          }
+        </article>
+      } @empty {
+        <div class="empty-card">
+          <span class="material-symbols-outlined empty-icon">track_changes</span>
+          <p>Aún no definiste metas tácticas para este período.</p>
+          <button type="button" class="btn-create" (click)="openCreateModal()">
+            Crear primera meta mensual
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="kanban-board" cdkDropListGroup>
+      @for (col of columns; track col.status) {
+        <section class="kanban-col" [attr.aria-label]="'Columna ' + col.label">
+          <header class="kanban-col-head">
+            <span class="material-symbols-outlined">{{ col.icon }}</span>
+            <h3>{{ col.label }}</h3>
+            <span class="col-count">{{ goalsByColumn()[col.status].length }}</span>
+          </header>
+
+          <div
+            class="kanban-drop-zone"
+            cdkDropList
+            [cdkDropListData]="goalsByColumn()[col.status]"
+            (cdkDropListDropped)="onKanbanDrop($event, col.status)"
+          >
+            @for (goal of goalsByColumn()[col.status]; track goal.id) {
+              <div class="kanban-card" cdkDrag [cdkDragData]="goal">
+                <span class="kanban-title">{{ goal.title }}</span>
+                @if (goal.annual_goal_reference_id) {
+                  <span class="kanban-ref">Meta Anual #{{ goal.annual_goal_reference_id }}</span>
+                }
+              </div>
+            } @empty {
+              <p class="kanban-empty">Arrastra una meta aquí</p>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</div>

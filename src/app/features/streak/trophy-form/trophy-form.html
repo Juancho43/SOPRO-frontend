@@ -1,5 +1,5 @@
 <form (ngSubmit)="submit()" class="m3-form-surface">
-  <h2 class="form-title">Crear Trofeo</h2>
+  <h2 class="form-title">{{ isEdit ? 'Editar Trofeo' : 'Crear Trofeo' }}</h2>
 
   <div class="m3-field">
     <input id="t-name" [formField]="trophyForm.name" placeholder=" " />
@@ -63,6 +63,6 @@
     class="m3-btn-submit"
     [disabled]="trophyForm().invalid() || isSubmitting()"
   >
-    {{ isSubmitting() ? 'Creando...' : 'Crear Trofeo' }}
+    {{ isSubmitting() ? (isEdit ? 'Guardando...' : 'Creando...') : (isEdit ? 'Guardar Cambios' : 'Crear Trofeo') }}
   </button>
 </form>

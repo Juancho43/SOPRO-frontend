@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { SwUpdate } from '@angular/service-worker';
+import { EMPTY } from 'rxjs';
 import { MainLayout } from './main-layout';
 
 describe('MainLayout', () => {
@@ -9,6 +12,11 @@ describe('MainLayout', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MainLayout],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        { provide: SwUpdate, useValue: { isEnabled: false, versionUpdates: EMPTY } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MainLayout);

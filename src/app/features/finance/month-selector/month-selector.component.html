@@ -1,0 +1,36 @@
+<div class="month-bar" role="region" aria-label="Selector de período mensual">
+  <button
+    type="button"
+    class="nav-btn"
+    aria-label="Mes anterior"
+    (click)="previous.emit()"
+  >
+    <span class="material-symbols-outlined">chevron_left</span>
+  </button>
+
+  <div class="period-center">
+    <span class="period-label">{{ label() }}</span>
+    @if (isCurrentMonth()) {
+      <span class="current-tag">Mes actual</span>
+    } @else {
+      <button
+        type="button"
+        class="back-today-btn"
+        aria-label="Volver al mes actual"
+        (click)="resetToday.emit()"
+      >
+        <span class="material-symbols-outlined">undo</span>
+        <span>Volver a hoy</span>
+      </button>
+    }
+  </div>
+
+  <button
+    type="button"
+    class="nav-btn"
+    aria-label="Mes siguiente"
+    (click)="next.emit()"
+  >
+    <span class="material-symbols-outlined">chevron_right</span>
+  </button>
+</div>

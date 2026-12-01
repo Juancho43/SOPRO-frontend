@@ -1,0 +1,62 @@
+<form
+  class="dialog-surface"
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  novalidate
+  aria-labelledby="goal-form-title"
+>
+  <header class="dialog-header">
+    <div>
+      <h2 id="goal-form-title" class="dialog-title">
+        {{ data.mode === 'edit' ? 'Editar Meta Mensual' : 'Nueva Meta Táctica' }}
+      </h2>
+      <p class="dialog-period">Período: {{ periodLabel() }}</p>
+    </div>
+    <button type="button" class="btn-close" aria-label="Cerrar formulario" (click)="close()">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </header>
+
+  <div class="field-box">
+    <label for="goal-title">Objetivo táctico del mes</label>
+    <input
+      id="goal-title"
+      type="text"
+      formControlName="title"
+      placeholder="Ej. Lanzar módulo financiero del SOP"
+      maxlength="255"
+    />
+    @if (form.controls.title.touched && form.controls.title.invalid) {
+      <span class="err-msg" role="alert">Ingresa un título para tu meta mensual</span>
+    }
+  </div>
+
+  <div class="field-box">
+    <label for="goal-desc">Detalles o criterio de logro (opcional)</label>
+    <textarea
+      id="goal-desc"
+      rows="3"
+      formControlName="description"
+      placeholder="Define qué resultado concreto marca esta meta como lograda..."
+      maxlength="500"
+    ></textarea>
+  </div>
+
+  <div class="field-box">
+    <label for="goal-annual">Vincular a Meta Anual del Ritual (opcional)</label>
+    <select id="goal-annual" formControlName="annualGoalReferenceId">
+      <option value="">Sin vinculación específica</option>
+      @for (opt of annualGoalOptions(); track opt.id) {
+        <option [value]="opt.id">{{ opt.label }}</option>
+      }
+    </select>
+  </div>
+
+  @if (submitError(); as err) {
+    <p class="err-msg" role="alert">{{ err }}</p>
+  }
+
+  <button type="submit" class="btn-submit" [disabled]="form.invalid || isSubmitting()">
+    {{ isSubmitting() ? 'Guardando...' : data.mode === 'edit' ? 'Guardar Cambios' : 'Crear Meta Mensual' }}
+  </button>
+</form>

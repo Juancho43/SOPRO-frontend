@@ -1,11 +1,17 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormField, form, min, required } from '@angular/forms/signals';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { HabitWithStreak } from '../logic/Habit';
 import { TrophyHTTP } from '../logic/trophy-http';
 import { HabitHTTP } from '../logic/habit-http';
 import { FormsModule } from '@angular/forms';
-import { CreateTrophyPayload } from '../logic/Trophy';
+import { CreateTrophyPayload, ShowcaseTrophy } from '../logic/Trophy';
+
+export interface CompoundTrophyFormDialogData {
+  mode?: 'create' | 'edit';
+  trophy?: ShowcaseTrophy;
+  habitIds?: string[];
+}
 
 interface CompoundTrophyFormModel {
   name: string;
@@ -25,17 +31,21 @@ export class CompoundTrophyForm implements OnInit {
   private trophyService = inject(TrophyHTTP);
   private habitService = inject(HabitHTTP);
   private dialogRef = inject(MatDialogRef<CompoundTrophyForm>, { optional: true });
+  private dialogData = inject<CompoundTrophyFormDialogData | null>(MAT_DIALOG_DATA, { optional: true });
+
+  public readonly isEdit = this.dialogData?.mode === 'edit' && Boolean(this.dialogData?.trophy?.id);
+  private readonly editingTrophy = this.dialogData?.trophy;
 
   public habits = signal<HabitWithStreak[]>([]);
-  public selectedHabitIds = signal<string[]>([]);
+  public selectedHabitIds = signal<string[]>(this.resolveInitialHabitIds());
   public isSubmitting = signal(false);
 
   public trophyModel = signal<CompoundTrophyFormModel>({
-    name: '',
-    description: 'Sinergia de alto rendimiento',
-    icon: 'hub',
+    name: this.editingTrophy?.name || this.editingTrophy?.title || '',
+    description: this.editingTrophy?.description || 'Sinergia de alto rendimiento',
+    icon: this.editingTrophy?.icon || 'hub',
     conditionType: 'synergy',
-    targetValue: 30,
+    targetValue: this.editingTrophy?.required_streak_days || this.editingTrophy?.targetValue || 30,
   });
 
   public trophyForm = form(this.trophyModel, (t) => {
@@ -44,6 +54,19 @@ export class CompoundTrophyForm implements OnInit {
     required(t.targetValue, { message: 'Los días de racha son obligatorios.' });
     min(t.targetValue, 1, { message: 'El objetivo debe ser al menos 1 día.' });
   });
+
+  private resolveInitialHabitIds(): string[] {
+    if (this.dialogData?.habitIds && this.dialogData.habitIds.length > 0) {
+      return [...this.dialogData.habitIds];
+    }
+    if (this.editingTrophy?.conditions && this.editingTrophy.conditions.length > 0) {
+      return this.editingTrophy.conditions.map((c) => c.habit_id);
+    }
+    if (this.editingTrophy?.targetHabitIds && this.editingTrophy.targetHabitIds.length > 0) {
+      return [...this.editingTrophy.targetHabitIds];
+    }
+    return [];
+  }
 
   ngOnInit() {
     this.habitService.listHabits().subscribe({
@@ -70,7 +93,7 @@ export class CompoundTrophyForm implements OnInit {
       title: val.name,
       description: val.description,
       icon: val.icon,
-      color: '#3B82F6',
+      color: this.editingTrophy?.color || '#3B82F6',
       target_type: 'synergy',
       isSynergy: true,
       required_streak_days: threshold,
@@ -81,14 +104,19 @@ export class CompoundTrophyForm implements OnInit {
     };
     this.isSubmitting.set(true);
 
-    this.trophyService.createTrophy(payload).subscribe({
+    const request$ =
+      this.isEdit && this.editingTrophy
+        ? this.trophyService.updateTrophy(this.editingTrophy.id, payload)
+        : this.trophyService.createTrophy(payload);
+
+    request$.subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
         this.dialogRef?.close(res);
       },
       error: (err: unknown) => {
         this.isSubmitting.set(false);
-        console.error('Error al crear sinergia:', err);
+        console.error('Error al guardar sinergia:', err);
       },
     });
   }

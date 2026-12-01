@@ -1,13 +1,20 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, isDevMode } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
-import {environment} from "../environments/environment";
-import {initializeApp, provideFirebaseApp} from "@angular/fire/app";
-import {getAuth, provideAuth} from "@angular/fire/auth";
+import { environment } from '../environments/environment';
+import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
+import { getAuth, provideAuth } from '@angular/fire/auth';
 import { routes } from './app.routes';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './features/login/logic/auth.interceptor';
 import { authErrorInterceptor } from './features/login/logic/auth-error.interceptor';
+import { AuthHelper } from './features/login/logic/auth-helper';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -17,12 +24,9 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
-    provideHttpClient(
-      withInterceptors([
-        authInterceptor,
-        authErrorInterceptor
-      ])),
+    provideHttpClient(withInterceptors([authInterceptor, authErrorInterceptor])),
     provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
-    provideAuth(() => getAuth())
+    provideAuth(() => getAuth()),
+    provideAppInitializer(() => inject(AuthHelper).bootstrapLocalSession()),
   ],
 };

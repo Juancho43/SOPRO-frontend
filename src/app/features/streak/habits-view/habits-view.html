@@ -24,7 +24,9 @@
           [habit]="habit" 
           [historyDates]="histories()[habit.id] || []"
           [loading]="checkingInId() === habit.id"
-          (checkIn)="onHabitCheckIn($event)" />
+          (checkIn)="onHabitCheckIn($event)"
+          (undoCheckIn)="onHabitUndoCheckIn($event)"
+          (edit)="openEditHabitModal($event)" />
       }
     </div>
   }

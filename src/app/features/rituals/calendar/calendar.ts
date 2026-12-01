@@ -1,41 +1,50 @@
-
-
-import { Component, inject, signal, effect, computed } from '@angular/core';
-import { RitualHttp } from '../logic/ritual-http';
-import { DailyRitual } from '../logic/DailyRitual';
-import { CalendarInput } from '../calendar-input/calendar-input';
-import { RitualAccordion } from '../ritual-accordion/ritual-accordion';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { FinanceHelper } from '../../finance/logic/finance-helper';
+import { CalendarInput } from '../calendar-input/calendar-input';
+import { RitualHttp } from '../logic/ritual-http';
+import { RitualAccordion } from '../ritual-accordion/ritual-accordion';
 
 @Component({
   selector: 'app-calendar',
-  standalone: true,
   imports: [CalendarInput, RitualAccordion],
   templateUrl: './calendar.html',
-  styleUrls: ['./calendar.scss']
+  styleUrl: './calendar.scss',
 })
 export class CalendarComponent {
   private service = inject(RitualHttp);
-  
+  private financeHelper = inject(FinanceHelper);
+
   // Inicializamos con la fecha de hoy en formato YYYY-MM-DD
   public selectedDate = signal<string>(this.getTodayISO());
-  public historicalRitual = computed(() => this.getRitualByDate())
-    public isLoading = signal<boolean>(false);
+
   private getRitualByDateResource = rxResource({
-    params:() => this.selectedDate(),
-    stream: ({params}) => this.service.getRitualByDate(params)
-  })
-  public getRitualByDate = computed(()=> 
-    this.getRitualByDateResource.isLoading() || this.getRitualByDateResource.error() ? null :
-    this.getRitualByDateResource.value() )
- 
-public today = signal(new Date().toISOString().split('T')[0]);
+    params: () => this.selectedDate(),
+    stream: ({ params }) => this.service.getRitualByDate(params),
+  });
+
+  public isLoading = computed<boolean>(() => this.getRitualByDateResource.isLoading());
+
+  public getRitualByDate = computed(() =>
+    this.getRitualByDateResource.isLoading() || this.getRitualByDateResource.error()
+      ? null
+      : this.getRitualByDateResource.value()
+  );
+
+  public historicalRitual = computed(() => this.getRitualByDate());
 
   constructor() {
-    // El motor reactivo: Cada vez que 'selectedDate' cambie, se ejecuta esto
+    // Mantiene sincronizado el mes de "Metas del Mes" al elegir una fecha en "Ritual"
     effect(() => {
-      const dateTarget = this.selectedDate();
-      this.fetchHistoricalRitual(dateTarget);
+      const dateStr = this.selectedDate();
+      const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(dateStr);
+      if (match) {
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        if (year >= 2000 && month >= 1 && month <= 12) {
+          this.financeHelper.setPeriod(year, month);
+        }
+      }
     });
   }
 
@@ -44,24 +53,5 @@ public today = signal(new Date().toISOString().split('T')[0]);
     // Ajuste de zona horaria local para evitar que devuelva el día anterior por UTC
     const offset = today.getTimezoneOffset() * 60000;
     return new Date(today.getTime() - offset).toISOString().split('T')[0];
-  }
-
-  private async fetchHistoricalRitual(dateStr: string) {
-    if (!dateStr) return;
-    
-    this.isLoading.set(true);
-    try {
-      // AQUÍ DEBES ASEGURARTE de que tu backend tenga un endpoint que reciba la fecha
-      // ej: /api/rituals?date=2026-10-14
-      // const ritual = await this.ritualHttp.getRitualByDate(dateStr);
-      // this.historicalRitual.set(ritual);
-      
-      // Simulador visual temporal (Bórralo al conectar tu API)
-      setTimeout(() => this.isLoading.set(false), 500);
-      
-    } catch (error) {
-      // this.historicalRitual.set(null);
-      this.isLoading.set(false);
-    }
   }
 }

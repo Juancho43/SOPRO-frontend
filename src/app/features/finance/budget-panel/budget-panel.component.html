@@ -1,0 +1,203 @@
+<div class="budget-view">
+  <!-- Widget Hero de Solvencia Financiera (Verde / Rojo) -->
+  <section
+    class="solvency-hero"
+    [class.is-solvent]="summary().is_solvent"
+    [class.is-deficit]="!summary().is_solvent"
+    aria-label="Estado financiero del mes"
+  >
+    <div class="hero-top">
+      <span class="status-badge">
+        <span class="material-symbols-outlined">
+          {{ summary().is_solvent ? 'verified' : 'warning' }}
+        </span>
+        <span>{{ summary().is_solvent ? 'SOLVENTE / SUPERÁVIT' : 'DÉFICIT FINANCIERO' }}</span>
+      </span>
+      <span class="currency-tag">{{ currency() }}</span>
+    </div>
+
+    <div class="balance-block">
+      <span class="balance-label">Balance Neto Proyectado</span>
+      <h1 class="balance-value">{{ formatAmount(summary().net_balance) }}</h1>
+    </div>
+
+    @if (!summary().is_solvent) {
+      <div class="deficit-alert" role="alert">
+        <span class="material-symbols-outlined">error</span>
+        <div>
+          <strong>Brecha para cubrir gastos totales: {{ formatAmount(summary().deficit_gap) }}</strong>
+          @if (summary().break_even_gap > 0) {
+            <span class="sub-gap">
+              Faltan {{ formatAmount(summary().break_even_gap) }} para alcanzar el Punto de Equilibrio.
+            </span>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Resumen de 3 Pilares: Ingresos, Equilibrio (Fijos), Total Gastos -->
+    <div class="pillars-grid">
+      <div class="pillar-box">
+        <span class="p-label">Ingresos</span>
+        <strong class="p-val income">{{ formatAmount(summary().total_income) }}</strong>
+      </div>
+      <div class="pillar-box">
+        <span class="p-label">Equilibrio (Fijos)</span>
+        <strong class="p-val">{{ formatAmount(summary().total_fixed_expenses) }}</strong>
+      </div>
+      <div class="pillar-box">
+        <span class="p-label">Total Gastos</span>
+        <strong class="p-val expense">{{ formatAmount(summary().total_expenses) }}</strong>
+      </div>
+    </div>
+
+    <!-- Barra de Cobertura del Punto de Equilibrio -->
+    <div class="breakeven-bar-wrap">
+      <div class="bar-labels">
+        <span>Cobertura Punto de Equilibrio (Fijos)</span>
+        <strong>{{ breakEvenCoverage() }}%</strong>
+      </div>
+      <div
+        class="progress-track"
+        role="progressbar"
+        [attr.aria-valuenow]="breakEvenCoverage()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-label="Porcentaje de gastos fijos cubiertos por ingresos"
+      >
+        <div class="progress-fill" [style.width.%]="breakEvenCoverage()"></div>
+      </div>
+      <span class="var-caption">
+        Gastos variables proyectados: {{ formatAmount(summary().total_variable_expenses) }}
+      </span>
+    </div>
+  </section>
+
+  <!-- Acciones Rápidas -->
+  <div class="quick-actions">
+    <button type="button" class="btn-add income" (click)="openCreateModal('INCOME')">
+      <span class="material-symbols-outlined">add</span>
+      <span>Ingreso</span>
+    </button>
+    <button type="button" class="btn-add expense" (click)="openCreateModal('EXPENSE')">
+      <span class="material-symbols-outlined">add</span>
+      <span>Gasto</span>
+    </button>
+  </div>
+
+  <!-- Filtros de Partidas -->
+  <div class="filter-bar" role="group" aria-label="Filtrar partidas presupuestarias">
+    <button
+      type="button"
+      class="chip"
+      [class.active]="activeFilter() === 'ALL'"
+      (click)="setFilter('ALL')"
+    >
+      Todas ({{ items().length }})
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [class.active]="activeFilter() === 'INCOME'"
+      (click)="setFilter('INCOME')"
+    >
+      Ingresos
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [class.active]="activeFilter() === 'FIXED'"
+      (click)="setFilter('FIXED')"
+    >
+      Fijos
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [class.active]="activeFilter() === 'VARIABLE'"
+      (click)="setFilter('VARIABLE')"
+    >
+      Variables
+    </button>
+  </div>
+
+  <!-- Listado de Partidas -->
+  <section class="items-list" aria-label="Partidas del presupuesto mensual">
+    @if (isLoading()) {
+      <div class="empty-card">Cargando flujo de caja...</div>
+    } @else if (loadError(); as err) {
+      <div class="empty-card" role="alert">
+        <span class="material-symbols-outlined empty-icon">cloud_off</span>
+        <p>{{ err }}</p>
+        <button type="button" class="btn-add expense" (click)="reload()">Reintentar</button>
+      </div>
+    } @else {
+      @for (item of filteredItems(); track item.id) {
+        <article class="budget-row">
+          @if (confirmDeleteId() === item.id) {
+            <div class="confirm-delete" role="alert">
+              <span>¿Eliminar "{{ item.concept }}"?</span>
+              <div class="confirm-btns">
+                <button type="button" class="btn-sm ghost" (click)="cancelDelete()">No</button>
+                <button type="button" class="btn-sm danger" (click)="confirmDelete(item.id)">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="row-left">
+              <span
+                class="type-dot"
+                [class.income]="item.type === 'INCOME'"
+                [class.fixed]="item.type === 'EXPENSE' && item.expense_category === 'FIXED'"
+                [class.variable]="item.type === 'EXPENSE' && item.expense_category !== 'FIXED'"
+              >
+                <span class="material-symbols-outlined">
+                  {{ item.type === 'INCOME' ? 'south_west' : item.expense_category === 'FIXED' ? 'lock' : 'shopping_bag' }}
+                </span>
+              </span>
+              <div class="row-copy">
+                <strong class="item-concept">{{ item.concept }}</strong>
+                <span class="item-tag">
+                  {{ item.type === 'INCOME' ? 'Ingreso' : item.expense_category === 'FIXED' ? 'Gasto Fijo · Equilibrio' : 'Gasto Variable' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="row-right">
+              <span class="item-amount" [class.income]="item.type === 'INCOME'">
+                {{ item.type === 'INCOME' ? '+' : '-' }}{{ formatAmount(item.amount, item.currency) }}
+              </span>
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  aria-label="Editar partida"
+                  (click)="openEditModal(item)"
+                >
+                  <span class="material-symbols-outlined">edit</span>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn danger"
+                  aria-label="Eliminar partida"
+                  (click)="requestDelete(item.id)"
+                >
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+            </div>
+          }
+        </article>
+      } @empty {
+        <div class="empty-card">
+          <span class="material-symbols-outlined empty-icon">account_balance_wallet</span>
+          <p>No hay partidas registradas en este filtro para el mes seleccionado.</p>
+          <button type="button" class="btn-add expense" (click)="openCreateModal('EXPENSE')">
+            Registrar primera partida
+          </button>
+        </div>
+      }
+    }
+  </section>
+</div>

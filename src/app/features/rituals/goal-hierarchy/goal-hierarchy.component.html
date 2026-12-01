@@ -1,0 +1,195 @@
+<div class="hierarchy-shell">
+  <app-month-selector
+    [label]="periodLabel()"
+    [isCurrentMonth]="isCurrentMonth()"
+    (previous)="onPreviousMonth()"
+    (next)="onNextMonth()"
+    (resetToday)="onResetToday()"
+  />
+
+  <div class="hierarchy-body">
+    <!-- Resumen Panorámico -->
+    <section class="overview-card" aria-label="Resumen de alineación estratégica">
+      <div>
+        <span class="kicker">ÁRBOL DE ALINEACIÓN</span>
+        <h2 class="overview-title">Anual → Mensual → Diaria</h2>
+      </div>
+      <div class="overview-pills">
+        <span class="pill-warn" title="Metas anuales sin metas mensuales este mes">
+          ⚠️ {{ orphanCount() }} sin cobertura
+        </span>
+        <span class="pill-time" title="Tiempo Focusmate acumulado">
+          ⏱️ {{ totalDeepWorkFormatted() }}
+        </span>
+      </div>
+    </section>
+
+    <!-- Filtros de Estado -->
+    <div class="filter-bar" role="group" aria-label="Filtrar árbol por estado">
+      <button
+        type="button"
+        class="chip"
+        [class.active]="statusFilter() === 'ALL'"
+        (click)="setStatusFilter('ALL')"
+      >
+        Todos
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [class.active]="statusFilter() === 'PENDING'"
+        (click)="setStatusFilter('PENDING')"
+      >
+        Pendiente
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [class.active]="statusFilter() === 'IN_PROGRESS'"
+        (click)="setStatusFilter('IN_PROGRESS')"
+      >
+        En Progreso
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [class.active]="statusFilter() === 'ACHIEVED'"
+        (click)="setStatusFilter('ACHIEVED')"
+      >
+        Logrado
+      </button>
+    </div>
+
+    <!-- Árbol de 3 Niveles -->
+    <section class="tree-list" aria-label="Árbol jerárquico de metas">
+      @for (node of visibleNodes(); track node.annualGoalId) {
+        <article class="annual-node" [class.is-orphan]="node.isOrphan">
+          <!-- Nivel 1: Meta Anual (Raíz) -->
+          <button
+            type="button"
+            class="annual-head"
+            [attr.aria-expanded]="isExpanded(node.annualGoalId)"
+            (click)="toggleAnnualNode(node.annualGoalId)"
+          >
+            <span class="material-symbols-outlined chevron" [class.open]="isExpanded(node.annualGoalId)">
+              chevron_right
+            </span>
+            <div class="annual-copy">
+              <span class="annual-title">{{ node.annualGoalTitle }}</span>
+              <div class="annual-sub">
+                <span>{{ node.monthlyGoals.length }} mensuales · {{ node.completionPercentage }}%</span>
+                @if (node.totalMinutes > 0) {
+                  <span class="time-tag">⏱️ {{ node.totalHoursFormatted }}</span>
+                }
+              </div>
+              <div class="mini-track">
+                <div class="mini-fill" [style.width.%]="node.completionPercentage"></div>
+              </div>
+            </div>
+          </button>
+
+          @if (isExpanded(node.annualGoalId)) {
+            <div class="annual-children">
+              @if (node.isOrphan) {
+                <div class="orphan-alert" role="status">
+                  <span>⚠️ Sin iniciativas tácticas este mes</span>
+                  <button
+                    type="button"
+                    class="btn-inline-add"
+                    (click)="openCreateMonthlyGoal(node.annualGoalId)"
+                  >
+                    + Crear Meta Mensual
+                  </button>
+                </div>
+              } @else {
+                <!-- Nivel 2: Metas Mensuales (Ramas) -->
+                @for (mg of node.monthlyGoals; track mg.id) {
+                  <div class="monthly-branch">
+                    <div class="monthly-head">
+                      <div class="monthly-copy">
+                        <strong class="monthly-title">{{ mg.title }}</strong>
+                        <div class="monthly-meta">
+                          <span class="status-tag" [class.done]="mg.status === 'ACHIEVED'">
+                            {{ getStatusLabel(mg.status) }}
+                          </span>
+                          <span>
+                            {{ mg.dailyGoalsSummary.completed }}/{{ mg.dailyGoalsSummary.total }} diarias
+                          </span>
+                          @if (mg.totalMinutes > 0) {
+                            <span class="time-tag">⏱️ {{ mg.totalHoursFormatted }}</span>
+                          }
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn-add-leaf"
+                        title="Agregar meta diaria hija"
+                        (click)="openInlineDaily(mg.id)"
+                      >
+                        + Diaria
+                      </button>
+                    </div>
+
+                    @if (mg.dailyGoalsSummary.total > 0) {
+                      <div class="mini-track sub">
+                        <div class="mini-fill" [style.width.%]="mg.dailyGoalsSummary.percentage"></div>
+                      </div>
+                    }
+
+                    @if (addingDailyForMonthlyId() === mg.id) {
+                      <div class="inline-daily-form">
+                        <input
+                          type="text"
+                          placeholder="Acción diaria para hoy..."
+                          [value]="inlineDailyTitle()"
+                          (input)="onInlineDailyInput($event)"
+                        />
+                        <button type="button" class="btn-save-leaf" (click)="submitInlineDaily(mg.id)">
+                          Guardar
+                        </button>
+                      </div>
+                    }
+
+                    <!-- Nivel 3: Metas Diarias (Hojas) -->
+                    @if (mg.dailyGoals.length > 0) {
+                      <ul class="daily-leaves">
+                        @for (dg of mg.dailyGoals; track dg.id) {
+                          <li class="daily-leaf" [class.done]="dg.isCompleted">
+                            <button
+                              type="button"
+                              class="leaf-check"
+                              [attr.aria-label]="'Alternar ' + dg.title"
+                              (click)="toggleDaily(dg.id)"
+                            >
+                              <span class="material-symbols-outlined">
+                                {{ dg.isCompleted ? 'check_circle' : 'radio_button_unchecked' }}
+                              </span>
+                            </button>
+                            <span class="leaf-title">{{ dg.title }}</span>
+                            @if (dg.totalMinutes > 0) {
+                              <span class="time-tag">⏱️ {{ dg.totalHoursFormatted }}</span>
+                            }
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                }
+
+                <button
+                  type="button"
+                  class="btn-inline-add subtle"
+                  (click)="openCreateMonthlyGoal(node.annualGoalId)"
+                >
+                  + Añadir otra meta mensual
+                </button>
+              }
+            </div>
+          }
+        </article>
+      } @empty {
+        <p class="empty-msg">No hay metas que coincidan con el filtro seleccionado.</p>
+      }
+    </section>
+  </div>
+</div>

@@ -9,12 +9,11 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthHelper);
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401) {
+      if (error.status === 401 && !authService.isLocalMode()) {
         console.warn('Token expirado o sesión inválida. Redirigiendo al login...');
-        authService.deleteData()
+        authService.deleteData();
         router.navigate(['/login']);
       }
-      
       return throwError(() => error);
     })
   );

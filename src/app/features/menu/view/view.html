@@ -1,1 +1,47 @@
-<p>view works!</p>
+<div class="menu-container">
+  <section class="menu-section">
+    <h3 class="section-title">Navegación Rápida</h3>
+
+    <div class="split-buttons-list">
+      <!-- Retos y Sprints -->
+      <app-m3-split-button
+        primaryLabel="Retos y Sprints"
+        primaryIcon="flag"
+        variant="filled"
+        [options]="challengeActions"
+        (primaryClick)="navigateToChallenges()"
+        (optionSelected)="onChallengeActionSelected($event)"
+      />
+
+      <!-- Hábitos y Rachas -->
+      <app-m3-split-button
+        primaryLabel="Hábitos y Rachas"
+        primaryIcon="local_fire_department"
+        variant="tonal"
+        [options]="streakActions"
+        (primaryClick)="navigateToHabits()"
+        (optionSelected)="onStreakActionSelected($event)"
+      />
+
+      <!-- Ritual Diario -->
+      <app-m3-split-button
+        primaryLabel="Ritual Diario"
+        primaryIcon="wb_sunny"
+        variant="tonal"
+        [options]="ritualActions"
+        (primaryClick)="navigateToRituals()"
+        (optionSelected)="onRitualActionSelected($event)"
+      />
+
+      <!-- Finanzas -->
+      <app-m3-split-button
+        primaryLabel="Finanzas"
+        primaryIcon="account_balance_wallet"
+        variant="tonal"
+        [options]="financeActions"
+        (primaryClick)="navigateToFinances()"
+        (optionSelected)="onFinanceActionSelected($event)"
+      />
+    </div>
+  </section>
+</div>

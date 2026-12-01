@@ -1,22 +1,75 @@
 <div class="dashboard-viewport">
-  <div class="bento-grid">
-      
-    @if(this.ritualStreak()!){
-    <div class="bento-card span-2">
-      <app-streak-card [streakValue]="this.ritualStreak()!.CurrentStreak"
-        [streakLabel]="this.ritualStreak()!.HabitName" />
-    </div>
+  <!-- Lista vertical de widgets (con drag & drop en Modo Edición) -->
+  <div
+    class="widgets-stack"
+    cdkDropList
+    [cdkDropListDisabled]="!isEditMode()"
+    (cdkDropListDropped)="onDrop($event)"
+  >
+    @for (widget of activeWidgets(); track widget.id; let idx = $index; let count = $count) {
+      <div class="widget-drag-item" cdkDrag [cdkDragDisabled]="!isEditMode()">
+        <app-widget-shell
+          [widget]="widget"
+          [isEditMode]="isEditMode()"
+          [canMoveUp]="idx > 0"
+          [canMoveDown]="idx < count - 1"
+          (moveUp)="layout.moveWidget(idx, -1)"
+          (moveDown)="layout.moveWidget(idx, 1)"
+          (remove)="layout.removeWidget(widget.id)"
+        />
+      </div>
+    } @empty {
+      <section class="empty-dashboard" aria-label="Inicio sin widgets">
+        <span class="material-symbols-outlined empty-icon">widgets</span>
+        <h2>Tu Inicio está vacío</h2>
+        <p>Agregá los widgets que quieras tener a mano todos los días.</p>
+        <button type="button" class="action-pill primary" (click)="layout.openCatalog()">
+          <span class="material-symbols-outlined">add</span>
+          <span>Explorar catálogo</span>
+        </button>
+      </section>
     }
-  
-    @if (todayRitual()!) {
-
-    <div class="bento-card span-2">
-      <app-ritual-accordion [ritual]="todayRitual()!" />
-    </div>
-    }
-    <div class="bento-card span-2">
-      <app-sessions-accordion [sessions]="this.focusmateSessions()!" />
-
-    </div>
   </div>
+
+  <!-- Barra de personalización al pie del Inicio -->
+  <div class="dashboard-actions" [class.editing]="isEditMode()">
+    @if (isEditMode()) {
+      <button
+        type="button"
+        class="action-pill primary"
+        (click)="layout.openCatalog()"
+      >
+        <span class="material-symbols-outlined">add</span>
+        <span>Agregar widget</span>
+      </button>
+
+      <button
+        type="button"
+        class="action-pill done"
+        (click)="layout.setEditMode(false)"
+      >
+        <span class="material-symbols-outlined">check</span>
+        <span>Listo</span>
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="action-pill subtle"
+        aria-label="Personalizar widgets del Inicio"
+        (click)="layout.setEditMode(true)"
+      >
+        <span class="material-symbols-outlined">tune</span>
+        <span>Personalizar</span>
+      </button>
+    }
+  </div>
+
+  @if (isCatalogOpen()) {
+    <app-widget-catalog-modal
+      [availableWidgets]="availableWidgets()"
+      (selectWidget)="onAddWidget($event)"
+      (resetDefault)="onResetDefault()"
+      (closed)="layout.closeCatalog()"
+    />
+  }
 </div>

@@ -35,6 +35,42 @@
         <p class="ns-title">Trabajo Profundo con {{ next.partner_name || 'Socio' }}</p>
         <p class="ns-duration">{{ getDuration(next) }} min Session</p>
       </div>
+
+      <!-- HU 4.5: Vinculación rápida con Metas Diarias -->
+      <div class="fm-link-bar">
+        <button
+          type="button"
+          class="btn-link-goal"
+          (click)="toggleLinkPicker(next.id, $event)"
+        >
+          <span class="material-symbols-outlined">link</span>
+          <span>Vincular a Meta Diaria ({{ getLinkedGoalIds(next.id).length }})</span>
+        </button>
+
+        @for (title of getLinkedGoalTitles(next.id); track title) {
+          <span class="linked-goal-chip">{{ title }}</span>
+        }
+      </div>
+
+      @if (linkingSessionId() === next.id) {
+        <div class="fm-link-picker" role="group" aria-label="Seleccionar metas diarias para esta sesión">
+          @for (dg of todayDailyGoals(); track dg.id) {
+            <button
+              type="button"
+              class="picker-option"
+              [class.selected]="getLinkedGoalIds(next.id).includes(dg.id)"
+              (click)="toggleGoalForSession(next, dg.id)"
+            >
+              <span class="material-symbols-outlined">
+                {{ getLinkedGoalIds(next.id).includes(dg.id) ? 'check_box' : 'check_box_outline_blank' }}
+              </span>
+              <span>{{ dg.title }}</span>
+            </button>
+          } @empty {
+            <span class="picker-empty">No tenés metas diarias creadas para hoy.</span>
+          }
+        </div>
+      }
     </div>
   }
 

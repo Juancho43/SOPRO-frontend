@@ -121,6 +121,20 @@ export class CompoundTrophiesView implements OnInit {
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.deleted) {
         this.loadSynergies();
+      } else if (result?.edit && result?.trophy) {
+        const editRef = this.dialog.open(CompoundTrophyForm, {
+          panelClass: 'modal-transparente',
+          maxWidth: '92vw',
+          width: '380px',
+          data: {
+            mode: 'edit',
+            trophy: result.trophy,
+            habitIds: result.habitIds,
+          },
+        });
+        editRef.afterClosed().subscribe((updated) => {
+          if (updated) this.loadSynergies();
+        });
       }
     });
   }

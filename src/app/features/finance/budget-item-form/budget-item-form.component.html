@@ -1,0 +1,114 @@
+<form
+  class="dialog-surface"
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  novalidate
+  aria-labelledby="budget-form-title"
+>
+  <header class="dialog-header">
+    <h2 id="budget-form-title" class="dialog-title">
+      {{ data.mode === 'edit' ? 'Editar Partida' : 'Nueva Partida' }}
+    </h2>
+    <button type="button" class="btn-close" aria-label="Cerrar formulario" (click)="close()">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </header>
+
+  <!-- Selector de Tipo: Ingreso / Gasto -->
+  <div class="segment-group" role="group" aria-label="Tipo de partida">
+    <button
+      type="button"
+      class="segment-btn income"
+      [class.active]="selectedType() === 'INCOME'"
+      [attr.aria-pressed]="selectedType() === 'INCOME'"
+      (click)="setType('INCOME')"
+    >
+      <span class="material-symbols-outlined">trending_up</span>
+      <span>Ingreso</span>
+    </button>
+    <button
+      type="button"
+      class="segment-btn expense"
+      [class.active]="selectedType() === 'EXPENSE'"
+      [attr.aria-pressed]="selectedType() === 'EXPENSE'"
+      (click)="setType('EXPENSE')"
+    >
+      <span class="material-symbols-outlined">trending_down</span>
+      <span>Gasto</span>
+    </button>
+  </div>
+
+  <!-- Subtipo de Gasto: Fijo (Punto de Equilibrio) / Variable -->
+  @if (selectedType() === 'EXPENSE') {
+    <div class="category-group" role="group" aria-label="Categoría de gasto">
+      <button
+        type="button"
+        class="cat-pill"
+        [class.active]="selectedCategory() === 'FIXED'"
+        [attr.aria-pressed]="selectedCategory() === 'FIXED'"
+        (click)="setCategory('FIXED')"
+      >
+        <strong>Fijo</strong>
+        <span>Costo estructural / Equilibrio</span>
+      </button>
+      <button
+        type="button"
+        class="cat-pill"
+        [class.active]="selectedCategory() === 'VARIABLE'"
+        [attr.aria-pressed]="selectedCategory() === 'VARIABLE'"
+        (click)="setCategory('VARIABLE')"
+      >
+        <strong>Variable</strong>
+        <span>Estilo de vida / Operativo</span>
+      </button>
+    </div>
+  }
+
+  <div class="field-box">
+    <label for="budget-concept">Concepto / Descripción</label>
+    <input
+      id="budget-concept"
+      type="text"
+      formControlName="concept"
+      placeholder="Ej. Alquiler, Sueldo, Gimnasio, Servidores"
+      maxlength="255"
+    />
+    @if (form.controls.concept.touched && form.controls.concept.invalid) {
+      <span class="err-msg" role="alert">Ingresa un concepto descriptivo</span>
+    }
+  </div>
+
+  <div class="row-2">
+    <div class="field-box">
+      <label for="budget-amount">Monto</label>
+      <input
+        id="budget-amount"
+        type="number"
+        step="0.01"
+        min="0.01"
+        formControlName="amount"
+        placeholder="0.00"
+      />
+      @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <span class="err-msg" role="alert">Monto mayor a 0</span>
+      }
+    </div>
+
+    <div class="field-box">
+      <label for="budget-currency">Moneda</label>
+      <select id="budget-currency" formControlName="currency">
+        @for (curr of currencies; track curr) {
+          <option [value]="curr">{{ curr }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (submitError(); as err) {
+    <p class="err-msg" role="alert">{{ err }}</p>
+  }
+
+  <button type="submit" class="btn-submit" [disabled]="form.invalid || isSubmitting()">
+    {{ isSubmitting() ? 'Guardando...' : data.mode === 'edit' ? 'Guardar Cambios' : 'Registrar Partida' }}
+  </button>
+</form>

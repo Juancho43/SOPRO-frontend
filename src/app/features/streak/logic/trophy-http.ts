@@ -29,6 +29,14 @@ export class TrophyHTTP {
   }
 
   /**
+   * PUT /api/v1/trophies/{id}
+   * Editar trofeo (individual o sinergia)
+   */
+  updateTrophy(id: string, command: CreateTrophyPayload | Partial<Trophy>): Observable<Trophy> {
+    return this.http.put<Trophy>(`${this.apiUrl}/${id}`, command);
+  }
+
+  /**
    * GET /api/v1/trophies
    * Consultar trofeos (paginar, buscar, filtrar por dominio y estado)
    */

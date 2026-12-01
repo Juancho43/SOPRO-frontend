@@ -1,1 +1,15 @@
-<p>view works!</p>
+<div class="finance-shell">
+  <header class="finance-top-navbar" aria-label="Selector de período financiero">
+    <app-month-selector
+      [label]="periodLabel()"
+      [isCurrentMonth]="isCurrentMonth()"
+      (previous)="onPreviousMonth()"
+      (next)="onNextMonth()"
+      (resetToday)="onResetToday()"
+    />
+  </header>
+
+  <section class="finance-content">
+    <router-outlet />
+  </section>
+</div>

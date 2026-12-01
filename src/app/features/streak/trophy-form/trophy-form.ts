@@ -1,10 +1,15 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormField, form, min, required } from '@angular/forms/signals';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { HabitWithStreak } from '../logic/Habit';
 import { TrophyHTTP } from '../logic/trophy-http';
 import { HabitHTTP } from '../logic/habit-http';
-import { CreateTrophyPayload } from '../logic/Trophy';
+import { CreateTrophyPayload, ShowcaseTrophy } from '../logic/Trophy';
+
+export interface TrophyFormDialogData {
+  mode?: 'create' | 'edit';
+  trophy?: ShowcaseTrophy;
+}
 
 interface TrophyFormModel {
   name: string;
@@ -24,16 +29,20 @@ export class TrophyForm implements OnInit {
   private trophyService = inject(TrophyHTTP);
   private habitService = inject(HabitHTTP);
   private dialogRef = inject(MatDialogRef<TrophyForm>, { optional: true });
+  private dialogData = inject<TrophyFormDialogData | null>(MAT_DIALOG_DATA, { optional: true });
+
+  public readonly isEdit = this.dialogData?.mode === 'edit' && Boolean(this.dialogData?.trophy?.id);
+  private readonly editingTrophy = this.dialogData?.trophy;
 
   public habits = signal<HabitWithStreak[]>([]);
   public isSubmitting = signal(false);
 
   public trophyModel = signal<TrophyFormModel>({
-    name: '',
-    description: 'Logro por consistencia',
-    icon: 'emoji_events',
-    targetValue: 7,
-    targetHabitId: '',
+    name: this.editingTrophy?.name || this.editingTrophy?.title || '',
+    description: this.editingTrophy?.description || 'Logro por consistencia',
+    icon: this.editingTrophy?.icon || 'emoji_events',
+    targetValue: this.editingTrophy?.required_streak_days || this.editingTrophy?.targetValue || 7,
+    targetHabitId: this.editingTrophy?.habit_id || this.editingTrophy?.targetHabitIds?.[0] || '',
   });
 
   public trophyForm = form(this.trophyModel, (t) => {
@@ -62,7 +71,7 @@ export class TrophyForm implements OnInit {
       title: raw.name,
       description: raw.description,
       icon: raw.icon,
-      color: '#FFD700',
+      color: this.editingTrophy?.color || '#FFD700',
       target_type: 'habit',
       isSynergy: false,
       habit_id: raw.targetHabitId,
@@ -70,14 +79,19 @@ export class TrophyForm implements OnInit {
     };
     this.isSubmitting.set(true);
 
-    this.trophyService.createTrophy(payload).subscribe({
+    const request$ =
+      this.isEdit && this.editingTrophy
+        ? this.trophyService.updateTrophy(this.editingTrophy.id, payload)
+        : this.trophyService.createTrophy(payload);
+
+    request$.subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
         this.dialogRef?.close(res);
       },
       error: (err: unknown) => {
         this.isSubmitting.set(false);
-        console.error('Error al crear trofeo:', err);
+        console.error('Error al guardar trofeo:', err);
       },
     });
   }

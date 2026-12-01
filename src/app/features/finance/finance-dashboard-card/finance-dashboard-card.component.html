@@ -1,0 +1,44 @@
+<section
+  class="finance-bento-card"
+  [class.is-solvent]="summary().is_solvent"
+  [class.is-deficit]="!summary().is_solvent"
+  aria-label="Resumen financiero y metas del mes"
+>
+  <div class="card-top">
+    <div class="title-wrap">
+      <span class="status-icon">
+        <span class="material-symbols-outlined">
+          {{ summary().is_solvent ? 'account_balance_wallet' : 'warning' }}
+        </span>
+      </span>
+      <div>
+        <h2 class="card-title">Entorno · {{ periodLabel() }}</h2>
+        <p class="card-sub">
+          {{ summary().is_solvent ? 'Flujo solvente' : 'Déficit: faltan ' + formatAmount(summary().deficit_gap) }}
+        </p>
+      </div>
+    </div>
+
+    <span class="solvency-pill">
+      {{ summary().is_solvent ? 'Verde' : 'Déficit' }}
+    </span>
+  </div>
+
+  <div class="metrics-row">
+    <div class="metric">
+      <span class="m-label">Balance Neto</span>
+      <strong class="m-val">{{ formatAmount(summary().net_balance) }}</strong>
+    </div>
+    <div class="metric">
+      <span class="m-label">Metas del Mes</span>
+      <strong class="m-val">
+        {{ goalsStats().achieved }}/{{ goalsStats().total }} ({{ goalsStats().completionPercent }}%)
+      </strong>
+    </div>
+  </div>
+
+  <div class="actions-row">
+    <button type="button" class="btn-tonal" (click)="openBudget()">Presupuesto</button>
+    <button type="button" class="btn-filled" (click)="openGoals()">Metas Mensuales</button>
+  </div>
+</section>
