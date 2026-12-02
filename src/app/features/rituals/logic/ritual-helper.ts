@@ -51,4 +51,8 @@ export class RitualHelper {
     this.getRitualByDateResource.reload();
     this.ritualStreakResource.reload();
   }
+
+  refreshStreak() {
+    this.ritualStreakResource.reload();
+  }
 }
