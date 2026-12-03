@@ -16,12 +16,16 @@ import { authInterceptor } from './features/login/logic/auth.interceptor';
 import { authErrorInterceptor } from './features/login/logic/auth-error.interceptor';
 import { AuthHelper } from './features/login/logic/auth-helper';
 
+const isLocalhost =
+  typeof location !== 'undefined' &&
+  (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: !isDevMode(),
+      enabled: !isDevMode() && !isLocalhost,
       registrationStrategy: 'registerWhenStable:30000',
     }),
     provideHttpClient(withInterceptors([authInterceptor, authErrorInterceptor])),
