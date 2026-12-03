@@ -54,7 +54,7 @@
 
       @if (linkingSessionId() === next.id) {
         <div class="fm-link-picker" role="group" aria-label="Seleccionar metas diarias para esta sesión">
-          @for (dg of todayDailyGoals(); track dg.id) {
+          @for (dg of getLinkableGoalsForSession(next.id); track dg.id) {
             <button
               type="button"
               class="picker-option"
@@ -67,7 +67,9 @@
               <span>{{ dg.title }}</span>
             </button>
           } @empty {
-            <span class="picker-empty">No tenés metas diarias creadas para hoy.</span>
+            <span class="picker-empty">
+              {{ todayDailyGoals().length > 0 ? 'Todas tus metas diarias de hoy ya están completadas.' : 'No tenés metas diarias creadas para hoy.' }}
+            </span>
           }
         </div>
       }

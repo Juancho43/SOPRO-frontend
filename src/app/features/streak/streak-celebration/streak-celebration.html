@@ -8,10 +8,24 @@
 
     <h1 class="streak-number">{{ streakCount() }}</h1>
     <h2 class="streak-label">{{ streakCount() === 1 ? 'día de racha' : 'días de racha' }}</h2>
-    <h3 class="streak-sublabel">{{ ritualStreak()?.HabitName || 'Ritual Diario' }}</h3>
-    <p class="motivation-text">
-       ¡Extendiste tu racha como el <strong>ganador</strong> con una AMP que sos!
-    </p>
+    <h3 class="streak-sublabel">{{ habitName() }}</h3>
+
+    @if (unlockedTrophies().length > 0) {
+      <div class="trophy-unlocked-pill">
+        <span class="material-symbols-outlined">emoji_events</span>
+        <span>Trofeo desbloqueado: {{ unlockedTrophies().join(', ') }}</span>
+      </div>
+    }
+
+    @if (goalTitle()) {
+      <p class="motivation-text">
+        ¡Completaste <strong>{{ goalTitle() }}</strong> y extendiste tu disciplina en <strong>{{ habitName() }}</strong>!
+      </p>
+    } @else {
+      <p class="motivation-text">
+        ¡Extendiste tu racha como el <strong>ganador</strong> con una AMP que sos!
+      </p>
+    }
   </div>
 
   <div class="action-footer">

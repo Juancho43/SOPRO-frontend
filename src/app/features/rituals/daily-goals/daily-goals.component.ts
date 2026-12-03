@@ -1,10 +1,12 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { FinanceHelper } from '../../finance/logic/finance-helper';
 import { TacticalGoalsHelper } from '../../finance/logic/tactical-goals-helper';
 import { DailyGoalViewModel, getMonthlyGoalColor } from '../../finance/logic/tactical-goals.model';
 import { HabitWithStreak } from '../../streak/logic/Habit';
 import { HabitHTTP } from '../../streak/logic/habit-http';
+import { StreakCelebrationState } from '../../streak/streak-celebration/streak-celebration';
 
 @Component({
   selector: 'app-daily-goals',
@@ -16,6 +18,7 @@ export class DailyGoalsComponent implements OnInit {
   private tacticalHelper = inject(TacticalGoalsHelper);
   private financeHelper = inject(FinanceHelper);
   private habitHttp = inject(HabitHTTP);
+  private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
   protected readonly selectedDate = this.tacticalHelper.selectedDate;
@@ -106,16 +109,45 @@ export class DailyGoalsComponent implements OnInit {
   }
 
   protected toggleGoal(goal: DailyGoalViewModel): void {
+    const wasCompleted = goal.isCompleted;
     this.tacticalHelper
       .toggleDailyGoal(goal.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res) => {
+        const resAny = res as Record<string, any>;
+        const updatedGoal = resAny['daily_goal'] ?? resAny['dailyGoal'];
+        const isNowCompleted = Boolean(
+          updatedGoal?.is_completed ?? updatedGoal?.isCompleted ?? !wasCompleted
+        );
         const sync = (res.habit_sync ?? res.habitSync) as Record<string, any> | undefined;
+        const reverted = Boolean(sync?.['reverted']);
+
+        if (!wasCompleted && isNowCompleted && !reverted && (sync || goal.habitId)) {
+          const habit = this.activeHabits().find((h) => h.id === goal.habitId);
+          const habitName =
+            sync?.['habit_name'] ?? sync?.['habitName'] ?? habit?.name ?? 'Hábito';
+          const currentStreak = Number(
+            sync?.['current_streak'] ?? sync?.['currentStreak'] ?? habit?.currentStreak ?? 1
+          );
+          const unlockedTrophies = (sync?.['unlocked_trophies'] ??
+            sync?.['unlockedTrophies'] ??
+            []) as string[];
+          const state: StreakCelebrationState = {
+            habitName,
+            currentStreak: Math.max(1, currentStreak),
+            goalTitle: goal.title,
+            unlockedTrophies,
+            returnUrl: '/rituals/daily',
+          };
+          this.router.navigate(['/streaks/celebration'], { state });
+          return;
+        }
+
         const toast = sync?.['toast_message'] ?? sync?.['toastMessage'];
         const updated =
           sync?.['auto_marked'] ??
           sync?.['autoMarked'] ??
-          sync?.['reverted'] ??
+          reverted ??
           sync?.['habit_updated'] ??
           sync?.['habitUpdated'];
         if (toast) {
@@ -123,7 +155,7 @@ export class DailyGoalsComponent implements OnInit {
         } else if (updated) {
           const name = sync?.['habit_name'] ?? sync?.['habitName'] ?? 'hábito';
           const streak = sync?.['current_streak'] ?? sync?.['currentStreak'];
-          const msg = sync?.['reverted']
+          const msg = reverted
             ? `↩️ Racha de ${name} revertida${streak !== undefined ? ` (${streak} días)` : ''}`
             : `✅ Meta cumplida y racha de ${name} actualizada${streak !== undefined ? ` (🔥 ${streak} días)` : ''}`;
           this.showToast(msg);

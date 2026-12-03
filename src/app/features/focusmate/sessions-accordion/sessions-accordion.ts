@@ -86,6 +86,11 @@ export class SessionsAccordion {
       .map((g) => g.title);
   }
 
+  protected getLinkableGoalsForSession(sessionId: string) {
+    const linked = new Set(this.getLinkedGoalIds(sessionId));
+    return this.todayDailyGoals().filter((g) => !g.isCompleted || linked.has(g.id));
+  }
+
   protected toggleLinkPicker(sessionId: string, event: Event): void {
     event.stopPropagation();
     this.linkingSessionId.update((cur) => (cur === sessionId ? null : sessionId));
@@ -93,8 +98,13 @@ export class SessionsAccordion {
 
   protected toggleGoalForSession(session: FocusmateSession, dailyGoalId: string): void {
     const current = new Set(this.getLinkedGoalIds(session.id));
-    if (current.has(dailyGoalId)) current.delete(dailyGoalId);
-    else current.add(dailyGoalId);
+    if (current.has(dailyGoalId)) {
+      current.delete(dailyGoalId);
+    } else {
+      const target = this.todayDailyGoals().find((g) => g.id === dailyGoalId);
+      if (target?.isCompleted) return;
+      current.add(dailyGoalId);
+    }
 
     const sessionDate = getLocalDateString(new Date(session.start_time));
     this.tacticalHelper

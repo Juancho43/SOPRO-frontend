@@ -1,7 +1,9 @@
 import { Component, computed, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TacticalGoalsHelper } from '../../../finance/logic/tactical-goals-helper';
+import { DailyGoalViewModel } from '../../../finance/logic/tactical-goals.model';
+import { StreakCelebrationState } from '../../../streak/streak-celebration/streak-celebration';
 
 @Component({
   selector: 'app-daily-goals-widget',
@@ -29,7 +31,7 @@ import { TacticalGoalsHelper } from '../../../finance/logic/tactical-goals-helpe
               class="goal-row"
               [class.done]="goal.isCompleted"
               [attr.aria-pressed]="goal.isCompleted"
-              (click)="toggleGoal(goal.id)"
+              (click)="toggleGoal(goal)"
             >
               <span class="material-symbols-outlined check-icon">
                 {{ goal.isCompleted ? 'check_circle' : 'radio_button_unchecked' }}
@@ -139,6 +141,7 @@ import { TacticalGoalsHelper } from '../../../finance/logic/tactical-goals-helpe
 })
 export class DailyGoalsWidgetComponent {
   private readonly tacticalHelper = inject(TacticalGoalsHelper);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly goals = this.tacticalHelper.todayDailyGoals;
@@ -148,7 +151,35 @@ export class DailyGoalsWidgetComponent {
   protected readonly previewGoals = computed(() => this.goals().slice(0, 4));
   protected readonly remainingCount = computed(() => Math.max(0, this.goals().length - 4));
 
-  protected toggleGoal(id: string): void {
-    this.tacticalHelper.toggleDailyGoal(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+  protected toggleGoal(goal: DailyGoalViewModel): void {
+    const wasCompleted = goal.isCompleted;
+    this.tacticalHelper
+      .toggleDailyGoal(goal.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        const resAny = res as Record<string, any>;
+        const updatedGoal = resAny['daily_goal'] ?? resAny['dailyGoal'];
+        const isNowCompleted = Boolean(
+          updatedGoal?.is_completed ?? updatedGoal?.isCompleted ?? !wasCompleted
+        );
+        const sync = (res.habit_sync ?? res.habitSync) as Record<string, any> | undefined;
+        const reverted = Boolean(sync?.['reverted']);
+
+        if (!wasCompleted && isNowCompleted && !reverted && (sync || goal.habitId)) {
+          const state: StreakCelebrationState = {
+            habitName: sync?.['habit_name'] ?? sync?.['habitName'] ?? 'Hábito',
+            currentStreak: Math.max(
+              1,
+              Number(sync?.['current_streak'] ?? sync?.['currentStreak'] ?? 1)
+            ),
+            goalTitle: goal.title,
+            unlockedTrophies: (sync?.['unlocked_trophies'] ??
+              sync?.['unlockedTrophies'] ??
+              []) as string[],
+            returnUrl: '/home',
+          };
+          this.router.navigate(['/streaks/celebration'], { state });
+        }
+      });
   }
 }

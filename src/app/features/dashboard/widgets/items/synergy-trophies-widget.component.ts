@@ -17,7 +17,7 @@ import { TrophyHTTP } from '../../../streak/logic/trophy-http';
             <span class="w-sub">HU 2.4 · {{ unlockedCount() }}/{{ synergies().length }} logrados</span>
           </div>
         </div>
-        <a routerLink="/streaks/compound-trophies" class="w-link">Sinergias</a>
+        <a routerLink="/streaks/trophies" [queryParams]="{ filter: 'synergies' }" class="w-link">Sinergias</a>
       </div>
 
       @if (preview().length > 0) {
