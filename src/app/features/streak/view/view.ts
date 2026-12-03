@@ -24,15 +24,14 @@ export class View {
   );
 
   private getTabIndex(url: string): number {
-    if (url.includes('goals-audit')) return 4;
-    if (url.includes('compound-trophies')) return 3;
+    if (url.includes('goals-audit')) return 3;
     if (url.includes('trophies')) return 2;
     if (url.includes('domains')) return 1;
     return 0;
   }
 
   onTabChange(event: { index: number }) {
-    const childRoutes = ['habits', 'domains', 'trophies', 'compound-trophies', 'goals-audit'];
+    const childRoutes = ['habits', 'domains', 'trophies', 'goals-audit'];
     this.router.navigate([childRoutes[event.index]], { relativeTo: this.route });
   }
 }

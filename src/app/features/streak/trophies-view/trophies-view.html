@@ -1,8 +1,12 @@
 <div class="trophies-container">
   <div class="action-header">
-    <button class="create-btn" (click)="openCreateTrophyModal()">
+    <button type="button" class="create-btn" (click)="openCreateTrophyModal()">
       <span class="material-symbols-outlined">add</span>
-      <span>Crear Trofeo</span>
+      <span>Nuevo Trofeo</span>
+    </button>
+    <button type="button" class="create-btn secondary" (click)="openCreateCompoundModal()">
+      <span class="material-symbols-outlined">hub</span>
+      <span>Nueva Sinergia</span>
     </button>
   </div>
 
@@ -10,25 +14,81 @@
     <h2>Vitrina de Trofeos</h2>
   </div>
 
+  <div class="filter-chips" role="tablist" aria-label="Filtrar trofeos">
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="activeFilter() === 'all'"
+      (click)="setFilter('all')"
+    >
+      Todos ({{ trophies().length }})
+    </button>
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="activeFilter() === 'simple'"
+      (click)="setFilter('simple')"
+    >
+      Individuales ({{ simpleTrophies().length }})
+    </button>
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="activeFilter() === 'synergies'"
+      (click)="setFilter('synergies')"
+    >
+      Sinergias ({{ synergyTrophies().length }})
+    </button>
+  </div>
+
   @if (loading()) {
     <div class="state-container">
       <div class="spinner"></div>
       <p>Cargando vitrina de logros...</p>
     </div>
-  } @else if (trophies().length === 0) {
+  } @else if (isEmptyForCurrentFilter()) {
     <div class="state-container empty-state">
-      <span class="material-symbols-outlined empty-icon">emoji_events</span>
-      <p>Aún no tienes trofeos configurados.</p>
-      <span>Diseña tu primer trofeo para recompensar tu disciplina.</span>
-    </div>
-  } @else {
-    <div class="trophies-grid">
-      @for (trophy of trophies(); track trophy.id) {
-        <app-trophy-card 
-          [trophy]="trophy" 
-          [currentStreak]="currentStreaks()[trophy.id] || 0"
-          (cardClick)="openTrophyDetail(trophy)" />
+      <span class="material-symbols-outlined empty-icon">
+        {{ activeFilter() === 'synergies' ? 'hub' : 'emoji_events' }}
+      </span>
+      @if (activeFilter() === 'synergies') {
+        <p>Aún no tienes trofeos de sinergia.</p>
+        <span>Combina 2 o más hábitos para desbloquear logros compuestos.</span>
+      } @else if (activeFilter() === 'simple') {
+        <p>Aún no tienes trofeos individuales.</p>
+        <span>Crea un trofeo vinculado a la racha de un hábito.</span>
+      } @else {
+        <p>Aún no tienes trofeos configurados.</p>
+        <span>Diseña tu primer trofeo o sinergia para recompensar tu disciplina.</span>
       }
     </div>
+  } @else {
+    @if (showSimpleSection()) {
+      @if (activeFilter() === 'all' && synergyTrophies().length > 0) {
+        <h3 class="group-heading">Trofeos Individuales</h3>
+      }
+      <div class="trophies-grid">
+        @for (trophy of simpleTrophies(); track trophy.id) {
+          <app-trophy-card
+            [trophy]="trophy"
+            [currentStreak]="currentStreaks()[trophy.id] || 0"
+            (cardClick)="openTrophyDetail(trophy)" />
+        }
+      </div>
+    }
+
+    @if (showSynergySection()) {
+      @if (activeFilter() === 'all' && simpleTrophies().length > 0) {
+        <h3 class="group-heading">Trofeos de Sinergia</h3>
+      }
+      <div class="synergies-list">
+        @for (syn of synergyTrophies(); track syn.id) {
+          <app-synergy-trophy-card
+            [trophy]="syn"
+            [status]="synergyStatuses()[syn.id] || null"
+            (cardClick)="openSynergyDetail(syn)" />
+        }
+      </div>
+    }
   }
 </div>

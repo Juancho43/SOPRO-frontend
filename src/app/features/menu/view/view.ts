@@ -123,7 +123,7 @@ export class View {
     } else if (action.id === 'trophies') {
       this.router.navigate(['/streaks/trophies']);
     } else if (action.id === 'compound') {
-      this.router.navigate(['/streaks/compound-trophies']);
+      this.router.navigate(['/streaks/trophies'], { queryParams: { filter: 'synergies' } });
     } else {
       this.router.navigate(['/streaks/habits']);
     }

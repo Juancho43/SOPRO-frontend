@@ -32,9 +32,8 @@ export const STREAKS_ROUTES: Routes = [
       },
       {
         path: 'compound-trophies',
-        loadComponent: () => 
-          import('./compound-trophies-view/compound-trophies-view').then(m => m.CompoundTrophiesView),
-        title: 'SOP - Trofeos de Sinergia'
+        redirectTo: 'trophies',
+        pathMatch: 'full'
       },
       {
         path: 'goals-audit',
