@@ -227,28 +227,20 @@ import {
       align-items: flex-end;
       justify-content: center;
       padding: 0;
-
-      @media (min-width: 680px) {
-        align-items: center;
-        padding: 20px;
-      }
     }
 
     .modal-sheet {
       width: 100%;
-      max-width: 580px;
-      max-height: 92vh;
+      max-width: 420px;
+      max-height: 90vh;
       display: flex;
       flex-direction: column;
-      border-radius: 24px 24px 0 0;
+      border-radius: 28px 28px 0 0;
       background: var(--md-sys-color-surface-container-low);
       color: var(--md-sys-color-on-surface);
       border: 1px solid var(--md-sys-color-outline-variant);
+      border-bottom: 0;
       overflow: hidden;
-
-      @media (min-width: 680px) {
-        border-radius: 24px;
-      }
     }
 
     .sheet-header {
@@ -293,16 +285,16 @@ import {
 
     .photo-section {
       display: grid;
-      grid-template-columns: 112px 1fr;
-      gap: 14px;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
       align-items: center;
     }
 
     .photo-preview {
       position: relative;
-      width: 112px;
-      height: 126px;
-      border-radius: 16px;
+      width: 92px;
+      height: 108px;
+      border-radius: 14px;
       overflow: hidden;
       background: var(--md-sys-color-surface-container);
       border: 2px solid var(--md-sys-color-outline-variant);
@@ -523,13 +515,9 @@ import {
     }
 
     .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-
-      @media (max-width: 480px) {
-        grid-template-columns: 1fr;
-      }
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .status-toggle {
@@ -574,18 +562,19 @@ import {
     }
 
     .sheet-footer {
-      display: flex;
-      justify-content: flex-end;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
       gap: 10px;
-      padding-top: 6px;
+      padding-top: 8px;
     }
 
     .btn-primary,
     .btn-secondary {
       border: 0;
-      border-radius: 12px;
-      padding: 10px 18px;
-      font-size: 0.84rem;
+      border-radius: 14px;
+      height: 44px;
+      padding: 0 16px;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
     }

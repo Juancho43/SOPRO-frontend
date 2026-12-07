@@ -547,7 +547,7 @@ import {
 
     .modal-box {
       width: 100%;
-      max-width: 460px;
+      max-width: 400px;
       max-height: 88vh;
       border-radius: 22px;
       background: var(--md-sys-color-surface-container-low);
