@@ -75,6 +75,12 @@ export const routes: Routes = [
           import('./features/gym/gym.routes').then((m) => m.GYM_ROUTES),
       },
       {
+        path: 'wardrobe',
+        canActivate: [authGuard],
+        loadChildren: () =>
+          import('./features/wardrobe/wardrobe.routes').then((m) => m.WARDROBE_ROUTES),
+      },
+      {
         path: 'menu',
         canActivate: [authGuard],
         loadComponent: () => import('./features/menu/view/view').then((m) => m.View),

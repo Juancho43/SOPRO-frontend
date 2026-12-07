@@ -15,7 +15,7 @@ interface WidgetEpicGroup {
   widgets: DashboardWidgetDefinition[];
 }
 
-const EPIC_ORDER: readonly DashboardWidgetEpic[] = ['epic-1', 'epic-2', 'epic-3', 'epic-4', 'epic-5'];
+const EPIC_ORDER: readonly DashboardWidgetEpic[] = ['epic-1', 'epic-2', 'epic-3', 'epic-4', 'epic-5', 'epic-6'];
 
 @Component({
   selector: 'app-widget-catalog-modal',

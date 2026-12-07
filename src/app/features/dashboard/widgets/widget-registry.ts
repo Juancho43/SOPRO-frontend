@@ -20,6 +20,8 @@ import { StreakWidgetComponent } from './items/streak-widget.component';
 import { SynergyTrophiesWidgetComponent } from './items/synergy-trophies-widget.component';
 import { TrophiesWidgetComponent } from './items/trophies-widget.component';
 import { UpcomingDeadlinesWidgetComponent } from './items/upcoming-deadlines-widget.component';
+import { WardrobeCatalogWidgetComponent } from './items/wardrobe-catalog-widget.component';
+import { WardrobeTodayWidgetComponent } from './items/wardrobe-today-widget.component';
 import { DashboardWidgetDefinition, DashboardWidgetId } from './widget.model';
 
 export const DASHBOARD_WIDGET_REGISTRY: Record<DashboardWidgetId, DashboardWidgetDefinition> = {
@@ -229,6 +231,26 @@ export const DASHBOARD_WIDGET_REGISTRY: Record<DashboardWidgetId, DashboardWidge
     description: 'Nivel corporal total, XP acumulada y músculos activos esta semana.',
     icon: 'monitoring',
     component: GymProgressWidgetComponent,
+  },
+
+  // --- Épica 6: Ropero Virtual ---
+  'wardrobe-catalog': {
+    id: 'wardrobe-catalog',
+    huCode: 'HU 6.1',
+    epic: 'epic-6',
+    title: 'Catálogo del Ropero',
+    description: 'Galería rápida de prendas con filtros por categoría y disponibilidad.',
+    icon: 'checkroom',
+    component: WardrobeCatalogWidgetComponent,
+  },
+  'wardrobe-today': {
+    id: 'wardrobe-today',
+    huCode: 'HU 6.2',
+    epic: 'epic-6',
+    title: 'Outfit de Hoy',
+    description: 'Previsualización del outfit planificado para hoy con acceso al Vestidor y Calendario.',
+    icon: 'style',
+    component: WardrobeTodayWidgetComponent,
   },
 };
 

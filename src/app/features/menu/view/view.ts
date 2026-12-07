@@ -20,6 +20,24 @@ export class View {
   private router = inject(Router);
   private dialogHelper = inject(DialogHelper);
 
+  public wardrobeActions: SplitButtonAction[] = [
+    {
+      id: 'catalog',
+      label: 'Catálogo de Prendas',
+      icon: 'checkroom',
+    },
+    {
+      id: 'studio',
+      label: 'Vestidor Interactivo',
+      icon: 'style',
+    },
+    {
+      id: 'calendar',
+      label: 'Calendario Semanal',
+      icon: 'calendar_month',
+    },
+  ];
+
   public gymActions: SplitButtonAction[] = [
     {
       id: 'biometrics',
@@ -119,6 +137,20 @@ export class View {
       icon: 'add_card',
     },
   ];
+
+  navigateToWardrobe() {
+    this.router.navigate(['/wardrobe/catalog']);
+  }
+
+  onWardrobeActionSelected(action: SplitButtonAction) {
+    if (action.id === 'studio') {
+      this.router.navigate(['/wardrobe/studio']);
+    } else if (action.id === 'calendar') {
+      this.router.navigate(['/wardrobe/calendar']);
+    } else {
+      this.router.navigate(['/wardrobe/catalog']);
+    }
+  }
 
   navigateToGym() {
     this.router.navigate(['/gym']);

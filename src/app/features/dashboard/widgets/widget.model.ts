@@ -22,9 +22,11 @@ export type DashboardWidgetId =
   | 'gym-biometrics'
   | 'gym-routines'
   | 'gym-training'
-  | 'gym-progress';
+  | 'gym-progress'
+  | 'wardrobe-catalog'
+  | 'wardrobe-today';
 
-export type DashboardWidgetEpic = 'epic-1' | 'epic-2' | 'epic-3' | 'epic-4' | 'epic-5';
+export type DashboardWidgetEpic = 'epic-1' | 'epic-2' | 'epic-3' | 'epic-4' | 'epic-5' | 'epic-6';
 
 export interface DashboardWidgetDefinition {
   id: DashboardWidgetId;
@@ -64,6 +66,7 @@ export const DASHBOARD_EPIC_LABELS: Record<DashboardWidgetEpic, string> = {
   'epic-3': 'Épica 3 · Retos',
   'epic-4': 'Épica 4 · Entorno',
   'epic-5': 'Épica 5 · Entrenamiento',
+  'epic-6': 'Épica 6 · Ropero Virtual',
 };
 
 export const DASHBOARD_EPIC_SHORT_LABELS: Record<DashboardWidgetEpic, string> = {
@@ -72,6 +75,7 @@ export const DASHBOARD_EPIC_SHORT_LABELS: Record<DashboardWidgetEpic, string> = 
   'epic-3': 'Épica 3',
   'epic-4': 'Épica 4',
   'epic-5': 'Épica 5',
+  'epic-6': 'Épica 6',
 };
 
 const STORAGE_PREFIX = 'sopro_dashboard_layout_v1_';

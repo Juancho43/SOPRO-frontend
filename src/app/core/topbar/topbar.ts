@@ -46,6 +46,7 @@ export class Topbar {
     '/challenges': 'Retos',
     '/finances': 'Finanzas',
     '/gym': 'Entrenamiento',
+    '/wardrobe': 'Ropero Virtual',
     '/rituals': 'Roadmap',
     '/menu': 'Menu',
   };

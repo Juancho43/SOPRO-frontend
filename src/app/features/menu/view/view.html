@@ -3,11 +3,21 @@
     <h3 class="section-title">Navegación Rápida</h3>
 
     <div class="split-buttons-list">
+      <!-- Ropero Virtual -->
+      <app-m3-split-button
+        primaryLabel="Ropero Virtual"
+        primaryIcon="checkroom"
+        variant="filled"
+        [options]="wardrobeActions"
+        (primaryClick)="navigateToWardrobe()"
+        (optionSelected)="onWardrobeActionSelected($event)"
+      />
+
       <!-- Entrenamiento -->
       <app-m3-split-button
         primaryLabel="Entrenamiento"
         primaryIcon="fitness_center"
-        variant="filled"
+        variant="tonal"
         [options]="gymActions"
         (primaryClick)="navigateToGym()"
         (optionSelected)="onGymActionSelected($event)"
