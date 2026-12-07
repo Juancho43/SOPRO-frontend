@@ -23,6 +23,7 @@ function makeGarment(overrides: Partial<Garment>): Garment {
     color_hex: overrides.color_hex ?? '#111827',
     season: overrides.season ?? 'all_year',
     status: overrides.status ?? 'available',
+    size: overrides.size ?? '',
     image_url: overrides.image_url ?? '',
     purchase_url: overrides.purchase_url ?? '',
     price: overrides.price ?? 0,
@@ -152,5 +153,34 @@ describe('wardrobe-engine', () => {
     expect(filterOutfits(outfits, { category: 'bottom' }).map((o) => o.id)).toEqual(['o1']);
     expect(outfitHasWishlistGarments(outfits[1])).toBe(true);
     expect(outfitWishlistTotal(outfits[1])).toBe(55000);
+  });
+
+  it('filtra prendas compatibles según el perfil de talles del usuario (HU 6.3)', () => {
+    const sizedGarments: Garment[] = [
+      makeGarment({ id: 'g1', name: 'Remera L', category: 'top', size: 'L' }),
+      makeGarment({ id: 'g2', name: 'Remera S', category: 'top', size: 'S' }),
+      makeGarment({ id: 'g3', name: 'Jean 42', category: 'bottom', size: '42' }),
+      makeGarment({ id: 'g4', name: 'Zapas 42', category: 'footwear', size: '42' }),
+      makeGarment({ id: 'g5', name: 'Zapas 40', category: 'footwear', size: '40' }),
+    ];
+    const profile = {
+      user_id: 'u1',
+      configured: true,
+      top_size: 'L',
+      bottom_size: '42',
+      footwear_size: '42',
+      chest_cm: 100,
+      waist_cm: 84,
+      hips_cm: 98,
+      foot_length_cm: 27,
+      fit_notes: '',
+      updated_at: '',
+    };
+
+    const compatible = filterGarments(sizedGarments, {
+      onlyCompatibleSize: true,
+      sizeProfile: profile,
+    });
+    expect(compatible.map((g) => g.id)).toEqual(['g1', 'g3', 'g4']);
   });
 });

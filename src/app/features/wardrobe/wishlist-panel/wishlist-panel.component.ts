@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { WardrobeCategoryChipsComponent } from '../category-chips/category-chips.component';
 import { GarmentFormModalComponent } from '../garment-form-modal/garment-form-modal.component';
+import { SizeProfileModalComponent } from '../size-profile-modal/size-profile-modal.component';
 import { filterGarments, resolveGarmentImageUrl } from '../logic/wardrobe-engine';
 import { WardrobeHelper } from '../logic/wardrobe-helper';
 import {
@@ -14,7 +15,12 @@ import {
 
 @Component({
   selector: 'app-wishlist-panel',
-  imports: [CurrencyPipe, GarmentFormModalComponent, WardrobeCategoryChipsComponent],
+  imports: [
+    CurrencyPipe,
+    GarmentFormModalComponent,
+    WardrobeCategoryChipsComponent,
+    SizeProfileModalComponent,
+  ],
   template: `
     <div class="wishlist-container">
       <!-- Resumen de presupuesto estimado -->
@@ -84,7 +90,11 @@ import {
 
                   <span class="wish-meta">
                     <span class="dot" [style.background]="item.color_hex"></span>
-                    {{ categoryLabel(item.category) }} · {{ item.color_name }}
+                    {{ categoryLabel(item.category) }}
+                    @if (item.size) {
+                      · Talle {{ item.size }}
+                    }
+                    · {{ item.color_name }}
                   </span>
 
                   <div class="wish-price-row">
@@ -135,6 +145,10 @@ import {
         (closed)="closeModal()"
         (saved)="closeModal()"
       />
+    }
+
+    @if (sizesModalOpen()) {
+      <app-size-profile-modal (closed)="sizesModalOpen.set(false)" />
     }
   `,
   styles: `
@@ -448,6 +462,7 @@ export class WishlistPanelComponent {
   protected readonly categories = WARDROBE_CATEGORIES;
   protected readonly selectedCategory = signal<GarmentCategory | 'all'>('all');
   protected readonly modalOpen = signal(false);
+  protected readonly sizesModalOpen = signal(false);
   protected readonly editingGarment = signal<Garment | null>(null);
 
   protected readonly filteredWishlist = computed(() =>

@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WardrobeCategoryChipsComponent } from '../category-chips/category-chips.component';
 import { GarmentFormModalComponent } from '../garment-form-modal/garment-form-modal.component';
+import { SizeProfileModalComponent } from '../size-profile-modal/size-profile-modal.component';
 import { filterGarments, resolveGarmentImageUrl } from '../logic/wardrobe-engine';
 import { WardrobeHelper } from '../logic/wardrobe-helper';
 import {
@@ -17,7 +18,12 @@ import {
 
 @Component({
   selector: 'app-catalog-panel',
-  imports: [FormsModule, GarmentFormModalComponent, WardrobeCategoryChipsComponent],
+  imports: [
+    FormsModule,
+    GarmentFormModalComponent,
+    WardrobeCategoryChipsComponent,
+    SizeProfileModalComponent,
+  ],
   template: `
     <div class="catalog-container">
       <!-- Barra de búsqueda y botón Filtros -->
@@ -92,6 +98,22 @@ import {
             </div>
           </div>
 
+          <div class="filter-block">
+            <span class="filter-label">Talle compatible (HU 6.3)</span>
+            <div class="mini-chips">
+              <button
+                type="button"
+                [class.active]="onlyCompatibleSize()"
+                (click)="onlyCompatibleSize.set(!onlyCompatibleSize())"
+              >
+                Solo mi talle
+              </button>
+              <button type="button" (click)="sizesModalOpen.set(true)">
+                Configurar mis talles
+              </button>
+            </div>
+          </div>
+
           @if (hasSecondaryFilters()) {
             <button type="button" class="reset-filters" (click)="resetSecondaryFilters()">
               Limpiar filtros
@@ -109,9 +131,13 @@ import {
         (selectedChange)="selectedCategory.set($event)"
       />
 
-      <!-- Contador -->
+      <!-- Contador + acceso rápido a Mis Talles -->
       <div class="results-meta">
         <span>Mostrando {{ filteredGarments().length }} de {{ helper.ownedGarments().length }} prendas</span>
+        <button type="button" class="sizes-link" (click)="sizesModalOpen.set(true)">
+          <span class="material-symbols-outlined">straighten</span>
+          <span>Mis talles</span>
+        </button>
       </div>
 
       <!-- Grilla responsive -->
@@ -192,8 +218,11 @@ import {
                 <div class="card-meta">
                   <span class="color-dot" [style.background]="item.color_hex"></span>
                   <span>
-                    {{ categoryMeta(item.category).label }} · {{ item.color_name }} ·
-                    {{ seasonLabel(item.season) }}
+                    {{ categoryMeta(item.category).label }}
+                    @if (item.size) {
+                      · Talle {{ item.size }}
+                    }
+                    · {{ item.color_name }} · {{ seasonLabel(item.season) }}
                   </span>
                 </div>
               </div>
@@ -216,6 +245,10 @@ import {
         (closed)="closeModal()"
         (saved)="closeModal()"
       />
+    }
+
+    @if (sizesModalOpen()) {
+      <app-size-profile-modal (closed)="sizesModalOpen.set(false)" />
     }
   `,
   styles: `
@@ -402,8 +435,30 @@ import {
     }
 
     .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 0.76rem;
       color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .sizes-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: var(--md-sys-color-surface-container-low);
+      color: var(--md-sys-color-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+
+      .material-symbols-outlined {
+        font-size: 14px;
+      }
     }
 
     .garments-grid {
@@ -670,9 +725,11 @@ export class CatalogPanelComponent {
   protected readonly selectedCategory = signal<GarmentCategory | 'all'>('all');
   protected readonly selectedSeason = signal<GarmentSeason | 'all'>('all');
   protected readonly selectedStatus = signal<GarmentStatus | 'all'>('all');
+  protected readonly onlyCompatibleSize = signal(false);
   protected readonly showFilters = signal(false);
 
   protected readonly modalOpen = signal(false);
+  protected readonly sizesModalOpen = signal(false);
   protected readonly editingGarment = signal<Garment | null>(null);
   protected readonly isDraggingChips = signal(false);
 
@@ -682,7 +739,10 @@ export class CatalogPanelComponent {
   private chipsStartScrollLeft = 0;
 
   protected readonly hasSecondaryFilters = computed(
-    () => this.selectedSeason() !== 'all' || this.selectedStatus() !== 'all'
+    () =>
+      this.selectedSeason() !== 'all' ||
+      this.selectedStatus() !== 'all' ||
+      this.onlyCompatibleSize()
   );
 
   protected readonly filteredGarments = computed(() =>
@@ -691,6 +751,8 @@ export class CatalogPanelComponent {
       category: this.selectedCategory(),
       season: this.selectedSeason(),
       status: this.selectedStatus(),
+      onlyCompatibleSize: this.onlyCompatibleSize(),
+      sizeProfile: this.helper.sizeProfile(),
     })
   );
 
@@ -734,6 +796,7 @@ export class CatalogPanelComponent {
   protected resetSecondaryFilters(): void {
     this.selectedSeason.set('all');
     this.selectedStatus.set('all');
+    this.onlyCompatibleSize.set(false);
   }
 
   protected clearAllFilters(): void {

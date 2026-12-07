@@ -148,6 +148,19 @@ import {
             </div>
           </div>
 
+          <!-- Talle (HU 6.3) -->
+          <div class="field-group">
+            <label for="garment-size">Talle (opcional)</label>
+            <input
+              id="garment-size"
+              type="text"
+              name="size"
+              [ngModel]="size()"
+              (ngModelChange)="size.set($event)"
+              placeholder="Ej: S, M, L, XL, 42, 9.5 US..."
+            />
+          </div>
+
           <!-- Temporada y Estado -->
           <div class="two-col">
             <div class="field-group">
@@ -657,6 +670,7 @@ export class GarmentFormModalComponent implements OnInit {
   protected readonly colorHex = signal('#111827');
   protected readonly season = signal<GarmentSeason>('all_year');
   protected readonly status = signal<GarmentStatus>('available');
+  protected readonly size = signal('');
   protected readonly imageUrl = signal('');
   protected readonly purchaseUrl = signal('');
   protected readonly price = signal<number>(0);
@@ -693,6 +707,7 @@ export class GarmentFormModalComponent implements OnInit {
       this.colorHex.set(existing.color_hex || '#64748B');
       this.season.set(existing.season);
       this.status.set(existing.status);
+      this.size.set(existing.size || '');
       this.imageUrl.set(existing.image_url || '');
       this.purchaseUrl.set(existing.purchase_url || '');
       this.price.set(existing.price || 0);
@@ -708,6 +723,7 @@ export class GarmentFormModalComponent implements OnInit {
       this.colorHex.set(draft.color_hex || '#111827');
       this.season.set(draft.season);
       this.status.set(draft.status ?? (this.wishlistMode() ? 'wishlist' : 'available'));
+      this.size.set(draft.size || '');
       this.imageUrl.set(draft.image_url || '');
       this.purchaseUrl.set(draft.purchase_url || '');
       this.price.set(draft.price || 0);
@@ -732,6 +748,7 @@ export class GarmentFormModalComponent implements OnInit {
       color_hex: this.colorHex(),
       season: this.season(),
       status: this.status(),
+      size: this.size(),
       image_url: this.imageUrl(),
       purchase_url: this.purchaseUrl(),
       price: Math.max(0, Number(this.price()) || 0),
@@ -803,6 +820,7 @@ export class GarmentFormModalComponent implements OnInit {
       color_hex: this.colorHex() || '#64748B',
       season: this.season(),
       status: this.status(),
+      size: this.size().trim(),
       image_url: this.imageUrl().trim(),
       purchase_url: this.purchaseUrl().trim(),
       price: Math.max(0, Number(this.price()) || 0),

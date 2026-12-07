@@ -7,6 +7,7 @@ import {
   GroupedOutfitSlots,
   Outfit,
   OutfitItem,
+  SizeProfile,
 } from './wardrobe.model';
 
 export interface GarmentFilterCriteria {
@@ -15,6 +16,24 @@ export interface GarmentFilterCriteria {
   season?: GarmentSeason | 'all';
   color?: string;
   status?: GarmentStatus | 'all';
+  onlyCompatibleSize?: boolean;
+  sizeProfile?: SizeProfile | null;
+}
+
+export function isGarmentSizeCompatible(
+  garment: Garment,
+  profile: SizeProfile | null | undefined
+): boolean {
+  if (!profile) return true;
+  const gSize = (garment.size ?? '').trim().toLowerCase();
+  if (!gSize) return false;
+  let target = '';
+  if (garment.category === 'top') target = (profile.top_size ?? '').trim().toLowerCase();
+  else if (garment.category === 'bottom') target = (profile.bottom_size ?? '').trim().toLowerCase();
+  else if (garment.category === 'footwear') target = (profile.footwear_size ?? '').trim().toLowerCase();
+  else return true; // Accesorios suelen ser talle único
+  if (!target) return false;
+  return gSize === target;
 }
 
 export function filterGarments(
@@ -26,6 +45,7 @@ export function filterGarments(
   const category = criteria.category ?? 'all';
   const season = criteria.season ?? 'all';
   const status = criteria.status ?? 'all';
+  const onlyCompatibleSize = !!criteria.onlyCompatibleSize;
 
   return garments.filter((g) => {
     if (category !== 'all' && g.category !== category) {
@@ -37,11 +57,14 @@ export function filterGarments(
     if (status !== 'all' && g.status !== status) {
       return false;
     }
+    if (onlyCompatibleSize && !isGarmentSizeCompatible(g, criteria.sizeProfile)) {
+      return false;
+    }
     if (color && !g.color_name.toLowerCase().includes(color)) {
       return false;
     }
     if (query) {
-      const haystack = `${g.name} ${g.color_name} ${g.notes ?? ''}`.toLowerCase();
+      const haystack = `${g.name} ${g.color_name} ${g.size ?? ''} ${g.notes ?? ''}`.toLowerCase();
       if (!haystack.includes(query)) {
         return false;
       }

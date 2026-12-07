@@ -13,9 +13,11 @@ import {
   Outfit,
   OutfitSchedule,
   ScheduleStatus,
+  SizeProfile,
   UpsertGarmentDto,
   UpsertOutfitDto,
   UpsertScheduleDto,
+  UpsertSizeProfileDto,
   WardrobeSummary,
 } from './wardrobe.model';
 
@@ -30,6 +32,7 @@ export class WardrobeHelper {
   public readonly weekMonday = signal<string>(getMondayOfWeek(new Date()));
   public readonly weekSchedules = signal<OutfitSchedule[]>([]);
   public readonly summary = signal<WardrobeSummary | null>(null);
+  public readonly sizeProfile = signal<SizeProfile | null>(null);
 
   public readonly loading = signal<boolean>(false);
   public readonly saving = signal<boolean>(false);
@@ -111,16 +114,18 @@ export class WardrobeHelper {
     try {
       const from = this.weekMonday();
       const to = shiftDateDays(from, 6);
-      const [garments, outfits, schedResp, summary] = await Promise.all([
+      const [garments, outfits, schedResp, summary, sizeProfile] = await Promise.all([
         firstValueFrom(this.http.listGarments()),
         firstValueFrom(this.http.listOutfits()),
         firstValueFrom(this.http.listSchedules(from, to)),
         firstValueFrom(this.http.getSummary()),
+        firstValueFrom(this.http.getSizeProfile()),
       ]);
       this.garments.set(garments);
       this.outfits.set(outfits);
       this.weekSchedules.set(schedResp?.schedules ?? []);
       this.summary.set(summary);
+      this.sizeProfile.set(sizeProfile);
       this.initialized = true;
     } catch {
       this.error.set('No se pudo cargar el Ropero Virtual.');
@@ -330,6 +335,18 @@ export class WardrobeHelper {
     this.weekSchedules.update((list) => list.filter((s) => s.planned_date !== plannedDate));
     await this.refreshSummary();
     this.showToast('Planificación quitada del calendario');
+  }
+
+  public async saveSizeProfile(dto: UpsertSizeProfileDto): Promise<SizeProfile> {
+    this.saving.set(true);
+    try {
+      const saved = await firstValueFrom(this.http.updateSizeProfile(dto));
+      this.sizeProfile.set(saved);
+      this.showToast('Talles y medidas guardados');
+      return saved;
+    } finally {
+      this.saving.set(false);
+    }
   }
 
   public showToast(message: string): void {

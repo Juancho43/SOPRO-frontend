@@ -114,6 +114,7 @@ export interface Garment {
   color_hex: string;
   season: GarmentSeason;
   status: GarmentStatus;
+  size: string;
   image_url: string;
   purchase_url: string;
   price: number;
@@ -129,6 +130,7 @@ export interface UpsertGarmentDto {
   color_hex: string;
   season: GarmentSeason;
   status?: GarmentStatus;
+  size?: string;
   image_url: string;
   purchase_url?: string;
   price?: number;
@@ -211,6 +213,33 @@ export interface TodayScheduleResponse {
 export interface UploadImageResponse {
   image_url: string;
 }
+
+export interface SizeProfile {
+  user_id: string;
+  configured: boolean;
+  top_size: string;
+  bottom_size: string;
+  footwear_size: string;
+  chest_cm: number | null;
+  waist_cm: number | null;
+  hips_cm: number | null;
+  foot_length_cm: number | null;
+  fit_notes: string;
+  updated_at: string;
+}
+
+export interface UpsertSizeProfileDto {
+  top_size: string;
+  bottom_size: string;
+  footwear_size: string;
+  chest_cm?: number | null;
+  waist_cm?: number | null;
+  hips_cm?: number | null;
+  foot_length_cm?: number | null;
+  fit_notes?: string;
+}
+
+export const STANDARD_TOP_SIZES: readonly string[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
 export interface GroupedOutfitSlots {
   top: OutfitItem[];

@@ -11,11 +11,13 @@ import {
   OutfitsListResponse,
   SchedulesListResponse,
   ScheduleStatus,
+  SizeProfile,
   TodayScheduleResponse,
   UploadImageResponse,
   UpsertGarmentDto,
   UpsertOutfitDto,
   UpsertScheduleDto,
+  UpsertSizeProfileDto,
   WardrobeSummary,
 } from './wardrobe.model';
 
@@ -28,6 +30,15 @@ export class WardrobeHttp {
 
   getSummary(): Observable<WardrobeSummary> {
     return this.http.get<WardrobeSummary>(`${this.baseUrl}/summary`);
+  }
+
+  // --- HU 6.3: Talles y Medidas Corporales ---
+  getSizeProfile(): Observable<SizeProfile> {
+    return this.http.get<SizeProfile>(`${this.baseUrl}/sizes`);
+  }
+
+  updateSizeProfile(dto: UpsertSizeProfileDto): Observable<SizeProfile> {
+    return this.http.put<SizeProfile>(`${this.baseUrl}/sizes`, dto);
   }
 
   // --- HU 6.1: Prendas ---
