@@ -100,12 +100,22 @@ import {
       }
 
       <!-- Chips interactivos por categoría -->
-      <div class="category-chips" role="tablist" aria-label="Filtrar por categoría">
+      <div
+        class="category-chips"
+        [class.dragging]="isDraggingChips()"
+        role="tablist"
+        aria-label="Filtrar por categoría"
+        (mousedown)="onChipsMouseDown($event)"
+        (mousemove)="onChipsMouseMove($event)"
+        (mouseup)="onChipsMouseUp()"
+        (mouseleave)="onChipsMouseUp()"
+        (wheel)="onChipsWheel($event)"
+      >
         <button
           type="button"
           class="cat-chip"
           [class.active]="selectedCategory() === 'all'"
-          (click)="selectedCategory.set('all')"
+          (click)="selectCategory('all')"
         >
           @if (selectedCategory() === 'all') {
             <span class="material-symbols-outlined">check</span>
@@ -118,7 +128,7 @@ import {
             type="button"
             class="cat-chip"
             [class.active]="selectedCategory() === cat.id"
-            (click)="selectedCategory.set(cat.id)"
+            (click)="selectCategory(cat.id)"
           >
             <span class="material-symbols-outlined">{{ cat.icon }}</span>
             <span>{{ cat.label }} ({{ helper.categoryCounts()[cat.id] }})</span>
@@ -380,6 +390,12 @@ import {
       overflow-x: auto;
       padding-bottom: 2px;
       scrollbar-width: none;
+      cursor: grab;
+      user-select: none;
+
+      &.dragging {
+        cursor: grabbing;
+      }
 
       &::-webkit-scrollbar {
         display: none;
@@ -682,6 +698,12 @@ export class CatalogPanelComponent {
 
   protected readonly modalOpen = signal(false);
   protected readonly editingGarment = signal<Garment | null>(null);
+  protected readonly isDraggingChips = signal(false);
+
+  private chipsPointerDown = false;
+  private chipsDragged = false;
+  private chipsStartX = 0;
+  private chipsStartScrollLeft = 0;
 
   protected readonly hasSecondaryFilters = computed(
     () => this.selectedSeason() !== 'all' || this.selectedStatus() !== 'all'
@@ -742,5 +764,49 @@ export class CatalogPanelComponent {
     this.searchQuery.set('');
     this.selectedCategory.set('all');
     this.resetSecondaryFilters();
+  }
+
+  protected selectCategory(category: GarmentCategory | 'all'): void {
+    if (this.chipsDragged) {
+      this.chipsDragged = false;
+      return;
+    }
+    this.selectedCategory.set(category);
+  }
+
+  protected onChipsMouseDown(event: MouseEvent): void {
+    if (event.button !== 0) return;
+    const el = event.currentTarget as HTMLElement;
+    this.chipsPointerDown = true;
+    this.chipsDragged = false;
+    this.chipsStartX = event.pageX - el.offsetLeft;
+    this.chipsStartScrollLeft = el.scrollLeft;
+    this.isDraggingChips.set(true);
+  }
+
+  protected onChipsMouseMove(event: MouseEvent): void {
+    if (!this.chipsPointerDown) return;
+    const el = event.currentTarget as HTMLElement;
+    const x = event.pageX - el.offsetLeft;
+    const walk = x - this.chipsStartX;
+    if (Math.abs(walk) > 5) {
+      this.chipsDragged = true;
+      event.preventDefault();
+    }
+    el.scrollLeft = this.chipsStartScrollLeft - walk;
+  }
+
+  protected onChipsMouseUp(): void {
+    this.chipsPointerDown = false;
+    this.isDraggingChips.set(false);
+  }
+
+  protected onChipsWheel(event: WheelEvent): void {
+    const el = event.currentTarget as HTMLElement;
+    if (el.scrollWidth <= el.clientWidth) return;
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      event.preventDefault();
+      el.scrollLeft += event.deltaY;
+    }
   }
 }
