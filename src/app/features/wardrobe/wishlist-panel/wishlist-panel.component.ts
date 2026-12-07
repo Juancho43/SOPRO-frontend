@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { WardrobeCategoryChipsComponent } from '../category-chips/category-chips.component';
 import { GarmentFormModalComponent } from '../garment-form-modal/garment-form-modal.component';
 import { filterGarments, resolveGarmentImageUrl } from '../logic/wardrobe-engine';
 import { WardrobeHelper } from '../logic/wardrobe-helper';
@@ -13,7 +14,7 @@ import {
 
 @Component({
   selector: 'app-wishlist-panel',
-  imports: [CurrencyPipe, GarmentFormModalComponent],
+  imports: [CurrencyPipe, GarmentFormModalComponent, WardrobeCategoryChipsComponent],
   template: `
     <div class="wishlist-container">
       <!-- Resumen de presupuesto estimado -->
@@ -28,28 +29,14 @@ import {
         </div>
       </section>
 
-      <!-- Filtros por categoría -->
-      <div class="category-chips">
-        <button
-          type="button"
-          class="cat-chip"
-          [class.active]="selectedCategory() === 'all'"
-          (click)="selectedCategory.set('all')"
-        >
-          Todos ({{ helper.wishlistGarments().length }})
-        </button>
-        @for (cat of categories; track cat.id) {
-          <button
-            type="button"
-            class="cat-chip"
-            [class.active]="selectedCategory() === cat.id"
-            (click)="selectedCategory.set(cat.id)"
-          >
-            <span class="material-symbols-outlined">{{ cat.icon }}</span>
-            <span>{{ cat.label }} ({{ helper.wishlistCategoryCounts()[cat.id] }})</span>
-          </button>
-        }
-      </div>
+      <!-- Filtros por categoría (reutilizado con arrastre y rueda de mouse) -->
+      <app-wardrobe-category-chips
+        [selected]="selectedCategory()"
+        [counts]="helper.wishlistCategoryCounts()"
+        [totalCount]="helper.wishlistGarments().length"
+        allLabel="Todos"
+        (selectedChange)="selectedCategory.set($event)"
+      />
 
       @if (filteredWishlist().length === 0) {
         <div class="empty-state">

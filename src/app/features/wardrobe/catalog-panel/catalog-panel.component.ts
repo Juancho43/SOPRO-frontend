@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { WardrobeCategoryChipsComponent } from '../category-chips/category-chips.component';
 import { GarmentFormModalComponent } from '../garment-form-modal/garment-form-modal.component';
 import { filterGarments, resolveGarmentImageUrl } from '../logic/wardrobe-engine';
 import { WardrobeHelper } from '../logic/wardrobe-helper';
@@ -16,7 +17,7 @@ import {
 
 @Component({
   selector: 'app-catalog-panel',
-  imports: [FormsModule, GarmentFormModalComponent],
+  imports: [FormsModule, GarmentFormModalComponent, WardrobeCategoryChipsComponent],
   template: `
     <div class="catalog-container">
       <!-- Barra de búsqueda y botón Filtros -->
@@ -99,42 +100,14 @@ import {
         </div>
       }
 
-      <!-- Chips interactivos por categoría -->
-      <div
-        class="category-chips"
-        [class.dragging]="isDraggingChips()"
-        role="tablist"
-        aria-label="Filtrar por categoría"
-        (mousedown)="onChipsMouseDown($event)"
-        (mousemove)="onChipsMouseMove($event)"
-        (mouseup)="onChipsMouseUp()"
-        (mouseleave)="onChipsMouseUp()"
-        (wheel)="onChipsWheel($event)"
-      >
-        <button
-          type="button"
-          class="cat-chip"
-          [class.active]="selectedCategory() === 'all'"
-          (click)="selectCategory('all')"
-        >
-          @if (selectedCategory() === 'all') {
-            <span class="material-symbols-outlined">check</span>
-          }
-          <span>Todas ({{ helper.ownedGarments().length }})</span>
-        </button>
-
-        @for (cat of categories; track cat.id) {
-          <button
-            type="button"
-            class="cat-chip"
-            [class.active]="selectedCategory() === cat.id"
-            (click)="selectCategory(cat.id)"
-          >
-            <span class="material-symbols-outlined">{{ cat.icon }}</span>
-            <span>{{ cat.label }} ({{ helper.categoryCounts()[cat.id] }})</span>
-          </button>
-        }
-      </div>
+      <!-- Chips interactivos por categoría (arrastre + rueda de mouse) -->
+      <app-wardrobe-category-chips
+        [selected]="selectedCategory()"
+        [counts]="helper.categoryCounts()"
+        [totalCount]="helper.ownedGarments().length"
+        allLabel="Todas"
+        (selectedChange)="selectedCategory.set($event)"
+      />
 
       <!-- Contador -->
       <div class="results-meta">
