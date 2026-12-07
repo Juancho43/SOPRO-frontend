@@ -120,7 +120,7 @@ import {
           @if (selectedCategory() === 'all') {
             <span class="material-symbols-outlined">check</span>
           }
-          <span>Todas ({{ helper.garments().length }})</span>
+          <span>Todas ({{ helper.ownedGarments().length }})</span>
         </button>
 
         @for (cat of categories; track cat.id) {
@@ -138,16 +138,16 @@ import {
 
       <!-- Contador -->
       <div class="results-meta">
-        <span>Mostrando {{ filteredGarments().length }} de {{ helper.garments().length }} prendas</span>
+        <span>Mostrando {{ filteredGarments().length }} de {{ helper.ownedGarments().length }} prendas</span>
       </div>
 
       <!-- Grilla responsive -->
-      @if (helper.loading() && helper.garments().length === 0) {
+      @if (helper.loading() && helper.ownedGarments().length === 0) {
         <div class="empty-state">
           <span class="material-symbols-outlined spin">progress_activity</span>
           <p>Cargando tu ropero...</p>
         </div>
-      } @else if (helper.garments().length === 0) {
+      } @else if (helper.ownedGarments().length === 0) {
         <div class="empty-state">
           <span class="material-symbols-outlined hero-icon">checkroom</span>
           <h3>Tu Ropero Virtual está vacío</h3>
@@ -713,7 +713,7 @@ export class CatalogPanelComponent {
   );
 
   protected readonly filteredGarments = computed(() =>
-    filterGarments(this.helper.garments(), {
+    filterGarments(this.helper.ownedGarments(), {
       query: this.searchQuery(),
       category: this.selectedCategory(),
       season: this.selectedSeason(),

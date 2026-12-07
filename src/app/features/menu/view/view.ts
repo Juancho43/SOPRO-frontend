@@ -36,6 +36,11 @@ export class View {
       label: 'Calendario Semanal',
       icon: 'calendar_month',
     },
+    {
+      id: 'wishlist',
+      label: 'Lista de Deseados',
+      icon: 'shopping_bag',
+    },
   ];
 
   public gymActions: SplitButtonAction[] = [
@@ -147,6 +152,8 @@ export class View {
       this.router.navigate(['/wardrobe/studio']);
     } else if (action.id === 'calendar') {
       this.router.navigate(['/wardrobe/calendar']);
+    } else if (action.id === 'wishlist') {
+      this.router.navigate(['/wardrobe/wishlist']);
     } else {
       this.router.navigate(['/wardrobe/catalog']);
     }

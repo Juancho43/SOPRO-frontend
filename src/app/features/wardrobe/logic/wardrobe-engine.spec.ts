@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   countGarmentsByCategory,
   filterGarments,
+  filterOutfits,
   generateSmartCombination,
   getMondayOfWeek,
   getWeekDays,
   groupOutfitItemsByZone,
   outfitHasLaundryGarments,
+  outfitHasWishlistGarments,
+  outfitWishlistTotal,
 } from './wardrobe-engine';
 import { Garment, Outfit } from './wardrobe.model';
 
@@ -21,6 +24,8 @@ function makeGarment(overrides: Partial<Garment>): Garment {
     season: overrides.season ?? 'all_year',
     status: overrides.status ?? 'available',
     image_url: overrides.image_url ?? '',
+    purchase_url: overrides.purchase_url ?? '',
+    price: overrides.price ?? 0,
     notes: overrides.notes ?? '',
     created_at: '2026-12-07T00:00:00Z',
     updated_at: '2026-12-07T00:00:00Z',
@@ -106,5 +111,46 @@ describe('wardrobe-engine', () => {
     expect(week[0].isToday).toBe(true);
     expect(week[6].dateStr).toBe('2026-12-13');
     expect(week[6].dayShort).toBe('Dom');
+  });
+
+  it('filtra outfits por nombre, prenda y categoría (HU 6.4) y calcula costo de deseados (HU 6.5)', () => {
+    const wishTop = makeGarment({
+      id: 'w1',
+      name: 'Bomber Deseada',
+      category: 'top',
+      status: 'wishlist',
+      price: 55000,
+      purchase_url: 'https://shop.test/bomber',
+    });
+    const outfits: Outfit[] = [
+      {
+        id: 'o1',
+        user_id: 'u1',
+        name: 'Formal Trabajo',
+        season: 'all_year',
+        notes: '',
+        items: [
+          { garment_id: 't2', layer_order: 0, garment: sampleGarments[1] },
+          { garment_id: 'b1', layer_order: 1, garment: sampleGarments[4] },
+        ],
+        created_at: '',
+        updated_at: '',
+      },
+      {
+        id: 'o2',
+        user_id: 'u1',
+        name: 'Look Deseado',
+        season: 'autumn',
+        notes: '',
+        items: [{ garment_id: 'w1', layer_order: 0, garment: wishTop }],
+        created_at: '',
+        updated_at: '',
+      },
+    ];
+
+    expect(filterOutfits(outfits, { query: 'oxford' }).map((o) => o.id)).toEqual(['o1']);
+    expect(filterOutfits(outfits, { category: 'bottom' }).map((o) => o.id)).toEqual(['o1']);
+    expect(outfitHasWishlistGarments(outfits[1])).toBe(true);
+    expect(outfitWishlistTotal(outfits[1])).toBe(55000);
   });
 });

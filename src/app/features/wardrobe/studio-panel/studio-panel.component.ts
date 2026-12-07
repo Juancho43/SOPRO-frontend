@@ -1,9 +1,13 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
+  filterOutfits,
   generateSmartCombination,
   outfitHasLaundryGarments,
+  outfitHasWishlistGarments,
+  outfitWishlistTotal,
   resolveGarmentImageUrl,
 } from '../logic/wardrobe-engine';
 import { WardrobeHelper } from '../logic/wardrobe-helper';
@@ -21,7 +25,7 @@ import {
 
 @Component({
   selector: 'app-studio-panel',
-  imports: [FormsModule],
+  imports: [CurrencyPipe, FormsModule],
   template: `
     <div class="studio-layout">
       <!-- COLUMNA IZQUIERDA: LIENZO DE OUTFIT -->
@@ -295,17 +299,27 @@ import {
             <span class="picker-meta">
               {{ activeCategoryMeta().label }}
               @if (activeCategoryMeta().allowsMultiple) {
-                · Selección múltiple
+                · Múltiple
               }
             </span>
-            <label class="laundry-toggle">
-              <input
-                type="checkbox"
-                [ngModel]="showLaundryInPicker()"
-                (ngModelChange)="showLaundryInPicker.set($event)"
-              />
-              <span>Mostrar en lavado</span>
-            </label>
+            <div class="picker-toggles">
+              <label class="laundry-toggle">
+                <input
+                  type="checkbox"
+                  [ngModel]="includeWishlistInPicker()"
+                  (ngModelChange)="includeWishlistInPicker.set($event)"
+                />
+                <span>Deseados</span>
+              </label>
+              <label class="laundry-toggle">
+                <input
+                  type="checkbox"
+                  [ngModel]="showLaundryInPicker()"
+                  (ngModelChange)="showLaundryInPicker.set($event)"
+                />
+                <span>En lavado</span>
+              </label>
+            </div>
           </div>
 
           @if (pickerGarments().length === 0) {
@@ -345,6 +359,8 @@ import {
 
                     @if (item.status === 'laundry') {
                       <span class="laundry-tag">En lavado</span>
+                    } @else if (item.status === 'wishlist') {
+                      <span class="wishlist-tag">Deseado</span>
                     }
                   </div>
                   <div class="picker-info">
@@ -357,19 +373,130 @@ import {
           }
         </section>
 
-        <!-- OUTFITS GUARDADOS -->
+        <!-- OUTFITS GUARDADOS (HU 6.4: Tarjetas / Lista + Buscador + Filtros por categoría) -->
         <section class="saved-card">
           <header class="saved-header">
-            <h3>Outfits guardados ({{ helper.outfits().length }})</h3>
+            <h3>Outfits guardados ({{ filteredOutfits().length }})</h3>
+            <div class="view-toggle" role="group" aria-label="Modo de visualización de outfits">
+              <button
+                type="button"
+                [class.active]="outfitsViewMode() === 'cards'"
+                (click)="outfitsViewMode.set('cards')"
+                title="Vista tarjetas"
+              >
+                <span class="material-symbols-outlined">grid_view</span>
+              </button>
+              <button
+                type="button"
+                [class.active]="outfitsViewMode() === 'list'"
+                (click)="outfitsViewMode.set('list')"
+                title="Vista lista"
+              >
+                <span class="material-symbols-outlined">format_list_bulleted</span>
+              </button>
+            </div>
           </header>
+
+          @if (helper.outfits().length > 0) {
+            <div class="outfits-search">
+              <span class="material-symbols-outlined">search</span>
+              <input
+                type="search"
+                [ngModel]="outfitSearchQuery()"
+                (ngModelChange)="outfitSearchQuery.set($event)"
+                placeholder="Buscar outfits por nombre o prenda..."
+                aria-label="Buscar outfits"
+              />
+            </div>
+
+            <div class="outfits-cat-chips">
+              <button
+                type="button"
+                [class.active]="outfitFilterCategory() === 'all'"
+                (click)="outfitFilterCategory.set('all')"
+              >
+                Todos
+              </button>
+              @for (cat of categories; track cat.id) {
+                <button
+                  type="button"
+                  [class.active]="outfitFilterCategory() === cat.id"
+                  (click)="outfitFilterCategory.set(cat.id)"
+                >
+                  {{ cat.label }}
+                </button>
+              }
+            </div>
+          }
 
           @if (helper.outfits().length === 0) {
             <p class="saved-empty">
               Todavía no guardaste ningún outfit. Combiná tus prendas en el lienzo y dale un nombre.
             </p>
+          } @else if (filteredOutfits().length === 0) {
+            <p class="saved-empty">No hay outfits que coincidan con la búsqueda o filtro.</p>
+          } @else if (outfitsViewMode() === 'list') {
+            <div class="saved-list-mode">
+              @for (outfit of filteredOutfits(); track outfit.id) {
+                <article class="outfit-list-row">
+                  <div class="list-row-head">
+                    <div class="saved-title-row">
+                      <strong>{{ outfit.name }}</strong>
+                      @if (hasWishlist(outfit)) {
+                        <span class="wish-badge">
+                          Deseado
+                          @if (wishlistTotal(outfit) > 0) {
+                            · {{ wishlistTotal(outfit) | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}
+                          }
+                        </span>
+                      }
+                      @if (hasLaundry(outfit)) {
+                        <span class="warn-badge">En lavado</span>
+                      }
+                    </div>
+                    <span class="saved-meta">{{ seasonLabel(outfit.season) }}</span>
+                  </div>
+
+                  <ul class="garments-bullet-list">
+                    @for (it of outfit.items; track it.garment_id) {
+                      @if (it.garment; as g) {
+                        <li>
+                          <span class="material-symbols-outlined">{{ categoryIcon(g.category) }}</span>
+                          <span>{{ g.name }}</span>
+                          @if (g.status === 'wishlist') {
+                            <span class="inline-tag wish">Deseado</span>
+                          } @else if (g.status === 'laundry') {
+                            <span class="inline-tag laundry">Lavado</span>
+                          }
+                        </li>
+                      }
+                    }
+                  </ul>
+
+                  <div class="saved-actions">
+                    <button type="button" class="btn-mini primary" (click)="loadOutfit(outfit)">
+                      <span class="material-symbols-outlined">edit</span>
+                      <span>Cargar</span>
+                    </button>
+                    <button type="button" class="btn-mini" (click)="planOutfit(outfit)">
+                      <span class="material-symbols-outlined">event</span>
+                      <span>Planificar</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-mini icon danger"
+                      (click)="deleteOutfit(outfit)"
+                      title="Eliminar outfit"
+                    >
+                      <span class="material-symbols-outlined">delete</span>
+                    </button>
+                  </div>
+                </article>
+              }
+            </div>
           } @else {
             <div class="saved-list">
-              @for (outfit of helper.outfits(); track outfit.id) {
+              @for (outfit of filteredOutfits(); track outfit.id) {
                 <article class="saved-outfit-row">
                   <div class="collage-2x2">
                     @for (thumb of collageThumbs(outfit); track $index) {
@@ -386,6 +513,9 @@ import {
                   <div class="saved-info">
                     <div class="saved-title-row">
                       <strong>{{ outfit.name }}</strong>
+                      @if (hasWishlist(outfit)) {
+                        <span class="wish-badge">Deseado</span>
+                      }
                       @if (hasLaundry(outfit)) {
                         <span class="warn-badge" title="Contiene prendas actualmente en lavado">
                           En lavado
@@ -912,6 +1042,12 @@ import {
       color: var(--md-sys-color-on-surface-variant);
     }
 
+    .picker-toggles {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .laundry-toggle {
       display: inline-flex;
       align-items: center;
@@ -984,7 +1120,8 @@ import {
       }
     }
 
-    .laundry-tag {
+    .laundry-tag,
+    .wishlist-tag {
       position: absolute;
       bottom: 6px;
       left: 6px;
@@ -994,6 +1131,11 @@ import {
       color: #ffedd5;
       font-size: 0.64rem;
       font-weight: 700;
+    }
+
+    .wishlist-tag {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
     }
 
     .picker-info {
@@ -1040,10 +1182,173 @@ import {
     }
 
     /* SAVED OUTFITS */
-    .saved-header h3 {
+    .saved-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+
+      h3 {
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 800;
+      }
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+
+      button {
+        border: 0;
+        width: 30px;
+        height: 28px;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+
+        .material-symbols-outlined {
+          font-size: 17px;
+        }
+
+        &.active {
+          background: var(--md-sys-color-secondary-container);
+          color: var(--md-sys-color-on-secondary-container);
+        }
+      }
+    }
+
+    .outfits-search {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 19px;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+
+      .material-symbols-outlined {
+        font-size: 18px;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        color: var(--md-sys-color-on-surface);
+        font-size: 0.82rem;
+        outline: none;
+      }
+    }
+
+    .outfits-cat-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      button {
+        flex-shrink: 0;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: 999px;
+        padding: 4px 10px;
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &.active {
+          border-color: var(--md-sys-color-primary);
+          background: var(--md-sys-color-primary-container);
+          color: var(--md-sys-color-on-primary-container);
+        }
+      }
+    }
+
+    .saved-list-mode {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .outfit-list-row {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .garments-bullet-list {
       margin: 0;
-      font-size: 0.96rem;
-      font-weight: 800;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        color: var(--md-sys-color-on-surface);
+
+        .material-symbols-outlined {
+          font-size: 15px;
+          color: var(--md-sys-color-primary);
+        }
+      }
+    }
+
+    .inline-tag {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 700;
+
+      &.wish {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+      }
+
+      &.laundry {
+        background: var(--md-sys-color-tertiary-container);
+        color: var(--md-sys-color-on-tertiary-container);
+      }
+    }
+
+    .wish-badge {
+      flex-shrink: 0;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
     }
 
     .saved-empty {
@@ -1182,6 +1487,19 @@ export class StudioPanelComponent {
 
   protected readonly activeCategory = signal<GarmentCategory>('top');
   protected readonly showLaundryInPicker = signal(false);
+  protected readonly includeWishlistInPicker = signal(true);
+
+  // HU 6.4: Vista de outfits guardados (Tarjetas / Lista) + Buscador y filtro
+  protected readonly outfitsViewMode = signal<'cards' | 'list'>('cards');
+  protected readonly outfitSearchQuery = signal('');
+  protected readonly outfitFilterCategory = signal<GarmentCategory | 'all'>('all');
+
+  protected readonly filteredOutfits = computed(() =>
+    filterOutfits(this.helper.outfits(), {
+      query: this.outfitSearchQuery(),
+      category: this.outfitFilterCategory(),
+    })
+  );
 
   // Estado del lienzo
   protected readonly topLayers = signal<Garment[]>([]);
@@ -1210,9 +1528,14 @@ export class StudioPanelComponent {
   protected readonly pickerGarments = computed(() => {
     const cat = this.activeCategory();
     const includeLaundry = this.showLaundryInPicker();
-    return this.helper
-      .garments()
-      .filter((g) => g.category === cat && (includeLaundry || g.status === 'available'));
+    const includeWishlist = this.includeWishlistInPicker();
+    return this.helper.garments().filter((g) => {
+      if (g.category !== cat) return false;
+      if (g.status === 'available') return true;
+      if (g.status === 'laundry') return includeLaundry;
+      if (g.status === 'wishlist') return includeWishlist;
+      return false;
+    });
   });
 
   constructor() {
@@ -1223,6 +1546,30 @@ export class StudioPanelComponent {
         this.helper.studioOutfitToLoad.set(null);
       }
     });
+
+    effect(() => {
+      const wishItem = this.helper.studioGarmentToAdd();
+      if (wishItem) {
+        this.includeWishlistInPicker.set(true);
+        this.activeCategory.set(wishItem.category);
+        if (!this.isGarmentSelected(wishItem)) {
+          this.toggleGarment(wishItem);
+        }
+        this.helper.studioGarmentToAdd.set(null);
+      }
+    });
+  }
+
+  protected categoryIcon(cat: GarmentCategory): string {
+    return WARDROBE_CATEGORY_MAP[cat]?.icon ?? 'checkroom';
+  }
+
+  protected hasWishlist(outfit: Outfit): boolean {
+    return outfitHasWishlistGarments(outfit);
+  }
+
+  protected wishlistTotal(outfit: Outfit): number {
+    return outfitWishlistTotal(outfit);
   }
 
   protected imgSrc(url: string): string {

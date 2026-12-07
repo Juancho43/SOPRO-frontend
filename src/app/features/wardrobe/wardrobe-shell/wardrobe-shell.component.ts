@@ -18,6 +18,7 @@ import { WardrobeHelper } from '../logic/wardrobe-helper';
         <mat-tab label="Catálogo" />
         <mat-tab label="Vestidor" />
         <mat-tab label="Calendario" />
+        <mat-tab label="Deseados" />
       </mat-tab-group>
     </nav>
 
@@ -168,7 +169,7 @@ export class WardrobeShellComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   protected readonly helper = inject(WardrobeHelper);
 
-  private readonly childRoutes = ['catalog', 'studio', 'calendar'] as const;
+  private readonly childRoutes = ['catalog', 'studio', 'calendar', 'wishlist'] as const;
 
   protected readonly activeTabIndex: Signal<number> = toSignal(
     this.router.events.pipe(
@@ -186,6 +187,7 @@ export class WardrobeShellComponent implements OnInit {
   private getTabIndex(url: string): number {
     if (url.includes('/wardrobe/studio')) return 1;
     if (url.includes('/wardrobe/calendar')) return 2;
+    if (url.includes('/wardrobe/wishlist')) return 3;
     return 0;
   }
 

@@ -171,6 +171,49 @@ export function outfitHasLaundryGarments(outfit: Outfit | null | undefined): boo
   return outfit.items.some((item) => item.garment?.status === 'laundry');
 }
 
+export function outfitHasWishlistGarments(outfit: Outfit | null | undefined): boolean {
+  if (!outfit?.items?.length) return false;
+  return outfit.items.some((item) => item.garment?.status === 'wishlist');
+}
+
+export function outfitWishlistTotal(outfit: Outfit | null | undefined): number {
+  if (!outfit?.items?.length) return 0;
+  return outfit.items.reduce((sum, item) => {
+    if (item.garment?.status === 'wishlist') {
+      return sum + (item.garment.price || 0);
+    }
+    return sum;
+  }, 0);
+}
+
+export interface OutfitFilterCriteria {
+  query?: string;
+  category?: GarmentCategory | 'all';
+}
+
+export function filterOutfits(
+  outfits: readonly Outfit[],
+  criteria: OutfitFilterCriteria
+): Outfit[] {
+  const query = (criteria.query ?? '').trim().toLowerCase();
+  const category = criteria.category ?? 'all';
+
+  return outfits.filter((outfit) => {
+    if (category !== 'all') {
+      const hasCategory = outfit.items.some((item) => item.garment?.category === category);
+      if (!hasCategory) return false;
+    }
+    if (query) {
+      const nameMatch = outfit.name.toLowerCase().includes(query);
+      const garmentMatch = outfit.items.some((item) =>
+        (item.garment?.name ?? '').toLowerCase().includes(query)
+      );
+      if (!nameMatch && !garmentMatch) return false;
+    }
+    return true;
+  });
+}
+
 export function resolveGarmentImageUrl(rawUrl: string | null | undefined): string {
   const url = (rawUrl ?? '').trim();
   if (!url) return '';

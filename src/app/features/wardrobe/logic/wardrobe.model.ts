@@ -1,7 +1,7 @@
 export type GarmentCategory = 'top' | 'bottom' | 'accessories' | 'footwear';
 
 export type GarmentSeason = 'summer' | 'autumn' | 'winter' | 'spring' | 'all_year';
-export type GarmentStatus = 'available' | 'laundry';
+export type GarmentStatus = 'available' | 'laundry' | 'wishlist';
 export type ScheduleStatus = 'planned' | 'worn';
 export type BodyZone = 'top' | 'bottom' | 'accessories' | 'footwear';
 
@@ -115,6 +115,8 @@ export interface Garment {
   season: GarmentSeason;
   status: GarmentStatus;
   image_url: string;
+  purchase_url: string;
+  price: number;
   notes: string;
   created_at: string;
   updated_at: string;
@@ -128,6 +130,8 @@ export interface UpsertGarmentDto {
   season: GarmentSeason;
   status?: GarmentStatus;
   image_url: string;
+  purchase_url?: string;
+  price?: number;
   notes?: string;
 }
 
@@ -177,6 +181,7 @@ export interface WardrobeSummary {
   total_garments: number;
   available_garments: number;
   laundry_garments: number;
+  wishlist_garments: number;
   total_outfits: number;
   planned_days_count: number;
   category_counts: Record<string, number>;

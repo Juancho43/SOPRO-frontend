@@ -165,8 +165,8 @@ import {
             </div>
 
             <div class="field-group">
-              <label>Disponibilidad</label>
-              <div class="status-toggle">
+              <label>Estado</label>
+              <div class="status-toggle" [class.three-col]="true">
                 <button
                   type="button"
                   [class.active]="status() === 'available'"
@@ -182,9 +182,45 @@ import {
                 >
                   En lavado
                 </button>
+                <button
+                  type="button"
+                  class="wishlist"
+                  [class.active]="status() === 'wishlist'"
+                  (click)="status.set('wishlist')"
+                >
+                  Deseado
+                </button>
               </div>
             </div>
           </div>
+
+          @if (status() === 'wishlist' || wishlistMode()) {
+            <div class="field-group">
+              <label for="garment-price">Precio estimado</label>
+              <input
+                id="garment-price"
+                type="number"
+                min="0"
+                step="0.01"
+                name="price"
+                [ngModel]="price()"
+                (ngModelChange)="price.set(+$event || 0)"
+                placeholder="Ej: 45000"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="garment-purchase-url">Link del producto</label>
+              <input
+                id="garment-purchase-url"
+                type="url"
+                name="purchaseUrl"
+                [ngModel]="purchaseUrl()"
+                (ngModelChange)="purchaseUrl.set($event)"
+                placeholder="https://tienda.com/producto..."
+              />
+            </div>
+          }
 
           <!-- Notas -->
           <div class="field-group">
@@ -413,6 +449,8 @@ import {
       }
 
       input[type='text'],
+      input[type='number'],
+      input[type='url'],
       select,
       textarea {
         width: 100%;
@@ -522,7 +560,7 @@ import {
 
     .status-toggle {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
       padding: 3px;
       border-radius: 12px;
@@ -532,10 +570,10 @@ import {
       button {
         border: 0;
         border-radius: 9px;
-        padding: 8px 6px;
+        padding: 8px 4px;
         background: transparent;
         color: var(--md-sys-color-on-surface-variant);
-        font-size: 0.78rem;
+        font-size: 0.74rem;
         font-weight: 700;
         cursor: pointer;
 
@@ -547,6 +585,11 @@ import {
         &.laundry.active {
           background: var(--md-sys-color-tertiary);
           color: var(--md-sys-color-on-tertiary);
+        }
+
+        &.wishlist.active {
+          background: var(--md-sys-color-secondary);
+          color: var(--md-sys-color-on-secondary);
         }
       }
     }
@@ -600,6 +643,7 @@ export class GarmentFormModalComponent implements OnInit {
 
   public readonly garment = input<Garment | null>(null);
   public readonly defaultCategory = input<GarmentCategory>('top');
+  public readonly wishlistMode = input<boolean>(false);
   public readonly closed = output<void>();
   public readonly saved = output<Garment>();
 
@@ -614,15 +658,20 @@ export class GarmentFormModalComponent implements OnInit {
   protected readonly season = signal<GarmentSeason>('all_year');
   protected readonly status = signal<GarmentStatus>('available');
   protected readonly imageUrl = signal('');
+  protected readonly purchaseUrl = signal('');
+  protected readonly price = signal<number>(0);
   protected readonly notes = signal('');
 
   protected readonly uploading = signal(false);
   protected readonly saving = signal(false);
   protected readonly formError = signal<string | null>(null);
 
-  protected readonly modalTitle = computed(() =>
-    this.garment() ? 'Editar prenda' : 'Nueva prenda'
-  );
+  protected readonly modalTitle = computed(() => {
+    if (this.garment()) {
+      return this.status() === 'wishlist' ? 'Editar deseado' : 'Editar prenda';
+    }
+    return this.wishlistMode() ? 'Nuevo producto deseado' : 'Nueva prenda';
+  });
 
   protected readonly previewSrc = computed(() => resolveGarmentImageUrl(this.imageUrl()));
 
@@ -645,9 +694,14 @@ export class GarmentFormModalComponent implements OnInit {
       this.season.set(existing.season);
       this.status.set(existing.status);
       this.imageUrl.set(existing.image_url || '');
+      this.purchaseUrl.set(existing.purchase_url || '');
+      this.price.set(existing.price || 0);
       this.notes.set(existing.notes || '');
     } else {
       this.category.set(this.defaultCategory());
+      if (this.wishlistMode()) {
+        this.status.set('wishlist');
+      }
     }
   }
 
@@ -693,6 +747,8 @@ export class GarmentFormModalComponent implements OnInit {
       season: this.season(),
       status: this.status(),
       image_url: this.imageUrl().trim(),
+      purchase_url: this.purchaseUrl().trim(),
+      price: Math.max(0, Number(this.price()) || 0),
       notes: this.notes().trim(),
     };
 

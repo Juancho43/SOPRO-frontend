@@ -36,18 +36,35 @@ export class WardrobeHelper {
   public readonly error = signal<string | null>(null);
   public readonly toast = signal<string | null>(null);
 
-  // Estado compartido entre Vestidor y Calendario para flujos fluidos
+  // Estado compartido entre Vestidor, Wishlist y Calendario para flujos fluidos
   public readonly studioOutfitToLoad = signal<Outfit | null>(null);
+  public readonly studioGarmentToAdd = signal<Garment | null>(null);
   public readonly calendarOutfitToPlan = signal<Outfit | null>(null);
 
-  public readonly categoryCounts = computed(() => countGarmentsByCategory(this.garments()));
+  public readonly ownedGarments = computed(() =>
+    this.garments().filter((g) => g.status !== 'wishlist')
+  );
+
+  public readonly wishlistGarments = computed(() =>
+    this.garments().filter((g) => g.status === 'wishlist')
+  );
+
+  public readonly wishlistTotalPrice = computed(() =>
+    this.wishlistGarments().reduce((sum, g) => sum + (g.price || 0), 0)
+  );
+
+  public readonly categoryCounts = computed(() => countGarmentsByCategory(this.ownedGarments()));
+
+  public readonly wishlistCategoryCounts = computed(() =>
+    countGarmentsByCategory(this.wishlistGarments())
+  );
 
   public readonly availableGarmentsCount = computed(
-    () => this.garments().filter((g) => g.status === 'available').length
+    () => this.ownedGarments().filter((g) => g.status === 'available').length
   );
 
   public readonly laundryGarmentsCount = computed(
-    () => this.garments().filter((g) => g.status === 'laundry').length
+    () => this.ownedGarments().filter((g) => g.status === 'laundry').length
   );
 
   public readonly todaySchedule = computed<OutfitSchedule | null>(() => {
@@ -181,6 +198,22 @@ export class WardrobeHelper {
         ? `"${garment.name}" marcada En lavado`
         : `"${garment.name}" marcada Disponible`
     );
+    return updated;
+  }
+
+  public async markWishlistPurchased(garment: Garment): Promise<Garment> {
+    const updated = await firstValueFrom(this.http.updateGarmentStatus(garment.id, 'available'));
+    this.garments.update((list) => list.map((g) => (g.id === garment.id ? updated : g)));
+    this.outfits.update((outfits) =>
+      outfits.map((o) => ({
+        ...o,
+        items: o.items.map((it) =>
+          it.garment_id === garment.id ? { ...it, garment: updated } : it
+        ),
+      }))
+    );
+    void this.refreshSummary();
+    this.showToast(`"${garment.name}" marcada como comprada y movida al Catálogo`);
     return updated;
   }
 

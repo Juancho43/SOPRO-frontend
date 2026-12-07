@@ -26,6 +26,11 @@ export const WARDROBE_ROUTES: Routes = [
         loadComponent: () =>
           import('./calendar-panel/calendar-panel.component').then((m) => m.CalendarPanelComponent),
       },
+      {
+        path: 'wishlist',
+        loadComponent: () =>
+          import('./wishlist-panel/wishlist-panel.component').then((m) => m.WishlistPanelComponent),
+      },
     ],
   },
 ];
