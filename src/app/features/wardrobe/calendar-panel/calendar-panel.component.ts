@@ -241,11 +241,10 @@ import {
   `,
   styles: `
     .calendar-container {
-      max-width: 1208px;
-      margin: 0 auto;
+      width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .plan-banner {
@@ -329,15 +328,7 @@ import {
     .week-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
-
-      @media (min-width: 720px) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      @media (min-width: 1080px) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
+      gap: 10px;
     }
 
     .day-card {

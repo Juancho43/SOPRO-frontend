@@ -237,11 +237,10 @@ import {
   `,
   styles: `
     .catalog-container {
-      max-width: 1208px;
-      margin: 0 auto;
+      width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .search-row {
@@ -421,16 +420,7 @@ import {
     .garments-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-
-      @media (min-width: 720px) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      @media (min-width: 1040px) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px;
-      }
+      gap: 10px;
     }
 
     .garment-card {
@@ -645,18 +635,18 @@ import {
 
     .fab-add {
       position: fixed;
-      right: 20px;
+      right: max(16px, calc(50% - 196px));
       bottom: 84px;
       z-index: 40;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       border: 0;
       border-radius: 16px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       background: var(--md-sys-color-primary-container);
       color: var(--md-sys-color-on-primary-container);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 700;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
       cursor: pointer;

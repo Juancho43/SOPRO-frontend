@@ -491,34 +491,31 @@ import {
   `,
   styles: `
     .studio-layout {
-      max-width: 1208px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-
-      @media (min-width: 960px) {
-        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
-        align-items: start;
-      }
-    }
-
-    .canvas-card,
-    .picker-card,
-    .saved-card {
-      border-radius: 20px;
-      padding: 16px;
-      background: var(--md-sys-color-surface-container-low);
-      border: 1px solid var(--md-sys-color-outline-variant);
+      width: 100%;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
+    .canvas-card,
+    .picker-card,
+    .saved-card {
+      border-radius: 18px;
+      padding: 14px;
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-sizing: border-box;
+      width: 100%;
+    }
+
     .studio-side {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
+      width: 100%;
     }
 
     .canvas-header {
@@ -880,16 +877,14 @@ import {
     }
 
     .save-inputs {
-      display: grid;
-      grid-template-columns: 1fr 140px;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-
-      @media (max-width: 520px) {
-        grid-template-columns: 1fr;
-      }
 
       input,
       select {
+        width: 100%;
+        box-sizing: border-box;
         border-radius: 12px;
         border: 1px solid var(--md-sys-color-outline-variant);
         background: var(--md-sys-color-surface-container);
