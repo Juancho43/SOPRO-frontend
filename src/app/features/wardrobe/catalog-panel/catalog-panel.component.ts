@@ -652,24 +652,27 @@ import {
     .fab-add {
       position: fixed;
       right: max(16px, calc(50% - 196px));
-      bottom: 84px;
+      bottom: calc(100px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 12px;
+      height: 56px;
       border: 0;
       border-radius: 16px;
-      padding: 12px 16px;
+      padding: 0 20px 0 16px;
       background: var(--md-sys-color-primary-container);
       color: var(--md-sys-color-on-primary-container);
-      font-size: 0.84rem;
-      font-weight: 700;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.2);
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
 
       &:hover {
         transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
       }
     }
 
