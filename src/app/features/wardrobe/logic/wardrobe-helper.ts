@@ -41,6 +41,21 @@ export class WardrobeHelper {
   public readonly studioGarmentToAdd = signal<Garment | null>(null);
   public readonly calendarOutfitToPlan = signal<Outfit | null>(null);
 
+  // Borradores en memoria para el formulario de prendas/deseados (no perder progreso al cerrar sin querer)
+  private readonly garmentDrafts = new Map<'catalog' | 'wishlist', UpsertGarmentDto>();
+
+  public getGarmentDraft(mode: 'catalog' | 'wishlist'): UpsertGarmentDto | null {
+    return this.garmentDrafts.get(mode) ?? null;
+  }
+
+  public saveGarmentDraft(mode: 'catalog' | 'wishlist', draft: UpsertGarmentDto): void {
+    this.garmentDrafts.set(mode, { ...draft });
+  }
+
+  public clearGarmentDraft(mode: 'catalog' | 'wishlist'): void {
+    this.garmentDrafts.delete(mode);
+  }
+
   public readonly ownedGarments = computed(() =>
     this.garments().filter((g) => g.status !== 'wishlist')
   );

@@ -17,7 +17,7 @@ import {
   selector: 'app-garment-form-modal',
   imports: [FormsModule],
   host: {
-    '(document:keydown.escape)': 'closed.emit()',
+    '(document:keydown.escape)': 'dismissPreservingDraft()',
   },
   template: `
     <div class="modal-backdrop" (click)="onBackdropClick($event)">
@@ -27,7 +27,7 @@ import {
             <h2>{{ modalTitle() }}</h2>
             <p>Registrá la foto y etiquetas para tu ropero digital.</p>
           </div>
-          <button type="button" class="icon-btn" (click)="closed.emit()" aria-label="Cerrar">
+          <button type="button" class="icon-btn" (click)="dismissPreservingDraft()" aria-label="Cerrar">
             <span class="material-symbols-outlined">close</span>
           </button>
         </header>
@@ -240,7 +240,7 @@ import {
           }
 
           <footer class="sheet-footer">
-            <button type="button" class="btn-secondary" (click)="closed.emit()">Cancelar</button>
+            <button type="button" class="btn-secondary" (click)="cancelAndClearDraft()">Cancelar</button>
             <button
               type="submit"
               class="btn-primary"
@@ -697,12 +697,69 @@ export class GarmentFormModalComponent implements OnInit {
       this.purchaseUrl.set(existing.purchase_url || '');
       this.price.set(existing.price || 0);
       this.notes.set(existing.notes || '');
+      return;
+    }
+
+    const draft = this.helper.getGarmentDraft(this.draftMode());
+    if (draft) {
+      this.name.set(draft.name);
+      this.category.set(draft.category);
+      this.colorName.set(draft.color_name || 'Negro');
+      this.colorHex.set(draft.color_hex || '#111827');
+      this.season.set(draft.season);
+      this.status.set(draft.status ?? (this.wishlistMode() ? 'wishlist' : 'available'));
+      this.imageUrl.set(draft.image_url || '');
+      this.purchaseUrl.set(draft.purchase_url || '');
+      this.price.set(draft.price || 0);
+      this.notes.set(draft.notes || '');
     } else {
       this.category.set(this.defaultCategory());
       if (this.wishlistMode()) {
         this.status.set('wishlist');
       }
     }
+  }
+
+  private draftMode(): 'catalog' | 'wishlist' {
+    return this.wishlistMode() ? 'wishlist' : 'catalog';
+  }
+
+  private buildCurrentDraft(): UpsertGarmentDto {
+    return {
+      name: this.name(),
+      category: this.category(),
+      color_name: this.colorName(),
+      color_hex: this.colorHex(),
+      season: this.season(),
+      status: this.status(),
+      image_url: this.imageUrl(),
+      purchase_url: this.purchaseUrl(),
+      price: Math.max(0, Number(this.price()) || 0),
+      notes: this.notes(),
+    };
+  }
+
+  protected dismissPreservingDraft(): void {
+    if (!this.garment()) {
+      const draft = this.buildCurrentDraft();
+      const hasData =
+        !!draft.name.trim() ||
+        !!draft.image_url.trim() ||
+        !!(draft.purchase_url ?? '').trim() ||
+        (draft.price ?? 0) > 0 ||
+        !!(draft.notes ?? '').trim();
+      if (hasData) {
+        this.helper.saveGarmentDraft(this.draftMode(), draft);
+      }
+    }
+    this.closed.emit();
+  }
+
+  protected cancelAndClearDraft(): void {
+    if (!this.garment()) {
+      this.helper.clearGarmentDraft(this.draftMode());
+    }
+    this.closed.emit();
   }
 
   protected selectColorPreset(name: string, hex: string): void {
@@ -759,6 +816,9 @@ export class GarmentFormModalComponent implements OnInit {
       const result = existing
         ? await this.helper.updateGarment(existing.id, dto)
         : await this.helper.createGarment(dto);
+      if (!existing) {
+        this.helper.clearGarmentDraft(this.draftMode());
+      }
       this.saved.emit(result);
     } catch {
       this.formError.set('Error al guardar la prenda. Intentá de nuevo.');
@@ -769,7 +829,7 @@ export class GarmentFormModalComponent implements OnInit {
 
   protected onBackdropClick(event: MouseEvent): void {
     if (event.target === event.currentTarget) {
-      this.closed.emit();
+      this.dismissPreservingDraft();
     }
   }
 }
