@@ -1,15 +1,9 @@
-export type GarmentCategory =
-  | 'top'
-  | 'pants'
-  | 'underwear'
-  | 'shoes'
-  | 'socks'
-  | 'accessories';
+export type GarmentCategory = 'top' | 'bottom' | 'accessories' | 'footwear';
 
 export type GarmentSeason = 'summer' | 'autumn' | 'winter' | 'spring' | 'all_year';
 export type GarmentStatus = 'available' | 'laundry';
 export type ScheduleStatus = 'planned' | 'worn';
-export type BodyZone = 'top' | 'middle' | 'bottom' | 'accessories';
+export type BodyZone = 'top' | 'bottom' | 'accessories' | 'footwear';
 
 export interface GarmentCategoryMeta {
   id: GarmentCategory;
@@ -29,43 +23,16 @@ export const WARDROBE_CATEGORIES: readonly GarmentCategoryMeta[] = [
     icon: 'checkroom',
     zone: 'top',
     allowsMultiple: true,
-    placeholder: 'Ej: Remera blanca, Camisa Oxford, Buzo, Campera...',
+    placeholder: 'Ej: Chomba, Remera blanca, Camisa Oxford, Buzo, Campera...',
   },
   {
-    id: 'pants',
-    label: 'Pantalones',
-    shortLabel: 'Pantalones',
+    id: 'bottom',
+    label: 'Abajo',
+    shortLabel: 'Abajo',
     icon: 'styler',
-    zone: 'middle',
-    allowsMultiple: false,
-    placeholder: 'Ej: Jean azul oscuro, Chino beige, Jogger...',
-  },
-  {
-    id: 'underwear',
-    label: 'Calzones',
-    shortLabel: 'Calzones',
-    icon: 'dry_cleaning',
-    zone: 'middle',
-    allowsMultiple: false,
-    placeholder: 'Ej: Boxer negro algodón, Slip gris...',
-  },
-  {
-    id: 'shoes',
-    label: 'Zapas',
-    shortLabel: 'Zapas',
-    icon: 'steps',
     zone: 'bottom',
     allowsMultiple: false,
-    placeholder: 'Ej: Zapas blancas urbanas, Borcegos negros...',
-  },
-  {
-    id: 'socks',
-    label: 'Medias',
-    shortLabel: 'Medias',
-    icon: 'footprint',
-    zone: 'bottom',
-    allowsMultiple: false,
-    placeholder: 'Ej: Medias blancas largas, Soquetes negros...',
+    placeholder: 'Ej: Jean azul oscuro, Chino beige, Short, Jogger...',
   },
   {
     id: 'accessories',
@@ -74,7 +41,16 @@ export const WARDROBE_CATEGORIES: readonly GarmentCategoryMeta[] = [
     icon: 'watch',
     zone: 'accessories',
     allowsMultiple: true,
-    placeholder: 'Ej: Reloj cuero, Gorra negra, Lentes de sol...',
+    placeholder: 'Ej: Reloj cuero, Gorra negra, Lentes de sol, Cinturón...',
+  },
+  {
+    id: 'footwear',
+    label: 'Calzados',
+    shortLabel: 'Calzados',
+    icon: 'steps',
+    zone: 'footwear',
+    allowsMultiple: false,
+    placeholder: 'Ej: Zapas blancas urbanas, Borcegos negros, Zapatos...',
   },
 ];
 
@@ -233,9 +209,7 @@ export interface UploadImageResponse {
 
 export interface GroupedOutfitSlots {
   top: OutfitItem[];
-  pants: OutfitItem | null;
-  underwear: OutfitItem | null;
-  shoes: OutfitItem | null;
-  socks: OutfitItem | null;
+  bottom: OutfitItem | null;
   accessories: OutfitItem[];
+  footwear: OutfitItem | null;
 }

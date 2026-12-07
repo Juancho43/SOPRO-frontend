@@ -54,11 +54,9 @@ export function groupOutfitItemsByZone(items: readonly OutfitItem[]): GroupedOut
   const sorted = [...items].sort((a, b) => a.layer_order - b.layer_order);
   const grouped: GroupedOutfitSlots = {
     top: [],
-    pants: null,
-    underwear: null,
-    shoes: null,
-    socks: null,
+    bottom: null,
     accessories: [],
+    footwear: null,
   };
 
   for (const item of sorted) {
@@ -68,20 +66,14 @@ export function groupOutfitItemsByZone(items: readonly OutfitItem[]): GroupedOut
       case 'top':
         grouped.top.push(item);
         break;
-      case 'pants':
-        if (!grouped.pants) grouped.pants = item;
-        break;
-      case 'underwear':
-        if (!grouped.underwear) grouped.underwear = item;
-        break;
-      case 'shoes':
-        if (!grouped.shoes) grouped.shoes = item;
-        break;
-      case 'socks':
-        if (!grouped.socks) grouped.socks = item;
+      case 'bottom':
+        if (!grouped.bottom) grouped.bottom = item;
         break;
       case 'accessories':
         grouped.accessories.push(item);
+        break;
+      case 'footwear':
+        if (!grouped.footwear) grouped.footwear = item;
         break;
     }
   }
@@ -94,11 +86,9 @@ export function countGarmentsByCategory(
 ): Record<GarmentCategory, number> {
   const counts: Record<GarmentCategory, number> = {
     top: 0,
-    pants: 0,
-    underwear: 0,
-    shoes: 0,
-    socks: 0,
+    bottom: 0,
     accessories: 0,
+    footwear: 0,
   };
   for (const g of garments) {
     if (g.category in counts) {
@@ -161,17 +151,13 @@ export function generateSmartCombination(
     }
   }
 
-  // Medio: Pantalones + Calzones
-  const pants = pickOne(byCat('pants'));
-  if (pants) picked.push(pants);
-  const underwear = pickOne(byCat('underwear'));
-  if (underwear) picked.push(underwear);
+  // Abajo
+  const bottom = pickOne(byCat('bottom'));
+  if (bottom) picked.push(bottom);
 
-  // Abajo: Zapas + Medias
-  const shoes = pickOne(byCat('shoes'));
-  if (shoes) picked.push(shoes);
-  const socks = pickOne(byCat('socks'));
-  if (socks) picked.push(socks);
+  // Calzados
+  const footwear = pickOne(byCat('footwear'));
+  if (footwear) picked.push(footwear);
 
   // Accesorios (opcional)
   const accessory = pickOne(byCat('accessories'));

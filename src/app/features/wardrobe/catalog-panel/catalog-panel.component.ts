@@ -152,8 +152,8 @@ import {
           <span class="material-symbols-outlined hero-icon">checkroom</span>
           <h3>Tu Ropero Virtual está vacío</h3>
           <p>
-            Subí fotos de tus prendas (Arriba, Pantalones, Calzones, Zapas, Medias y Accesorios)
-            para armar outfits y planificar tu semana.
+            Subí fotos de tus prendas (Arriba, Abajo, Accesorios y Calzados) para armar outfits y
+            planificar tu semana.
           </p>
           <button type="button" class="cta-btn" (click)="openCreateModal()">
             <span class="material-symbols-outlined">add</span>

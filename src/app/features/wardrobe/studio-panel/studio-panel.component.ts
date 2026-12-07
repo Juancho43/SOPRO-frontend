@@ -126,135 +126,68 @@ import {
           }
         </div>
 
-        <!-- ZONA 2: MEDIO (PANTALONES + CALZONES) -->
+        <!-- ZONA 2: ABAJO + CALZADOS -->
         <div class="zone-pair">
-          <!-- Pantalones -->
+          <!-- Abajo -->
           <div
             class="slot-card"
-            [class.active-zone]="activeCategory() === 'pants'"
-            (click)="activeCategory.set('pants')"
+            [class.active-zone]="activeCategory() === 'bottom'"
+            (click)="activeCategory.set('bottom')"
           >
             <div class="slot-head">
               <span class="material-symbols-outlined">styler</span>
-              <span>Medio · Pantalones</span>
-              @if (selectedPants(); as p) {
-                <button type="button" class="slot-remove inline" (click)="clearSlot($event, 'pants')">
+              <span>Abajo</span>
+              @if (selectedBottom(); as b) {
+                <button type="button" class="slot-remove inline" (click)="clearSlot($event, 'bottom')">
                   <span class="material-symbols-outlined">close</span>
                 </button>
               }
             </div>
-            @if (selectedPants(); as p) {
+            @if (selectedBottom(); as b) {
               <div class="slot-media">
-                @if (imgSrc(p.image_url)) {
-                  <img [src]="imgSrc(p.image_url)" [alt]="p.name" />
+                @if (imgSrc(b.image_url)) {
+                  <img [src]="imgSrc(b.image_url)" [alt]="b.name" />
                 } @else {
                   <span class="material-symbols-outlined fallback">styler</span>
                 }
               </div>
-              <span class="slot-caption">{{ p.name }}</span>
+              <span class="slot-caption">{{ b.name }}</span>
             } @else {
               <div class="empty-slot">
                 <span class="material-symbols-outlined">add</span>
-                <span>Elegir pantalón</span>
+                <span>Elegir abajo</span>
               </div>
             }
           </div>
 
-          <!-- Calzones -->
+          <!-- Calzados -->
           <div
             class="slot-card"
-            [class.active-zone]="activeCategory() === 'underwear'"
-            (click)="activeCategory.set('underwear')"
-          >
-            <div class="slot-head">
-              <span class="material-symbols-outlined">dry_cleaning</span>
-              <span>Medio · Calzones</span>
-              @if (selectedUnderwear(); as u) {
-                <button type="button" class="slot-remove inline" (click)="clearSlot($event, 'underwear')">
-                  <span class="material-symbols-outlined">close</span>
-                </button>
-              }
-            </div>
-            @if (selectedUnderwear(); as u) {
-              <div class="slot-media">
-                @if (imgSrc(u.image_url)) {
-                  <img [src]="imgSrc(u.image_url)" [alt]="u.name" />
-                } @else {
-                  <span class="material-symbols-outlined fallback">dry_cleaning</span>
-                }
-              </div>
-              <span class="slot-caption">{{ u.name }}</span>
-            } @else {
-              <div class="empty-slot">
-                <span class="material-symbols-outlined">add</span>
-                <span>Elegir calzón</span>
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- ZONA 3: ABAJO (ZAPAS + MEDIAS) -->
-        <div class="zone-pair">
-          <!-- Zapas -->
-          <div
-            class="slot-card"
-            [class.active-zone]="activeCategory() === 'shoes'"
-            (click)="activeCategory.set('shoes')"
+            [class.active-zone]="activeCategory() === 'footwear'"
+            (click)="activeCategory.set('footwear')"
           >
             <div class="slot-head">
               <span class="material-symbols-outlined">steps</span>
-              <span>Abajo · Zapas</span>
-              @if (selectedShoes(); as s) {
-                <button type="button" class="slot-remove inline" (click)="clearSlot($event, 'shoes')">
+              <span>Calzados</span>
+              @if (selectedFootwear(); as f) {
+                <button type="button" class="slot-remove inline" (click)="clearSlot($event, 'footwear')">
                   <span class="material-symbols-outlined">close</span>
                 </button>
               }
             </div>
-            @if (selectedShoes(); as s) {
+            @if (selectedFootwear(); as f) {
               <div class="slot-media">
-                @if (imgSrc(s.image_url)) {
-                  <img [src]="imgSrc(s.image_url)" [alt]="s.name" />
+                @if (imgSrc(f.image_url)) {
+                  <img [src]="imgSrc(f.image_url)" [alt]="f.name" />
                 } @else {
                   <span class="material-symbols-outlined fallback">steps</span>
                 }
               </div>
-              <span class="slot-caption">{{ s.name }}</span>
+              <span class="slot-caption">{{ f.name }}</span>
             } @else {
               <div class="empty-slot">
                 <span class="material-symbols-outlined">add</span>
-                <span>Elegir zapas</span>
-              </div>
-            }
-          </div>
-
-          <!-- Medias -->
-          <div
-            class="slot-card"
-            [class.active-zone]="activeCategory() === 'socks'"
-            (click)="activeCategory.set('socks')"
-          >
-            <div class="slot-head">
-              <span class="material-symbols-outlined">footprint</span>
-              <span>Abajo · Medias</span>
-              @if (selectedSocks(); as k) {
-                <button type="button" class="slot-remove inline" (click)="clearSlot($event, 'socks')">
-                  <span class="material-symbols-outlined">close</span>
-                </button>
-              }
-            </div>
-            @if (selectedSocks(); as k) {
-              <div class="slot-media">
-                @if (imgSrc(k.image_url)) {
-                  <img [src]="imgSrc(k.image_url)" [alt]="k.name" />
-                } @else {
-                  <span class="material-symbols-outlined fallback">footprint</span>
-                }
-              </div>
-              <span class="slot-caption">{{ k.name }}</span>
-            } @else {
-              <div class="empty-slot">
-                <span class="material-symbols-outlined">add</span>
-                <span>Elegir medias</span>
+                <span>Elegir calzado</span>
               </div>
             }
           </div>
@@ -941,7 +874,7 @@ import {
     /* PICKER */
     .picker-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
     }
 
@@ -1252,10 +1185,8 @@ export class StudioPanelComponent {
 
   // Estado del lienzo
   protected readonly topLayers = signal<Garment[]>([]);
-  protected readonly selectedPants = signal<Garment | null>(null);
-  protected readonly selectedUnderwear = signal<Garment | null>(null);
-  protected readonly selectedShoes = signal<Garment | null>(null);
-  protected readonly selectedSocks = signal<Garment | null>(null);
+  protected readonly selectedBottom = signal<Garment | null>(null);
+  protected readonly selectedFootwear = signal<Garment | null>(null);
   protected readonly selectedAccessories = signal<Garment[]>([]);
 
   protected readonly editingOutfitId = signal<string | null>(null);
@@ -1268,10 +1199,8 @@ export class StudioPanelComponent {
 
   protected readonly allSelectedGarments = computed<Garment[]>(() => {
     const list: Garment[] = [...this.topLayers()];
-    if (this.selectedPants()) list.push(this.selectedPants()!);
-    if (this.selectedUnderwear()) list.push(this.selectedUnderwear()!);
-    if (this.selectedShoes()) list.push(this.selectedShoes()!);
-    if (this.selectedSocks()) list.push(this.selectedSocks()!);
+    if (this.selectedBottom()) list.push(this.selectedBottom()!);
+    if (this.selectedFootwear()) list.push(this.selectedFootwear()!);
     list.push(...this.selectedAccessories());
     return list;
   });
@@ -1318,14 +1247,10 @@ export class StudioPanelComponent {
     switch (garment.category) {
       case 'top':
         return this.topLayers().some((g) => g.id === garment.id);
-      case 'pants':
-        return this.selectedPants()?.id === garment.id;
-      case 'underwear':
-        return this.selectedUnderwear()?.id === garment.id;
-      case 'shoes':
-        return this.selectedShoes()?.id === garment.id;
-      case 'socks':
-        return this.selectedSocks()?.id === garment.id;
+      case 'bottom':
+        return this.selectedBottom()?.id === garment.id;
+      case 'footwear':
+        return this.selectedFootwear()?.id === garment.id;
       case 'accessories':
         return this.selectedAccessories().some((g) => g.id === garment.id);
     }
@@ -1346,17 +1271,11 @@ export class StudioPanelComponent {
         );
         break;
       }
-      case 'pants':
-        this.selectedPants.set(this.selectedPants()?.id === garment.id ? null : garment);
+      case 'bottom':
+        this.selectedBottom.set(this.selectedBottom()?.id === garment.id ? null : garment);
         break;
-      case 'underwear':
-        this.selectedUnderwear.set(this.selectedUnderwear()?.id === garment.id ? null : garment);
-        break;
-      case 'shoes':
-        this.selectedShoes.set(this.selectedShoes()?.id === garment.id ? null : garment);
-        break;
-      case 'socks':
-        this.selectedSocks.set(this.selectedSocks()?.id === garment.id ? null : garment);
+      case 'footwear':
+        this.selectedFootwear.set(this.selectedFootwear()?.id === garment.id ? null : garment);
         break;
       case 'accessories': {
         const exists = this.selectedAccessories().some((g) => g.id === garment.id);
@@ -1384,12 +1303,10 @@ export class StudioPanelComponent {
     });
   }
 
-  protected clearSlot(event: Event, slot: 'pants' | 'underwear' | 'shoes' | 'socks'): void {
+  protected clearSlot(event: Event, slot: 'bottom' | 'footwear'): void {
     event.stopPropagation();
-    if (slot === 'pants') this.selectedPants.set(null);
-    if (slot === 'underwear') this.selectedUnderwear.set(null);
-    if (slot === 'shoes') this.selectedShoes.set(null);
-    if (slot === 'socks') this.selectedSocks.set(null);
+    if (slot === 'bottom') this.selectedBottom.set(null);
+    if (slot === 'footwear') this.selectedFootwear.set(null);
   }
 
   protected removeAccessory(event: Event, garmentId: string): void {
@@ -1408,10 +1325,8 @@ export class StudioPanelComponent {
 
   protected clearCanvas(): void {
     this.topLayers.set([]);
-    this.selectedPants.set(null);
-    this.selectedUnderwear.set(null);
-    this.selectedShoes.set(null);
-    this.selectedSocks.set(null);
+    this.selectedBottom.set(null);
+    this.selectedFootwear.set(null);
     this.selectedAccessories.set([]);
     this.editingOutfitId.set(null);
     this.outfitName.set('');
@@ -1431,10 +1346,8 @@ export class StudioPanelComponent {
 
   private applyGarmentsToCanvas(garments: Garment[]): void {
     this.topLayers.set(garments.filter((g) => g.category === 'top'));
-    this.selectedPants.set(garments.find((g) => g.category === 'pants') ?? null);
-    this.selectedUnderwear.set(garments.find((g) => g.category === 'underwear') ?? null);
-    this.selectedShoes.set(garments.find((g) => g.category === 'shoes') ?? null);
-    this.selectedSocks.set(garments.find((g) => g.category === 'socks') ?? null);
+    this.selectedBottom.set(garments.find((g) => g.category === 'bottom') ?? null);
+    this.selectedFootwear.set(garments.find((g) => g.category === 'footwear') ?? null);
     this.selectedAccessories.set(garments.filter((g) => g.category === 'accessories'));
   }
 

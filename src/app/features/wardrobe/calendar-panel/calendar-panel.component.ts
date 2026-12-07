@@ -789,8 +789,8 @@ export class CalendarPanelComponent {
     if (grouped.top.length > 0) {
       parts.push(grouped.top.map((t) => t.garment?.name).filter(Boolean).join(' + '));
     }
-    if (grouped.pants?.garment) parts.push(grouped.pants.garment.name);
-    if (grouped.shoes?.garment) parts.push(grouped.shoes.garment.name);
+    if (grouped.bottom?.garment) parts.push(grouped.bottom.garment.name);
+    if (grouped.footwear?.garment) parts.push(grouped.footwear.garment.name);
     return parts.join(' · ') || `${outfit.items.length} prendas`;
   }
 
