@@ -7,6 +7,10 @@ import { FocusmateDeepWorkWidgetComponent } from './items/focusmate-deep-work-wi
 import { FocusmateWidgetComponent } from './items/focusmate-widget.component';
 import { GoalHierarchyWidgetComponent } from './items/goal-hierarchy-widget.component';
 import { GoalsAuditWidgetComponent } from './items/goals-audit-widget.component';
+import { GymBiometricsWidgetComponent } from './items/gym-biometrics-widget.component';
+import { GymProgressWidgetComponent } from './items/gym-progress-widget.component';
+import { GymRoutinesWidgetComponent } from './items/gym-routines-widget.component';
+import { GymTrainingWidgetComponent } from './items/gym-training-widget.component';
 import { HabitGoalSyncWidgetComponent } from './items/habit-goal-sync-widget.component';
 import { HabitsTodayWidgetComponent } from './items/habits-today-widget.component';
 import { MonthlyGoalsWidgetComponent } from './items/monthly-goals-widget.component';
@@ -187,6 +191,44 @@ export const DASHBOARD_WIDGET_REGISTRY: Record<DashboardWidgetId, DashboardWidge
     description: 'Tasa de efectividad y metas cumplidas en los últimos 30 días.',
     icon: 'insights',
     component: GoalsAuditWidgetComponent,
+  },
+
+  // --- Épica 5: Entrenamiento ---
+  'gym-biometrics': {
+    id: 'gym-biometrics',
+    huCode: 'HU 5.1',
+    epic: 'epic-5',
+    title: 'Entrenamiento · Biometría',
+    description: 'Peso corporal, masa magra y multiplicador biométrico activo.',
+    icon: 'accessibility_new',
+    component: GymBiometricsWidgetComponent,
+  },
+  'gym-routines': {
+    id: 'gym-routines',
+    huCode: 'HU 5.2',
+    epic: 'epic-5',
+    title: 'Rutina Activa (2 Meses)',
+    description: 'Ciclo vigente de 2 meses, días restantes y ejercicios configurados.',
+    icon: 'calendar_month',
+    component: GymRoutinesWidgetComponent,
+  },
+  'gym-training': {
+    id: 'gym-training',
+    huCode: 'HU 5.3',
+    epic: 'epic-5',
+    title: 'Entrenamiento y Racha',
+    description: 'Acceso rápido a entrenar hoy y sincronización automática con la racha de Gym.',
+    icon: 'fitness_center',
+    component: GymTrainingWidgetComponent,
+  },
+  'gym-progress': {
+    id: 'gym-progress',
+    huCode: 'HU 5.4',
+    epic: 'epic-5',
+    title: 'Progreso Muscular',
+    description: 'Nivel corporal total, XP acumulada y músculos activos esta semana.',
+    icon: 'monitoring',
+    component: GymProgressWidgetComponent,
   },
 };
 

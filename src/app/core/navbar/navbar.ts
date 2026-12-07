@@ -46,7 +46,7 @@ export class Navbar {
     const segment = cleanPath.split('/')[0];
     if (this.tabs.some((tab) => tab.id === segment)) {
       this.currentTab = segment;
-    } else if (segment === 'challenges') {
+    } else if (segment === 'challenges' || segment === 'gym') {
       this.currentTab = 'menu';
     } else {
       this.currentTab = 'home';

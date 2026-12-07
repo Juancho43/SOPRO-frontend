@@ -1,0 +1,92 @@
+<div class="history-view">
+  <section class="h-card">
+    <span class="eyebrow">Historial</span>
+    <h2>Entrenamientos Pasados</h2>
+
+    <div class="kpis">
+      <div class="kpi"><span>Sesiones</span><strong>{{ summary().count }}</strong></div>
+      <div class="kpi"><span>Volumen</span><strong>{{ summary().volume / 1000 | number: '1.1-1' }} t</strong></div>
+      <div class="kpi"><span>XP total</span><strong class="accent">{{ summary().xp | number: '1.0-0' }}</strong></div>
+    </div>
+
+    @if (dayOptions().length > 1) {
+      <div class="chips">
+        <button type="button" class="chip" [class.selected]="dayFilter() === 'ALL'" (click)="dayFilter.set('ALL')">Todos</button>
+        @for (d of dayOptions(); track d) {
+          <button type="button" class="chip" [class.selected]="dayFilter() === d" (click)="dayFilter.set(d)">{{ d.split('·')[0].trim() }}</button>
+        }
+      </div>
+    }
+  </section>
+
+  @if (gymHelper.isLoadingHistoryAll() && filtered().length === 0) {
+    <section class="h-card"><p class="muted">Cargando historial...</p></section>
+  } @else if (filtered().length === 0) {
+    <section class="h-card empty">
+      <span class="material-symbols-outlined">history</span>
+      <p>Todavía no hay entrenamientos finalizados.</p>
+    </section>
+  }
+
+  @for (group of monthGroups(); track group.key) {
+    <section class="h-card">
+      <div class="month-head">
+        <h3>{{ group.label }}</h3>
+        <span class="muted">{{ group.sessions.length }} ses. · {{ group.totalVolume | number: '1.0-0' }} kg · +{{ group.totalXp | number: '1.0-0' }} XP</span>
+      </div>
+
+      <div class="sessions">
+        @for (s of group.sessions; track s.id) {
+          <article class="session" [class.open]="expandedId() === s.id">
+            <button type="button" class="session-head" (click)="toggle(s.id)">
+              <div class="date-box">
+                <strong>{{ s.date | date: 'dd' }}</strong>
+                <span>{{ s.date | date: 'EEE' }}</span>
+              </div>
+              <div class="s-info">
+                <strong>{{ s.dayName }}</strong>
+                <span>{{ sessionMuscles(s) }}</span>
+              </div>
+              <div class="s-meta">
+                <span class="xp">+{{ s.totalXpGained }} XP</span>
+                <span class="muted">{{ s.totalVolumeKg | number: '1.0-0' }} kg</span>
+              </div>
+              <span class="material-symbols-outlined chevron">expand_more</span>
+            </button>
+
+            @if (expandedId() === s.id) {
+              <div class="detail">
+                <div class="factors">
+                  <span>{{ s.exercises.length }} ejercicios · {{ totalSets(s) }} series</span>
+                  <span>Descanso {{ s.avgRestSeconds }}s ({{ s.appliedMd }}x)</span>
+                  <span>{{ s.creatineTaken ? 'Creatina ✓ (1.10x)' : 'Sin creatina' }}</span>
+                  <span>MB {{ s.appliedMb }}x</span>
+                </div>
+
+                @for (ex of s.exercises; track $index) {
+                  <div class="ex">
+                    <div class="ex-head">
+                      <strong>{{ ex.exerciseName }}</strong>
+                      <span class="muted">{{ muscleLabel(ex.targetMuscle) }} · {{ ex.totalVolume | number: '1.0-0' }} kg · +{{ ex.xpGained }} XP</span>
+                    </div>
+                    <div class="sets">
+                      @for (st of ex.sets; track $index) {
+                        <span class="set" [class.skipped]="!st.isCompleted">
+                          @if (st.repWeights?.length) {
+                            #{{ st.setNumber }} {{ st.repWeights!.join('/') }} kg
+                          } @else {
+                            #{{ st.setNumber }} {{ st.reps }}×{{ st.weightKg }}kg
+                          }
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
+</div>

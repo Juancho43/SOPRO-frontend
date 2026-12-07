@@ -1,0 +1,380 @@
+<div class="training-view">
+  @if (feedbackMessage() && !activeSessionId()) {
+    <div class="banner ok" role="status">
+      <span class="material-symbols-outlined">check_circle</span>
+      <span>{{ feedbackMessage() }}</span>
+    </div>
+  }
+
+  @if (!activeSessionId()) {
+    <!-- ESTADO 1: ELEGIR EL DÍA DE LA RUTINA E INICIAR ENTRENAMIENTO -->
+    <section class="t-card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Iniciar Sesión</span>
+          <h2>Elegí tu Día de Entrenamiento</h2>
+          <p>Seleccioná el día de tu rutina activa para precargar ejercicios y series.</p>
+        </div>
+      </div>
+
+      @if (gymHelper.routines().length > 1) {
+        <div class="field-group">
+          <label class="f-label" for="sel-routine">Rutina seleccionada</label>
+          <select
+            id="sel-routine"
+            class="text-input"
+            [ngModel]="selectedRoutine()?.id ?? ''"
+            (ngModelChange)="onSelectRoutineChange($event)"
+          >
+            @for (rt of gymHelper.routines(); track rt.id) {
+              <option [ngValue]="rt.id">
+                {{ rt.name }} {{ rt.isActive ? '(Activa)' : '' }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+
+      @if (selectedRoutine(); as routine) {
+        <div class="routine-banner">
+          <div>
+            <strong>{{ routine.name }}</strong>
+            <span>Ciclo {{ routine.startDate | date: 'dd/MM' }} → {{ routine.endDate | date: 'dd/MM/yyyy' }}</span>
+          </div>
+          <span class="pill-tag">{{ routine.days.length }} días</span>
+        </div>
+
+        <div class="days-grid">
+          @for (day of routine.days; track $index) {
+            <div class="day-launch-card">
+              <div class="day-launch-info">
+                <strong>{{ day.name }}</strong>
+                <span>
+                  {{ day.exercises.length }} {{ day.exercises.length === 1 ? 'ejercicio' : 'ejercicios' }}
+                  @if (day.notes) {
+                    · {{ day.notes }}
+                  }
+                </span>
+              </div>
+              <button
+                type="button"
+                class="primary-btn small"
+                [disabled]="isBusy()"
+                (click)="startDaySession(routine, day)"
+              >
+                <span class="material-symbols-outlined">play_arrow</span>
+                <span>Entrenar</span>
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-box">
+          <p>Todavía no tenés una rutina configurada. Podés armarla en la pestaña Rutinas o iniciar libre.</p>
+          <a routerLink="/gym/routines" class="tonal-btn small link-btn">Ir a Rutinas</a>
+        </div>
+      }
+
+      <button type="button" class="tonal-btn full" [disabled]="isBusy()" (click)="startFreeSession()">
+        <span class="material-symbols-outlined">add</span>
+        <span>Iniciar entrenamiento libre</span>
+      </button>
+    </section>
+
+    <!-- HISTORIAL DE ENTRENAMIENTOS COMPLETADOS -->
+    <section class="t-card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Registro</span>
+          <h3>Entrenamientos Recientes</h3>
+        </div>
+      </div>
+
+      @if (gymHelper.completedSessions().length === 0) {
+        <p class="muted-copy">Aún no finalizaste entrenamientos. Tus sesiones aparecerán acá.</p>
+      } @else {
+        <div class="history-stack">
+          @for (sess of gymHelper.completedSessions(); track sess.id) {
+            <article class="session-row">
+              <div class="s-left">
+                <strong>{{ sess.dayName }}</strong>
+                <span>
+                  {{ sess.routineName || 'Libre' }} · {{ sess.date | date: 'dd/MM/yyyy' }}
+                  @if (sess.creatineTaken) {
+                    · Creatina ✓
+                  }
+                </span>
+              </div>
+              <div class="s-right">
+                <span class="xp-badge">+{{ sess.totalXpGained }} XP</span>
+                <span class="vol-caption">{{ sess.totalVolumeKg | number: '1.0-1' }} kg</span>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  } @else {
+    <!-- ESTADO 2: ENTRENAMIENTO EN CURSO -->
+    <section class="t-card active-header-card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">{{ routineSubtitle() }}</span>
+          <h2>{{ sessionTitle() }}</h2>
+        </div>
+        <span class="live-badge">En curso</span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-tile">
+          <span class="k-label">Volumen actual</span>
+          <strong>{{ liveTotalVolumeKg() | number: '1.0-1' }} kg</strong>
+        </div>
+        <div class="kpi-tile">
+          <span class="k-label">XP estimada</span>
+          <strong class="accent">{{ liveEstimatedXp() }} XP</strong>
+        </div>
+        <div class="kpi-tile">
+          <span class="k-label">Factor total</span>
+          <strong>{{ (gymHelper.currentMb() * currentMh() * currentMd()) | number: '1.2-2' }}x</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- CRONÓMETRO Y DESCANSO PROMEDIO (MD) -->
+    <section class="t-card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Densidad de Entrenamiento</span>
+          <h3>Descanso entre Series</h3>
+        </div>
+        <span class="pill-tag">{{ currentMd() | number: '1.2-2' }}x · {{ densityText() }}</span>
+      </div>
+
+      <div class="timer-bar">
+        <div class="timer-clock">{{ formattedTimer() }}</div>
+        <div class="timer-btns">
+          <button type="button" class="tonal-btn small" (click)="toggleTimer()">
+            {{ isTimerRunning() ? 'Pausar' : 'Iniciar' }}
+          </button>
+          <button type="button" class="ghost-btn small" (click)="resetTimer()">Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="rest-controls">
+        <div class="preset-chips">
+          @for (sec of [60, 90, 120, 150]; track sec) {
+            <button
+              type="button"
+              class="preset-chip"
+              [class.selected]="avgRestSeconds() === sec"
+              (click)="selectRestPreset(sec)"
+            >
+              {{ sec }}s
+            </button>
+          }
+        </div>
+        <div class="rest-input-inline">
+          <label for="avg-rest">Promedio (seg):</label>
+          <input
+            id="avg-rest"
+            type="number"
+            min="15"
+            max="1800"
+            class="mini-input"
+            [ngModel]="avgRestSeconds()"
+            (ngModelChange)="avgRestSeconds.set($event)"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- TARJETAS DE EJERCICIOS Y SERIES -->
+    @for (ex of draftExercises(); track $index; let exIdx = $index) {
+      <section class="t-card ex-card">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">{{ muscleLabel(ex.targetMuscle) }}</span>
+            <h3>{{ exIdx + 1 }}. {{ ex.exerciseName }}</h3>
+          </div>
+          <div class="ex-head-right">
+            <span class="vol-pill">{{ getExerciseVolume(ex) | number: '1.0-1' }} kg</span>
+            <button
+              type="button"
+              class="icon-del"
+              title="Quitar ejercicio"
+              (click)="removeExercise(exIdx)"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="sets-table">
+          <div class="sets-header">
+            <span>Serie</span>
+            <span>Reps</span>
+            <span>Peso (kg)</span>
+            <span>Modo</span>
+            <span>OK</span>
+          </div>
+
+          @for (set of ex.sets; track $index; let sIdx = $index) {
+            <div class="set-block" [class.muted-set]="!set.isCompleted">
+              <div class="set-row">
+                <span class="set-num">#{{ sIdx + 1 }}</span>
+
+                <input
+                  type="number"
+                  min="0"
+                  max="500"
+                  class="set-input"
+                  [ngModel]="set.reps"
+                  (ngModelChange)="updateSetReps(exIdx, sIdx, $event)"
+                  aria-label="Repeticiones"
+                />
+
+                @if (set.repWeights && set.repWeights.length > 0) {
+                  <span class="per-rep-badge">Por rep</span>
+                } @else {
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    class="set-input"
+                    [ngModel]="set.weightKg"
+                    (ngModelChange)="updateSetWeight(exIdx, sIdx, $event)"
+                    aria-label="Peso en kg"
+                  />
+                }
+
+                <button
+                  type="button"
+                  class="mode-chip"
+                  [class.active]="!!set.repWeights?.length"
+                  title="Cargar peso individual por repetición"
+                  (click)="togglePerRepMode(exIdx, sIdx)"
+                >
+                  {{ set.repWeights?.length ? 'Fijo' : 'xRep' }}
+                </button>
+
+                <div class="set-end">
+                  <input
+                    type="checkbox"
+                    [checked]="set.isCompleted"
+                    (change)="toggleSetCompleted(exIdx, sIdx)"
+                    aria-label="Serie completada"
+                  />
+                  @if (ex.sets.length > 1) {
+                    <button type="button" class="tiny-del" (click)="removeSet(exIdx, sIdx)">✕</button>
+                  }
+                </div>
+              </div>
+
+              @if (set.repWeights && set.repWeights.length > 0) {
+                <div class="rep-weights-grid">
+                  @for (rw of set.repWeights; track $index; let rIdx = $index) {
+                    <label class="rep-cell">
+                      <span>R{{ rIdx + 1 }}</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        [ngModel]="rw"
+                        (ngModelChange)="updateSingleRepWeight(exIdx, sIdx, rIdx, $event)"
+                      />
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <button type="button" class="tonal-btn small full" (click)="addSet(exIdx)">
+          + Agregar serie ({{ ex.sets.length + 1 }})
+        </button>
+      </section>
+    }
+
+    <!-- SUMAR EJERCICIO EXTRA EN LA SESIÓN -->
+    <section class="t-card">
+      <span class="eyebrow">Ejercicio adicional</span>
+      <div class="extra-ex-row">
+        <input
+          type="text"
+          class="text-input"
+          placeholder="Nombre del ejercicio"
+          [ngModel]="extraExName()"
+          (ngModelChange)="extraExName.set($event)"
+        />
+        <select
+          class="text-input muscle-sel"
+          [ngModel]="extraExMuscle()"
+          (ngModelChange)="extraExMuscle.set($event)"
+        >
+          @for (m of catalog; track m.key) {
+            <option [ngValue]="m.key">{{ m.label }}</option>
+          }
+        </select>
+        <button type="button" class="tonal-btn small" (click)="addExtraExercise()">Sumar</button>
+      </div>
+    </section>
+
+    <!-- CREATINA (MH) Y CIERRE DEL ENTRENAMIENTO -->
+    <section class="t-card close-card">
+      <div class="creatine-box" [class.checked]="creatineTaken()" (click)="creatineTaken.set(!creatineTaken())">
+        <div class="c-info">
+          <strong>¿Tomaste tu creatina hoy?</strong>
+          <span>Hábito diario · {{ creatineTaken() ? 'Bonus activo +10% (1.10x)' : 'Sin bonus (1.00x)' }}</span>
+        </div>
+        <input
+          type="checkbox"
+          [checked]="creatineTaken()"
+          (click)="$event.stopPropagation()"
+          (change)="creatineTaken.set(!creatineTaken())"
+          aria-label="Confirmar ingesta de creatina"
+        />
+      </div>
+
+      <div class="factors-summary">
+        <span>Biometría {{ gymHelper.currentMb() | number: '1.2-2' }}x</span>
+        <span>·</span>
+        <span>Creatina {{ currentMh() | number: '1.2-2' }}x</span>
+        <span>·</span>
+        <span>Descanso {{ currentMd() | number: '1.2-2' }}x</span>
+      </div>
+
+      @if (feedbackMessage()) {
+        <div class="banner ok">{{ feedbackMessage() }}</div>
+      }
+      @if (errorMessage()) {
+        <div class="banner err">{{ errorMessage() }}</div>
+      }
+
+      <div class="finish-actions">
+        <button type="button" class="tonal-btn" [disabled]="isBusy()" (click)="saveDraft()">
+          Guardar borrador
+        </button>
+        <button type="button" class="primary-btn" [disabled]="isBusy()" (click)="finishTraining()">
+          <span class="material-symbols-outlined">check</span>
+          <span>Finalizar entrenamiento</span>
+        </button>
+      </div>
+
+      @if (!confirmDiscard()) {
+        <button type="button" class="ghost-btn small danger-text" (click)="confirmDiscard.set(true)">
+          Descartar este entrenamiento
+        </button>
+      } @else {
+        <div class="discard-box">
+          <span>¿Descartar sesión en curso?</span>
+          <div class="timer-btns">
+            <button type="button" class="ghost-btn small" (click)="confirmDiscard.set(false)">No</button>
+            <button type="button" class="danger-btn small" (click)="confirmDiscardSession()">Sí, descartar</button>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>

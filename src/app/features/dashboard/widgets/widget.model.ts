@@ -18,9 +18,13 @@ export type DashboardWidgetId =
   | 'focusmate-deep-work'
   | 'challenge-hours'
   | 'habit-goal-sync'
-  | 'goals-audit';
+  | 'goals-audit'
+  | 'gym-biometrics'
+  | 'gym-routines'
+  | 'gym-training'
+  | 'gym-progress';
 
-export type DashboardWidgetEpic = 'epic-1' | 'epic-2' | 'epic-3' | 'epic-4';
+export type DashboardWidgetEpic = 'epic-1' | 'epic-2' | 'epic-3' | 'epic-4' | 'epic-5';
 
 export interface DashboardWidgetDefinition {
   id: DashboardWidgetId;
@@ -51,6 +55,7 @@ export const DEFAULT_ACTIVE_WIDGET_IDS: readonly DashboardWidgetId[] = [
   'daily-goals',
   'focusmate',
   'finance',
+  'gym-biometrics',
 ];
 
 export const DASHBOARD_EPIC_LABELS: Record<DashboardWidgetEpic, string> = {
@@ -58,6 +63,7 @@ export const DASHBOARD_EPIC_LABELS: Record<DashboardWidgetEpic, string> = {
   'epic-2': 'Épica 2 · Rachas',
   'epic-3': 'Épica 3 · Retos',
   'epic-4': 'Épica 4 · Entorno',
+  'epic-5': 'Épica 5 · Entrenamiento',
 };
 
 export const DASHBOARD_EPIC_SHORT_LABELS: Record<DashboardWidgetEpic, string> = {
@@ -65,6 +71,7 @@ export const DASHBOARD_EPIC_SHORT_LABELS: Record<DashboardWidgetEpic, string> = 
   'epic-2': 'Épica 2',
   'epic-3': 'Épica 3',
   'epic-4': 'Épica 4',
+  'epic-5': 'Épica 5',
 };
 
 const STORAGE_PREFIX = 'sopro_dashboard_layout_v1_';

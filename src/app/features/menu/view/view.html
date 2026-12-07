@@ -3,11 +3,21 @@
     <h3 class="section-title">Navegación Rápida</h3>
 
     <div class="split-buttons-list">
+      <!-- Entrenamiento -->
+      <app-m3-split-button
+        primaryLabel="Entrenamiento"
+        primaryIcon="fitness_center"
+        variant="filled"
+        [options]="gymActions"
+        (primaryClick)="navigateToGym()"
+        (optionSelected)="onGymActionSelected($event)"
+      />
+
       <!-- Retos y Sprints -->
       <app-m3-split-button
         primaryLabel="Retos y Sprints"
         primaryIcon="flag"
-        variant="filled"
+        variant="tonal"
         [options]="challengeActions"
         (primaryClick)="navigateToChallenges()"
         (optionSelected)="onChallengeActionSelected($event)"
