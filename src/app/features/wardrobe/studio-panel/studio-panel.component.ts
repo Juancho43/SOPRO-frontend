@@ -438,7 +438,7 @@ import {
           } @else if (outfitsViewMode() === 'list') {
             <div class="saved-list-mode">
               @for (outfit of filteredOutfits(); track outfit.id) {
-                <article class="outfit-list-row">
+                <article class="outfit-list-row clickable" (click)="openOutfitDetail(outfit)">
                   <div class="list-row-head">
                     <div class="saved-title-row">
                       <strong>{{ outfit.name }}</strong>
@@ -474,18 +474,26 @@ import {
                   </ul>
 
                   <div class="saved-actions">
-                    <button type="button" class="btn-mini primary" (click)="loadOutfit(outfit)">
+                    <button
+                      type="button"
+                      class="btn-mini primary"
+                      (click)="$event.stopPropagation(); loadOutfit(outfit)"
+                    >
                       <span class="material-symbols-outlined">edit</span>
                       <span>Cargar</span>
                     </button>
-                    <button type="button" class="btn-mini" (click)="planOutfit(outfit)">
+                    <button
+                      type="button"
+                      class="btn-mini"
+                      (click)="$event.stopPropagation(); planOutfit(outfit)"
+                    >
                       <span class="material-symbols-outlined">event</span>
                       <span>Planificar</span>
                     </button>
                     <button
                       type="button"
                       class="btn-mini icon danger"
-                      (click)="deleteOutfit(outfit)"
+                      (click)="$event.stopPropagation(); deleteOutfit(outfit)"
                       title="Eliminar outfit"
                     >
                       <span class="material-symbols-outlined">delete</span>
@@ -497,7 +505,7 @@ import {
           } @else {
             <div class="saved-list">
               @for (outfit of filteredOutfits(); track outfit.id) {
-                <article class="saved-outfit-row">
+                <article class="saved-outfit-row clickable" (click)="openOutfitDetail(outfit)">
                   <div class="collage-2x2">
                     @for (thumb of collageThumbs(outfit); track $index) {
                       @if (thumb) {
@@ -526,18 +534,26 @@ import {
                       {{ seasonLabel(outfit.season) }} · {{ outfit.items.length }} prendas
                     </span>
                     <div class="saved-actions">
-                      <button type="button" class="btn-mini primary" (click)="loadOutfit(outfit)">
+                      <button
+                        type="button"
+                        class="btn-mini primary"
+                        (click)="$event.stopPropagation(); loadOutfit(outfit)"
+                      >
                         <span class="material-symbols-outlined">edit</span>
                         <span>Cargar</span>
                       </button>
-                      <button type="button" class="btn-mini" (click)="planOutfit(outfit)">
+                      <button
+                        type="button"
+                        class="btn-mini"
+                        (click)="$event.stopPropagation(); planOutfit(outfit)"
+                      >
                         <span class="material-symbols-outlined">event</span>
                         <span>Planificar</span>
                       </button>
                       <button
                         type="button"
                         class="btn-mini icon danger"
-                        (click)="deleteOutfit(outfit)"
+                        (click)="$event.stopPropagation(); deleteOutfit(outfit)"
                         title="Eliminar outfit"
                       >
                         <span class="material-symbols-outlined">delete</span>
@@ -551,6 +567,104 @@ import {
         </section>
       </aside>
     </div>
+
+    <!-- Modal detalle de prendas del outfit -->
+    @if (detailOutfit(); as outfit) {
+      <div class="detail-backdrop" (click)="onDetailBackdropClick($event)">
+        <div class="detail-sheet" role="dialog" aria-modal="true" [attr.aria-label]="outfit.name">
+          <header class="detail-head">
+            <div>
+              <h3>{{ outfit.name }}</h3>
+              <p>
+                {{ seasonLabel(outfit.season) }} · {{ outfit.items.length }} prendas
+                @if (wishlistTotal(outfit) > 0) {
+                  · Deseados: {{ wishlistTotal(outfit) | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}
+                }
+              </p>
+            </div>
+            <button type="button" class="detail-close" (click)="closeOutfitDetail()" aria-label="Cerrar">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </header>
+
+          <div class="detail-body">
+            @if (outfit.items.length === 0) {
+              <p class="saved-empty">Este outfit no tiene prendas asociadas.</p>
+            } @else {
+              <div class="detail-garments-list">
+                @for (it of outfit.items; track it.garment_id) {
+                  @if (it.garment; as g) {
+                    <div class="detail-garment-item">
+                      <div class="detail-thumb">
+                        @if (imgSrc(g.image_url)) {
+                          <img [src]="imgSrc(g.image_url)" [alt]="g.name" />
+                        } @else {
+                          <span class="material-symbols-outlined">{{ categoryIcon(g.category) }}</span>
+                        }
+                      </div>
+
+                      <div class="detail-garment-info">
+                        <div class="detail-name-row">
+                          <strong>{{ g.name }}</strong>
+                          @if (g.status === 'wishlist') {
+                            <span class="inline-tag wish">Deseado</span>
+                          } @else if (g.status === 'laundry') {
+                            <span class="inline-tag laundry">En lavado</span>
+                          }
+                        </div>
+                        <span class="detail-meta">
+                          <span class="detail-dot" [style.background]="g.color_hex"></span>
+                          {{ categoryLabel(g.category) }} · {{ g.color_name }}
+                        </span>
+                        @if (g.status === 'wishlist' && (g.price > 0 || g.purchase_url)) {
+                          <div class="detail-wish-row">
+                            @if (g.price > 0) {
+                              <span class="detail-price">
+                                {{ g.price | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}
+                              </span>
+                            }
+                            @if (g.purchase_url) {
+                              <a
+                                [href]="g.purchase_url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="detail-store-link"
+                              >
+                                Ver tienda
+                                <span class="material-symbols-outlined">open_in_new</span>
+                              </a>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+
+          <footer class="detail-footer">
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="loadOutfit(outfit); closeOutfitDetail()"
+            >
+              <span class="material-symbols-outlined">edit</span>
+              <span>Cargar</span>
+            </button>
+            <button
+              type="button"
+              class="btn-primary"
+              (click)="planOutfit(outfit); closeOutfitDetail()"
+            >
+              <span class="material-symbols-outlined">event</span>
+              <span>Planificar</span>
+            </button>
+          </footer>
+        </div>
+      </div>
+    }
   `,
   styles: `
     .studio-layout {
@@ -1476,6 +1590,187 @@ import {
         color: var(--md-sys-color-error);
       }
     }
+    .clickable {
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+
+      &:hover {
+        border-color: var(--md-sys-color-primary);
+      }
+    }
+
+    /* MODAL DETALLE DE OUTFIT */
+    .detail-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .detail-sheet {
+      width: 100%;
+      max-width: 420px;
+      max-height: 86vh;
+      border-radius: 28px 28px 0 0;
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px 18px 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+
+      h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 800;
+      }
+
+      p {
+        margin: 3px 0 0;
+        font-size: 0.76rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+    }
+
+    .detail-close {
+      border: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .detail-body {
+      overflow-y: auto;
+      padding: 14px 18px;
+    }
+
+    .detail-garments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detail-garment-item {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 14px;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .detail-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--md-sys-color-surface-container-high);
+      display: grid;
+      place-items: center;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .material-symbols-outlined {
+        font-size: 22px;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+    }
+
+    .detail-garment-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      strong {
+        font-size: 0.88rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .detail-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .detail-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .detail-wish-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.74rem;
+    }
+
+    .detail-price {
+      font-weight: 800;
+      color: var(--md-sys-color-primary);
+    }
+
+    .detail-store-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--md-sys-color-secondary);
+      font-weight: 700;
+      text-decoration: none;
+
+      .material-symbols-outlined {
+        font-size: 14px;
+      }
+    }
+
+    .detail-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px 18px 18px;
+      border-top: 1px solid var(--md-sys-color-outline-variant);
+
+      button {
+        justify-content: center;
+        height: 42px;
+      }
+    }
   `,
 })
 export class StudioPanelComponent {
@@ -1489,10 +1784,11 @@ export class StudioPanelComponent {
   protected readonly showLaundryInPicker = signal(false);
   protected readonly includeWishlistInPicker = signal(true);
 
-  // HU 6.4: Vista de outfits guardados (Tarjetas / Lista) + Buscador y filtro
+  // HU 6.4: Vista de outfits guardados (Tarjetas / Lista) + Buscador y filtro + Modal detalle
   protected readonly outfitsViewMode = signal<'cards' | 'list'>('cards');
   protected readonly outfitSearchQuery = signal('');
   protected readonly outfitFilterCategory = signal<GarmentCategory | 'all'>('all');
+  protected readonly detailOutfit = signal<Outfit | null>(null);
 
   protected readonly filteredOutfits = computed(() =>
     filterOutfits(this.helper.outfits(), {
@@ -1562,6 +1858,24 @@ export class StudioPanelComponent {
 
   protected categoryIcon(cat: GarmentCategory): string {
     return WARDROBE_CATEGORY_MAP[cat]?.icon ?? 'checkroom';
+  }
+
+  protected categoryLabel(cat: GarmentCategory): string {
+    return WARDROBE_CATEGORY_MAP[cat]?.label ?? cat;
+  }
+
+  protected openOutfitDetail(outfit: Outfit): void {
+    this.detailOutfit.set(outfit);
+  }
+
+  protected closeOutfitDetail(): void {
+    this.detailOutfit.set(null);
+  }
+
+  protected onDetailBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closeOutfitDetail();
+    }
   }
 
   protected hasWishlist(outfit: Outfit): boolean {
