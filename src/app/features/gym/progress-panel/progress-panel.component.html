@@ -1,0 +1,173 @@
+<div class="progress-view">
+  @if (gymHelper.bodyProgress(); as status) {
+    <!-- NIVEL CORPORAL TOTAL -->
+    <section class="p-card hero-card">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">Progreso Muscular</span>
+          <h2>Nivel Corporal {{ status.totalBodyLevel }}</h2>
+        </div>
+        <span class="xp-total-pill">{{ status.totalBodyXp | number: '1.0-0' }} XP</span>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-track">
+          <div class="bar-fill" [style.width.%]="status.bodyPercentageProgress"></div>
+        </div>
+        <div class="bar-meta">
+          <span>{{ status.bodyCurrentLevelXp | number: '1.0-0' }} / {{ status.bodyXpForNextLevel | number: '1.0-0' }} XP</span>
+          <strong>{{ status.bodyPercentageProgress }}%</strong>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <span>Activos (7 días)</span>
+          <strong class="glow-text">{{ status.glowingMusclesCount }} / 11</strong>
+        </div>
+        <div class="kpi">
+          <span>Entrenamientos</span>
+          <strong>{{ status.completedSessionsCount }}</strong>
+        </div>
+        <div class="kpi">
+          <span>Factor MB</span>
+          <strong>{{ gymHelper.currentMb() | number: '1.2-2' }}x</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAPA ANATÓMICO INTERACTIVO CON BRILLO SEMANAL -->
+    <section class="p-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Mapa Anatómico</span>
+          <h3>Actividad Semanal</h3>
+        </div>
+        <div class="side-switch">
+          <button
+            type="button"
+            class="side-btn"
+            [class.selected]="anatomySide() === 'FRONT'"
+            (click)="anatomySide.set('FRONT')"
+          >
+            Frente
+          </button>
+          <button
+            type="button"
+            class="side-btn"
+            [class.selected]="anatomySide() === 'BACK'"
+            (click)="anatomySide.set('BACK')"
+          >
+            Dorso
+          </button>
+        </div>
+      </div>
+
+      <div class="anatomy-box">
+        <app-anatomical-body-svg
+          [side]="anatomySide()"
+          [interactive]="true"
+          [glowingMuscles]="glowingMuscleKeys()"
+          [highlightedMuscles]="highlightedKeys()"
+          (muscleSelected)="onSelectMuscle($event)"
+          class="body-stage"
+        />
+        <div class="legend">
+          <span class="legend-item"><i class="dot glow"></i> Entrenado últimos 7 días</span>
+          <span class="legend-item"><i class="dot idle"></i> Sin entrenar esta semana</span>
+        </div>
+      </div>
+
+      @if (selectedMuscleState(); as sel) {
+        <div class="selected-banner">
+          <div>
+            <strong>{{ sel.label }} · Nivel {{ sel.level }}</strong>
+            <span>
+              {{ sel.currentXp | number: '1.0-0' }} / {{ sel.xpForNextLevel | number: '1.0-0' }} XP
+              @if (sel.lastTrainedAt) {
+                · Último: {{ sel.lastTrainedAt | date: 'dd/MM/yyyy' }}
+              } @else {
+                · Sin registros aún
+              }
+            </span>
+          </div>
+          <span class="lvl-pill" [class.glowing]="sel.isGlowing">
+            {{ sel.isGlowing ? 'Activo 7d' : 'Pendiente' }}
+          </span>
+        </div>
+      }
+    </section>
+
+    <!-- TARJETAS COMPACTAS POR GRUPO MUSCULAR -->
+    <section class="p-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Zona Frontal</span>
+          <h3>Niveles Frontales</h3>
+        </div>
+      </div>
+
+      <div class="muscle-grid">
+        @for (m of frontMuscles(); track m.muscleGroup) {
+          <button
+            type="button"
+            class="muscle-card"
+            [class.glowing]="m.isGlowing"
+            [class.selected]="selectedMuscle() === m.muscleGroup"
+            (click)="onSelectMuscle(m.muscleGroup)"
+          >
+            <div class="m-top">
+              <strong>{{ m.label }}</strong>
+              <span class="m-lvl">Nv. {{ m.level }}</span>
+            </div>
+            <div class="m-bar-track">
+              <div class="m-bar-fill" [style.width.%]="m.percentageProgress"></div>
+            </div>
+            <div class="m-foot">
+              <span>{{ m.currentXp | number: '1.0-0' }} / {{ m.xpForNextLevel | number: '1.0-0' }} XP</span>
+              <span>{{ m.percentageProgress }}%</span>
+            </div>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="p-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Zona Posterior</span>
+          <h3>Niveles Posteriores</h3>
+        </div>
+      </div>
+
+      <div class="muscle-grid">
+        @for (m of backMuscles(); track m.muscleGroup) {
+          <button
+            type="button"
+            class="muscle-card"
+            [class.glowing]="m.isGlowing"
+            [class.selected]="selectedMuscle() === m.muscleGroup"
+            (click)="onSelectMuscle(m.muscleGroup)"
+          >
+            <div class="m-top">
+              <strong>{{ m.label }}</strong>
+              <span class="m-lvl">Nv. {{ m.level }}</span>
+            </div>
+            <div class="m-bar-track">
+              <div class="m-bar-fill" [style.width.%]="m.percentageProgress"></div>
+            </div>
+            <div class="m-foot">
+              <span>{{ m.currentXp | number: '1.0-0' }} / {{ m.xpForNextLevel | number: '1.0-0' }} XP</span>
+              <span>{{ m.percentageProgress }}%</span>
+            </div>
+          </button>
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="p-card empty">
+      <p>Cargando progreso muscular...</p>
+      <a routerLink="/gym/train" class="link-btn">Ir a Entrenar</a>
+    </section>
+  }
+</div>

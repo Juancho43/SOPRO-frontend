@@ -1,0 +1,492 @@
+<div class="routines-view">
+  @if (mode() === 'LIST') {
+    <!-- Cabecera de Rutinas -->
+    <section class="r-card header-card">
+      <div class="header-top">
+        <div>
+          <span class="eyebrow">Planificación de 2 Meses</span>
+          <h2>Mis Rutinas</h2>
+          <p>Organizá tus días de entrenamiento y asigná ejercicios a cada grupo muscular.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="primary-btn" (click)="openCreateRoutine()">
+          <span class="material-symbols-outlined">add</span>
+          <span>Nueva rutina (2 meses)</span>
+        </button>
+      </div>
+
+      @if (feedbackMessage()) {
+        <div class="banner ok" role="status">
+          <span class="material-symbols-outlined">check_circle</span>
+          <span>{{ feedbackMessage() }}</span>
+        </div>
+      }
+    </section>
+
+    @if (gymHelper.routines().length === 0 && !gymHelper.isLoadingRoutines()) {
+      <section class="r-card empty-card">
+        <span class="material-symbols-outlined empty-icon">calendar_month</span>
+        <h3>Aún no tenés rutinas creadas</h3>
+        <p>Creá tu primer bloque de 2 meses desde cero o usá una estructura base de 3 días para editarla a tu medida.</p>
+        <button type="button" class="tonal-btn" (click)="loadStarterTemplate()">
+          <span class="material-symbols-outlined">auto_fix_high</span>
+          <span>Cargar plantilla Empuje / Tracción / Piernas</span>
+        </button>
+      </section>
+    }
+
+    @for (routine of gymHelper.routines(); track routine.id) {
+      @let cycle = getCycleInfo(routine);
+      @let previewIdx = getPreviewDayIndex(routine.id);
+      @let activeDay = getPreviewDay(routine);
+
+      <article class="r-card routine-card" [class.active-routine]="routine.isActive">
+        <div class="routine-head">
+          <div>
+            <div class="badges-row">
+              @if (routine.isActive) {
+                <span class="badge active">Rutina activa</span>
+              } @else {
+                <span class="badge neutral">Guardada</span>
+              }
+              <span class="badge subtle">{{ routine.days.length }} {{ routine.days.length === 1 ? 'día' : 'días' }} · {{ routine.totalExercises }} ej.</span>
+            </div>
+            <h3>{{ routine.name }}</h3>
+            @if (routine.description) {
+              <p class="r-desc">{{ routine.description }}</p>
+            }
+          </div>
+
+          <div class="dual-mini-svg" aria-label="Cobertura muscular de la rutina">
+            <app-anatomical-body-svg side="FRONT" [highlightedMuscles]="routine.coveredMuscles" class="mini-body" />
+            <app-anatomical-body-svg side="BACK" [highlightedMuscles]="routine.coveredMuscles" class="mini-body" />
+          </div>
+        </div>
+
+        <!-- Barra del ciclo de 2 meses -->
+        <div class="cycle-box">
+          <div class="cycle-labels">
+            <span>{{ routine.startDate | date: 'dd/MM/yyyy' }} → {{ routine.endDate | date: 'dd/MM/yyyy' }}</span>
+            <strong>{{ cycle.isExpired ? 'Ciclo cumplido' : cycle.daysRemaining + ' días restantes' }}</strong>
+          </div>
+          <div class="cycle-bar">
+            <div class="cycle-fill" [style.width.%]="cycle.progressPercent"></div>
+          </div>
+        </div>
+
+        <!-- Selector de Días de la rutina -->
+        <div class="day-chips">
+          @for (day of routine.days; track $index; let dIdx = $index) {
+            <button
+              type="button"
+              class="day-chip"
+              [class.selected]="previewIdx === dIdx"
+              (click)="setPreviewDayIndex(routine.id, dIdx)"
+            >
+              {{ day.name }}
+            </button>
+          }
+        </div>
+
+        <!-- Ejercicios del día elegido en vista previa -->
+        @if (activeDay) {
+          @if (activeDay.notes) {
+            <div class="warmup-note">
+              <span class="material-symbols-outlined">directions_bike</span>
+              <span>{{ activeDay.notes }}</span>
+            </div>
+          }
+          <div class="day-preview-list">
+            @for (ex of activeDay.exercises; track $index) {
+              <div class="ex-preview-row">
+                <div class="ex-main">
+                  <strong>{{ ex.name }}</strong>
+                  <span class="ex-sub">
+                    {{ muscleLabel(ex.targetMuscle) }} · {{ ex.targetSets }} × {{ ex.targetReps }}
+                    @if (ex.targetWeightKg) {
+                      · {{ ex.targetWeightKg }} kg
+                    }
+                    · {{ ex.restSeconds }}s desc.
+                  </span>
+                </div>
+              </div>
+            } @empty {
+              <span class="ex-sub">Sin ejercicios cargados en este día.</span>
+            }
+          </div>
+        }
+
+        <!-- Acciones de la tarjeta -->
+        @if (confirmDeleteId() === routine.id) {
+          <div class="delete-confirm">
+            <span>¿Eliminar "{{ routine.name }}"?</span>
+            <div class="row-btns">
+              <button type="button" class="ghost-btn" (click)="cancelDelete()">Cancelar</button>
+              <button type="button" class="danger-btn" (click)="confirmDelete(routine.id)">Eliminar</button>
+            </div>
+          </div>
+        } @else {
+          <div class="card-footer">
+            @if (!routine.isActive) {
+              <button type="button" class="tonal-btn small" (click)="activateRoutine(routine)">
+                Marcar activa
+              </button>
+            }
+            <button type="button" class="tonal-btn small" (click)="openEditRoutine(routine)">
+              Editar
+            </button>
+            <button type="button" class="ghost-btn small danger-text" (click)="askDelete(routine.id)">
+              Eliminar
+            </button>
+          </div>
+        }
+      </article>
+    }
+  } @else {
+    <!-- MODO CREACIÓN / EDICIÓN DE RUTINA DE 2 MESES -->
+    <section class="r-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">{{ editingRoutineId() ? 'Editar rutina' : 'Nueva rutina' }}</span>
+          <h2>Datos del Ciclo (2 Meses)</h2>
+        </div>
+        <button type="button" class="ghost-btn small" (click)="cancelEditor()">Volver</button>
+      </div>
+
+      <div class="field-group">
+        <label class="f-label" for="rt-name">Nombre de la rutina</label>
+        <input
+          id="rt-name"
+          type="text"
+          class="text-input"
+          placeholder="Ej. Bloque Fuerza & Hipertrofia"
+          [ngModel]="routineName()"
+          (ngModelChange)="routineName.set($event)"
+        />
+      </div>
+
+      <div class="two-cols">
+        <div class="field-group">
+          <label class="f-label" for="rt-start">Fecha de inicio</label>
+          <input
+            id="rt-start"
+            type="date"
+            class="text-input"
+            [ngModel]="startDate()"
+            (ngModelChange)="startDate.set($event)"
+          />
+        </div>
+        <div class="field-group">
+          <span class="f-label">Fin del ciclo (+2 meses)</span>
+          <div class="readonly-pill">{{ computedEndDate() | date: 'dd/MM/yyyy' }}</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="f-label" for="rt-desc">Notas u objetivo (opcional)</label>
+        <input
+          id="rt-desc"
+          type="text"
+          class="text-input"
+          placeholder="Ej. Prioridad pecho y espalda"
+          [ngModel]="routineDescription()"
+          (ngModelChange)="routineDescription.set($event)"
+        />
+      </div>
+
+      <label class="toggle-row">
+        <input type="checkbox" [ngModel]="isActive()" (ngModelChange)="isActive.set($event)" />
+        <span>Dejar establecida como mi rutina activa actual</span>
+      </label>
+    </section>
+
+    <!-- DÍAS DE ENTRENAMIENTO + SVG INTERACTIVO -->
+    <section class="r-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Estructura por Días ({{ draftDays().length }}/{{ maxDays }} máx.)</span>
+          <h3>Días y Mapa Anatómico</h3>
+        </div>
+        <button
+          type="button"
+          class="tonal-btn small"
+          [disabled]="!canAddDay()"
+          (click)="addDay()"
+        >
+          {{ canAddDay() ? '+ Agregar día' : 'Máx. 7 días' }}
+        </button>
+      </div>
+
+      <div class="day-chips">
+        @for (day of draftDays(); track $index; let dIdx = $index) {
+          <div
+            class="day-chip with-delete"
+            [class.selected]="activeDayIndex() === dIdx"
+            (click)="selectDayTab(dIdx)"
+          >
+            <span>{{ day.name || ('Día ' + (dIdx + 1)) }} ({{ day.exercises.length }})</span>
+            @if (draftDays().length > 1) {
+              <button
+                type="button"
+                class="chip-del-btn"
+                title="Eliminar día"
+                aria-label="Eliminar día"
+                (click)="removeDayAt(dIdx, $event)"
+              >
+                ✕
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (currentDraftDay(); as day) {
+        <div class="two-cols">
+          <div class="field-group">
+            <label class="f-label" for="day-name">Nombre del día</label>
+            <input
+              id="day-name"
+              type="text"
+              class="text-input"
+              placeholder="Ej. Día 1 · Empuje"
+              [ngModel]="day.name"
+              (ngModelChange)="updateCurrentDayName($event)"
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="f-label" for="day-week">Asignación semanal</label>
+            <select
+              id="day-week"
+              class="text-input"
+              [ngModel]="day.weekday ?? null"
+              (ngModelChange)="updateCurrentDayWeekday($event)"
+            >
+              @for (opt of weekdayOptions; track opt.label) {
+                <option [ngValue]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (draftDays().length > 1) {
+          <button type="button" class="delete-day-btn" (click)="removeCurrentDay()">
+            <span class="material-symbols-outlined">delete</span>
+            <span>Eliminar {{ day.name || ('Día ' + (activeDayIndex() + 1)) }}</span>
+          </button>
+        }
+
+        <!-- Selector Anatómico SVG Interactivo -->
+        <div class="anatomy-stage">
+          <div class="stage-controls">
+            <span class="f-label">Tocá el músculo en el modelo o elegilo de la lista</span>
+            <div class="side-switch">
+              <button
+                type="button"
+                class="side-btn"
+                [class.selected]="anatomySide() === 'FRONT'"
+                (click)="anatomySide.set('FRONT')"
+              >
+                Frente
+              </button>
+              <button
+                type="button"
+                class="side-btn"
+                [class.selected]="anatomySide() === 'BACK'"
+                (click)="anatomySide.set('BACK')"
+              >
+                Dorso
+              </button>
+            </div>
+          </div>
+
+          <div class="svg-showcase">
+            <app-anatomical-body-svg
+              [side]="anatomySide()"
+              [interactive]="true"
+              [highlightedMuscles]="currentDayMuscles()"
+              (muscleSelected)="onSelectMuscle($event)"
+              class="stage-body"
+            />
+
+            <div class="muscle-pills-grid">
+              @for (item of catalog; track item.key) {
+                <button
+                  type="button"
+                  class="muscle-pill"
+                  [class.selected]="exTargetMuscle() === item.key"
+                  (click)="onSelectMuscle(item.key)"
+                >
+                  {{ item.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- EJERCICIOS DEL DÍA ACTUAL -->
+    @if (currentDraftDay(); as day) {
+      <section class="r-card">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">{{ day.name }}</span>
+            <h3>Ejercicios del Día ({{ day.exercises.length }})</h3>
+          </div>
+        </div>
+
+        <!-- Formulario rápido para sumar ejercicio al día -->
+        <div class="add-ex-box">
+          <div class="field-group">
+            <label class="f-label" for="ex-name">Ejercicio ({{ muscleLabel(exTargetMuscle()) }})</label>
+            <input
+              id="ex-name"
+              type="text"
+              class="text-input"
+              placeholder="Ej. Press de Banca Plano"
+              [ngModel]="exName()"
+              (ngModelChange)="exName.set($event)"
+            />
+          </div>
+
+          @if (quickExerciseSuggestions().length > 0) {
+            <div class="suggestions-row">
+              @for (sug of quickExerciseSuggestions(); track sug) {
+                <button type="button" class="sug-chip" (click)="applySuggestion(sug)">
+                  + {{ sug }}
+                </button>
+              }
+            </div>
+          }
+
+          <div class="four-cols">
+            <div class="field-group">
+              <label class="f-label" for="ex-sets">Series</label>
+              <input
+                id="ex-sets"
+                type="number"
+                min="1"
+                max="30"
+                class="text-input center"
+                [ngModel]="exTargetSets()"
+                (ngModelChange)="exTargetSets.set($event)"
+              />
+            </div>
+            <div class="field-group">
+              <label class="f-label" for="ex-reps">Reps</label>
+              <input
+                id="ex-reps"
+                type="text"
+                class="text-input center"
+                placeholder="8-12"
+                [ngModel]="exTargetReps()"
+                (ngModelChange)="exTargetReps.set($event)"
+              />
+            </div>
+            <div class="field-group">
+              <label class="f-label" for="ex-weight">Kg (opc.)</label>
+              <input
+                id="ex-weight"
+                type="number"
+                min="0"
+                step="0.5"
+                class="text-input center"
+                placeholder="—"
+                [ngModel]="exTargetWeight()"
+                (ngModelChange)="exTargetWeight.set($event)"
+              />
+            </div>
+            <div class="field-group">
+              <label class="f-label" for="ex-rest">Desc. (s)</label>
+              <input
+                id="ex-rest"
+                type="number"
+                min="15"
+                step="15"
+                class="text-input center"
+                [ngModel]="exRestSeconds()"
+                (ngModelChange)="exRestSeconds.set($event)"
+              />
+            </div>
+          </div>
+
+          <button type="button" class="tonal-btn full" (click)="addExerciseToDay()">
+            <span class="material-symbols-outlined">add_circle</span>
+            <span>Agregar ejercicio a {{ day.name }}</span>
+          </button>
+        </div>
+
+        <!-- Lista reordenable de ejercicios del día -->
+        <div
+          class="ex-list"
+          cdkDropList
+          (cdkDropListDropped)="onDropExercise($event)"
+        >
+          @for (ex of day.exercises; track $index; let exIdx = $index) {
+            <div class="ex-item" cdkDrag>
+              <span class="material-symbols-outlined drag-icon" cdkDragHandle>drag_indicator</span>
+              <div class="ex-info">
+                <strong>{{ exIdx + 1 }}. {{ ex.name }}</strong>
+                <span class="ex-sub">
+                  {{ muscleLabel(ex.targetMuscle) }} · {{ ex.targetSets }} series × {{ ex.targetReps }}
+                  @if (ex.targetWeightKg) {
+                    · {{ ex.targetWeightKg }} kg
+                  }
+                  · {{ ex.restSeconds }}s
+                </span>
+              </div>
+              <div class="ex-actions">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [disabled]="exIdx === 0"
+                  (click)="moveExercise(exIdx, -1)"
+                  aria-label="Subir ejercicio"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [disabled]="exIdx === day.exercises.length - 1"
+                  (click)="moveExercise(exIdx, 1)"
+                  aria-label="Bajar ejercicio"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn danger-text"
+                  (click)="removeExercise(exIdx)"
+                  aria-label="Quitar ejercicio"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          } @empty {
+            <p class="empty-day-copy">Todavía no agregaste ejercicios en {{ day.name }}.</p>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <div class="banner err" role="alert">
+            <span class="material-symbols-outlined">error</span>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <div class="editor-footer">
+          <button type="button" class="ghost-btn" (click)="cancelEditor()">Cancelar</button>
+          <button type="button" class="primary-btn" [disabled]="isSaving()" (click)="saveRoutine()">
+            <span class="material-symbols-outlined">save</span>
+            <span>{{ isSaving() ? 'Guardando...' : 'Guardar rutina' }}</span>
+          </button>
+        </div>
+      </section>
+    }
+  }
+</div>

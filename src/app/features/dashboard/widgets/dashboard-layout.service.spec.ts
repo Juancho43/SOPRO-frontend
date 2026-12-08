@@ -8,6 +8,7 @@ import {
   DashboardLayoutStorage,
   DEFAULT_ACTIVE_WIDGET_IDS,
 } from './widget.model';
+import { ALL_DASHBOARD_WIDGETS } from './widget-registry';
 
 class InMemoryLayoutStorage implements DashboardLayoutStorage {
   public readonly data = new Map<string, DashboardLayoutState>();
@@ -40,7 +41,9 @@ describe('DashboardLayoutService', () => {
   it('defaults to the curated daily cockpit widgets for a new user', () => {
     expect(service.activeWidgetIds()).toEqual([...DEFAULT_ACTIVE_WIDGET_IDS]);
     expect(service.activeWidgets().map((w) => w.id)).toEqual([...DEFAULT_ACTIVE_WIDGET_IDS]);
-    expect(service.availableWidgets().length).toBe(18 - DEFAULT_ACTIVE_WIDGET_IDS.length);
+    expect(service.availableWidgets().length).toBe(
+      ALL_DASHBOARD_WIDGETS.length - DEFAULT_ACTIVE_WIDGET_IDS.length
+    );
   });
 
   it('adds widgets without duplicates and persists layout', () => {

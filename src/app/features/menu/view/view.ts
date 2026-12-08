@@ -20,6 +20,52 @@ export class View {
   private router = inject(Router);
   private dialogHelper = inject(DialogHelper);
 
+  public wardrobeActions: SplitButtonAction[] = [
+    {
+      id: 'catalog',
+      label: 'Catálogo de Prendas',
+      icon: 'checkroom',
+    },
+    {
+      id: 'studio',
+      label: 'Vestidor Interactivo',
+      icon: 'style',
+    },
+    {
+      id: 'calendar',
+      label: 'Calendario Semanal',
+      icon: 'calendar_month',
+    },
+    {
+      id: 'wishlist',
+      label: 'Lista de Deseados',
+      icon: 'shopping_bag',
+    },
+  ];
+
+  public gymActions: SplitButtonAction[] = [
+    {
+      id: 'biometrics',
+      label: 'Perfil Biométrico',
+      icon: 'accessibility_new',
+    },
+    {
+      id: 'routines',
+      label: 'Rutinas (2 Meses)',
+      icon: 'calendar_month',
+    },
+    {
+      id: 'train',
+      label: 'Registrar Entrenamiento',
+      icon: 'fitness_center',
+    },
+    {
+      id: 'progress',
+      label: 'Progreso Muscular',
+      icon: 'monitoring',
+    },
+  ];
+
   public challengeActions: SplitButtonAction[] = [
     {
       id: 'view_all',
@@ -96,6 +142,40 @@ export class View {
       icon: 'add_card',
     },
   ];
+
+  navigateToWardrobe() {
+    this.router.navigate(['/wardrobe/catalog']);
+  }
+
+  onWardrobeActionSelected(action: SplitButtonAction) {
+    if (action.id === 'studio') {
+      this.router.navigate(['/wardrobe/studio']);
+    } else if (action.id === 'calendar') {
+      this.router.navigate(['/wardrobe/calendar']);
+    } else if (action.id === 'wishlist') {
+      this.router.navigate(['/wardrobe/wishlist']);
+    } else {
+      this.router.navigate(['/wardrobe/catalog']);
+    }
+  }
+
+  navigateToGym() {
+    this.router.navigate(['/gym']);
+  }
+
+  onGymActionSelected(action: SplitButtonAction) {
+    if (action.id === 'biometrics') {
+      this.router.navigate(['/gym/biometrics']);
+    } else if (action.id === 'routines') {
+      this.router.navigate(['/gym/routines']);
+    } else if (action.id === 'train') {
+      this.router.navigate(['/gym/train']);
+    } else if (action.id === 'progress') {
+      this.router.navigate(['/gym/progress']);
+    } else {
+      this.router.navigate(['/gym']);
+    }
+  }
 
   navigateToChallenges() {
     this.router.navigate(['/challenges']);

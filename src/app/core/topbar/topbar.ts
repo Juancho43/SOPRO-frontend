@@ -45,6 +45,8 @@ export class Topbar {
     '/streaks': 'Rachas',
     '/challenges': 'Retos',
     '/finances': 'Finanzas',
+    '/gym': 'Entrenamiento',
+    '/wardrobe': 'Ropero Virtual',
     '/rituals': 'Roadmap',
     '/menu': 'Menu',
   };

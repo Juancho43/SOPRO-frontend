@@ -1,0 +1,203 @@
+<div class="biometrics-view">
+<section class="bio-card summary-card" aria-label="Resumen biométrico">
+  <div class="summary-top">
+    <div class="silhouette-box" aria-hidden="true">
+      <app-anatomical-body-svg side="FRONT" [compact]="true" class="bio-anatomy" />
+    </div>
+
+    <div class="summary-main">
+      <div class="title-row">
+        <div>
+          <span class="eyebrow">Perfil Biométrico</span>
+          <h2>Multiplicador de Esfuerzo</h2>
+        </div>
+        <span class="status-badge" [class.pending]="!gymHelper.isBiometricsConfigured()">
+          {{ gymHelper.isBiometricsConfigured() ? 'Activo' : 'Sin registrar' }}
+        </span>
+      </div>
+
+      <div class="mb-Readout">
+        <div class="mb-primary">
+          <span class="mb-value">{{ livePreview().calculatedMb | number: '1.2-2' }}x</span>
+          <span class="mb-caption">Factor MB</span>
+        </div>
+
+        @if (mbDelta() !== 0) {
+          <span class="delta-chip" [class.positive]="mbDelta() > 0" [class.negative]="mbDelta() < 0">
+            {{ mbDelta() > 0 ? '+' : '' }}{{ mbDelta() | number: '1.2-2' }}x vs guardado
+          </span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="metrics-strip">
+    <div class="metric-tile">
+      <span class="m-label">Masa magra</span>
+      <strong>{{ livePreview().leanBodyMassKg | number: '1.1-1' }} kg</strong>
+    </div>
+    <div class="metric-tile">
+      <span class="m-label">% Grasa {{ livePreview().isBodyFatEstimated ? '(est.)' : '' }}</span>
+      <strong>{{ livePreview().effectiveBodyFat | number: '1.1-1' }}%</strong>
+    </div>
+    <div class="metric-tile">
+      <span class="m-label">IMC</span>
+      <strong>{{ livePreview().bmi | number: '1.1-1' }}</strong>
+    </div>
+  </div>
+</section>
+
+<form class="bio-card form-card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <div class="section-header">
+    <h3>Métricas Físicas</h3>
+    <p>Normaliza tus puntos de experiencia según tu composición corporal.</p>
+  </div>
+
+  <div class="field-block">
+    <span class="field-label">Sexo biológico de referencia</span>
+    <div class="segmented-row" role="radiogroup" aria-label="Sexo biológico">
+      @for (opt of sexOptions; track opt.value) {
+        <button
+          type="button"
+          class="seg-btn"
+          [class.selected]="form.controls.biologicalSex.value === opt.value"
+          (click)="selectSex(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="inputs-grid">
+    <div class="field-block">
+      <label class="field-label" for="bio-height">Altura (cm)</label>
+      <div class="stepper-input">
+        <button type="button" class="step-btn" (click)="stepNumber('heightCm', -1, 100, 250)">−</button>
+        <input id="bio-height" type="number" step="0.5" min="100" max="250" formControlName="heightCm" />
+        <button type="button" class="step-btn" (click)="stepNumber('heightCm', 1, 100, 250)">+</button>
+      </div>
+      @if (form.controls.heightCm.invalid && form.controls.heightCm.touched) {
+        <span class="field-err">Entre 100 y 250 cm</span>
+      }
+    </div>
+
+    <div class="field-block">
+      <label class="field-label" for="bio-weight">Peso corporal (kg)</label>
+      <div class="stepper-input">
+        <button type="button" class="step-btn" (click)="stepNumber('weightKg', -0.5, 30, 300)">−</button>
+        <input id="bio-weight" type="number" step="0.1" min="30" max="300" formControlName="weightKg" />
+        <button type="button" class="step-btn" (click)="stepNumber('weightKg', 0.5, 30, 300)">+</button>
+      </div>
+      @if (form.controls.weightKg.invalid && form.controls.weightKg.touched) {
+        <span class="field-err">Entre 30 y 300 kg</span>
+      }
+    </div>
+
+    <div class="field-block">
+      <label class="field-label" for="bio-age">Edad (años)</label>
+      <div class="stepper-input">
+        <button type="button" class="step-btn" (click)="stepNumber('age', -1, 12, 120)">−</button>
+        <input id="bio-age" type="number" step="1" min="12" max="120" formControlName="age" />
+        <button type="button" class="step-btn" (click)="stepNumber('age', 1, 12, 120)">+</button>
+      </div>
+      @if (form.controls.age.invalid && form.controls.age.touched) {
+        <span class="field-err">Entre 12 y 120 años</span>
+      }
+    </div>
+
+    <div class="field-block">
+      <div class="label-inline">
+        <label class="field-label" for="bio-bf">% Grasa (opcional)</label>
+        @if (form.controls.bodyFatPercentage.value !== null) {
+          <button type="button" class="text-btn" (click)="clearBodyFat()">Auto</button>
+        }
+      </div>
+      <div class="stepper-input">
+        <button type="button" class="step-btn" (click)="stepNumber('bodyFatPercentage', -0.5, 3, 60)">−</button>
+        <input
+          id="bio-bf"
+          type="number"
+          step="0.1"
+          min="3"
+          max="60"
+          placeholder="Estimado"
+          formControlName="bodyFatPercentage"
+        />
+        <button type="button" class="step-btn" (click)="stepNumber('bodyFatPercentage', 0.5, 3, 60)">+</button>
+      </div>
+      @if (form.controls.bodyFatPercentage.invalid && form.controls.bodyFatPercentage.touched) {
+        <span class="field-err">Entre 3% y 60%</span>
+      }
+    </div>
+  </div>
+
+  @if (feedbackMessage()) {
+    <div class="banner ok" role="status">
+      <span class="material-symbols-outlined">check_circle</span>
+      <span>{{ feedbackMessage() }}</span>
+    </div>
+  }
+
+  @if (saveError() || gymHelper.biometricsError()) {
+    <div class="banner err" role="alert">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ saveError() || gymHelper.biometricsError() }}</span>
+    </div>
+  }
+
+  <button type="submit" class="primary-save-btn" [disabled]="isSaving()">
+    <span class="material-symbols-outlined">save</span>
+    <span>{{ isSaving() ? 'Guardando...' : 'Guardar perfil biométrico' }}</span>
+  </button>
+</form>
+
+<section class="bio-card history-card" aria-label="Evolución biométrica">
+  <div class="section-header">
+    <h3>Evolución Histórica</h3>
+    <p>Seguimiento de peso, composición corporal y multiplicador.</p>
+  </div>
+
+  @if (sparklinePoints()) {
+    <div class="sparkline-box">
+      <svg viewBox="0 0 280 44" preserveAspectRatio="none" class="sparkline-svg">
+        <polyline [attr.points]="sparklinePoints()" fill="none" stroke-width="2.5" stroke-linecap="round" />
+      </svg>
+      <span class="spark-caption">Tendencia de peso corporal ({{ gymHelper.biometricHistory().length }} registros)</span>
+    </div>
+  }
+
+  @if (gymHelper.biometricHistory().length === 0) {
+    <div class="empty-history">
+      <span class="material-symbols-outlined">timeline</span>
+      <p>Guardá tus métricas por primera vez para iniciar el registro de evolución.</p>
+    </div>
+  } @else {
+    <div class="history-list">
+      @for (entry of gymHelper.biometricHistory(); track entry.id; let idx = $index) {
+        <article class="history-row">
+          <div class="h-left">
+            <strong>{{ entry.weightKg | number: '1.1-1' }} kg</strong>
+            @if (getWeightDelta(idx, gymHelper.biometricHistory()); as diff) {
+              <span class="w-diff" [class.down]="diff < 0" [class.up]="diff > 0">
+                {{ diff > 0 ? '+' : '' }}{{ diff | number: '1.1-1' }} kg
+              </span>
+            }
+            <span class="h-meta">
+              Masa magra {{ entry.leanBodyMassKg | number: '1.1-1' }} kg
+              @if (entry.bodyFatPercentage !== null && entry.bodyFatPercentage !== undefined) {
+                · {{ entry.bodyFatPercentage | number: '1.1-1' }}% grasa
+              }
+            </span>
+          </div>
+
+          <div class="h-right">
+            <span class="mb-pill">{{ entry.calculatedMb | number: '1.2-2' }}x</span>
+            <span class="h-date">{{ entry.recordedAt | date: 'dd/MM/yy HH:mm' }}</span>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+</div>

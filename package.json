@@ -1,6 +1,6 @@
 {
   "name": "sopro",
-  "version": "0.0.0",
+  "version": "6.0.0-beta",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
